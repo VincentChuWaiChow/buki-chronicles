@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-12T16:54:26.181Z",
+  "date": "2026-12-12T17:39:34.170Z",
   "environment": "headless Chromium (Playwright) with SwiftShader software WebGL; not representative of real GPU performance",
   "metrics": {
-    "homeTransferKB": 969.8,
-    "exhibitReadyMs": 1432,
+    "homeTransferKB": 971,
+    "exhibitReadyMs": 1492,
     "transfer": [
       {
-        "name": "index-BSUFvZgi.js",
-        "kB": 13.8
+        "name": "index-BPl48qzC.js",
+        "kB": 15
       },
       {
-        "name": "index-D7g0Iu5V.css",
+        "name": "index-D7EJsLdS.css",
         "kB": 4.9
       },
       {
@@ -70,12 +70,12 @@
         "kB": 11.3
       },
       {
-        "name": "shippori-mincho-82-400-normal-BANc5eFx.woff2",
-        "kB": 13.6
-      },
-      {
         "name": "shippori-mincho-102-400-normal-BSjIjY0c.woff2",
         "kB": 12.7
+      },
+      {
+        "name": "shippori-mincho-82-400-normal-BANc5eFx.woff2",
+        "kB": 13.6
       },
       {
         "name": "shippori-mincho-109-400-normal-Au-71ZER.woff2",
@@ -94,12 +94,12 @@
         "kB": 13.2
       },
       {
-        "name": "shippori-mincho-118-400-normal-1qFT_mdR.woff2",
-        "kB": 19
-      },
-      {
         "name": "viewer-Dsve3qnI.js",
         "kB": 157
+      },
+      {
+        "name": "shippori-mincho-118-400-normal-1qFT_mdR.woff2",
+        "kB": 19
       },
       {
         "name": "tachi-kamakura-schematic.glb",
@@ -139,11 +139,11 @@
       }
     ],
     "fontKB": 452.3,
-    "fpsSwiftShader": 60.3,
+    "fpsSwiftShader": 60.4,
     "pixelRatioAfterAdaptation": "unchanged",
     "heapMB": {
-      "afterWarmup": 12.6,
-      "after10MoreCycles": 12.8
+      "afterWarmup": 13.3,
+      "after10MoreCycles": 13.4
     }
   },
   "checks": [
@@ -154,7 +154,7 @@
     {
       "name": "intro is skippable with one keypress",
       "pass": true,
-      "msToDismiss": 851
+      "msToDismiss": 830
     },
     {
       "name": "home turntable starts and turns",
@@ -194,7 +194,7 @@
     {
       "name": "3D model loads (lazy three.js chunk + GLB)",
       "pass": true,
-      "readyMs": 1432
+      "readyMs": 1492
     },
     {
       "name": "annotation button highlights its marker",
@@ -212,6 +212,24 @@
       "incomplete": 1
     },
     {
+      "name": "AI turntable dialog: labelled AI-generated, described, video fetched only on open",
+      "pass": true,
+      "title": "AI turntable (AI-generated, 8 seconds, silent)",
+      "badge": "AI-generated turntable. Not footage of a real artifact.",
+      "src": "./media/tachi-kamakura-ai-turntable.mp4",
+      "playable": "probably",
+      "w": 1920,
+      "h": 480,
+      "desc": 835
+    },
+    {
+      "name": "axe WCAG 2.x A/AA: exhibition view with AI turntable dialog",
+      "pass": true,
+      "violations": [],
+      "passes": 15,
+      "incomplete": 1
+    },
+    {
       "name": "viewers dispose on navigation (exhibit: 1 canvas; period: only its turntable)",
       "pass": true,
       "canvases": 1,
@@ -220,8 +238,8 @@
     {
       "name": "JS heap settles across 10 period/exhibit cycles (< 1.5 MB growth)",
       "pass": true,
-      "afterWarmup": 12.6,
-      "after10MoreCycles": 12.8
+      "afterWarmup": 13.3,
+      "after10MoreCycles": 13.4
     },
     {
       "name": "WebGL contexts are released (no \"too many contexts\" warning)",
@@ -282,6 +300,6 @@
       "errors": []
     }
   ],
-  "passed": 26,
+  "passed": 28,
   "failed": 0
 }

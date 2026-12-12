@@ -219,10 +219,11 @@ sup { line-height: 0; }
 .measure td:nth-child(2), .params td:nth-child(2) { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .params { margin-top: 2rem; font-size: .85rem; }
 .params summary { display: flex; align-items: center; min-height: 44px; color: var(--gold); cursor: pointer; }
-dialog.cinematic { width: min(960px, 94vw); padding: 1.25rem; background: var(--charcoal); color: var(--ivory); border: 1px solid var(--line); }
-dialog.cinematic::backdrop { background: rgb(0 0 0 / .8); }
-dialog.cinematic h2 { margin-top: 0; }
-dialog.cinematic video { width: 100%; aspect-ratio: 16 / 9; background: #000; }
+dialog.clip { width: min(960px, 94vw); padding: 1.25rem; background: var(--charcoal); color: var(--ivory); border: 1px solid var(--line); }
+dialog.clip::backdrop { background: rgb(0 0 0 / .8); }
+dialog.clip h2 { margin-top: 0; }
+/* width/height attributes give each clip its own aspect ratio (16:9 cinematic, 4:1 turntable). */
+dialog.clip video { display: block; width: 100%; height: auto; background: #000; }
 
 @media (max-width: 900px) {
   .timeline.compact ol { grid-template-columns: repeat(12, minmax(1.9rem, 1fr)); }

@@ -4,7 +4,7 @@ import './styles.css';
 void import('@fontsource/shippori-mincho/400.css');
 import {
   periods, periodById, artifactById, artifactsForPeriod, artifacts, sources, assetByPath,
-  type Artifact, type Period, type Param,
+  type Artifact, type Clip, type Period, type Param,
 } from './data';
 import type { ArtifactViewer } from './viewer';
 
@@ -261,7 +261,7 @@ function artifactView(a: Artifact): string {
             <button type="button" class="tool" data-act="reset">${icon('reset')}<span>Reset view</span></button>
             <button type="button" class="tool" data-act="rotate" aria-pressed="${!reducedMotion}">${icon('rotate')}<span>Auto-rotate</span></button>
             <button type="button" class="tool" data-act="fullscreen">${icon('fullscreen')}<span>Fullscreen</span></button>
-            ${a.cinematic ? `<button type="button" class="tool accent" data-act="cinematic">${icon('play')}<span>Cinematic</span></button>` : ''}
+            ${a.clips.map((c) => `<button type="button" class="tool accent" data-act="clip" data-clip="${esc(c.id)}">${icon('play')}<span>${esc(c.button)}</span></button>`).join('')}
           </div>
           <span class="badge warn">${esc(a.model.kind === 'schematic-reconstruction' ? 'Schematic reconstruction' : a.model.kind)}</span>
         </div>
@@ -293,18 +293,18 @@ function artifactView(a: Artifact): string {
         ${c.render()}
       </section>
     </div>
-    ${a.cinematic ? cinematicDialog(a) : ''}
+    ${a.clips.map(clipDialog).join('')}
   </article>`;
 }
 
-function cinematicDialog(a: Artifact): string {
-  const cin = a.cinematic!;
-  const asset = assetByPath(cin.src);
-  return `<dialog class="cinematic" aria-labelledby="cin-h">
-    <h2 id="cin-h">${esc(cin.label)}</h2>
+function clipDialog(c: Clip): string {
+  const asset = assetByPath(c.src);
+  const id = `clip-${c.id}`;
+  return `<dialog class="clip" id="${id}" aria-labelledby="${id}-h">
+    <h2 id="${id}-h">${esc(c.label)}</h2>
     <p><span class="badge warn">${esc(asset?.label ?? 'AI-generated')}</span></p>
-    <video controls playsinline preload="none" poster="${base}${esc(cin.poster)}" data-src="${base}${esc(cin.src)}" aria-describedby="cin-desc"></video>
-    <details open><summary>Text description of the video (it has no audio)</summary><p id="cin-desc">${esc(cin.description)}</p></details>
+    <video controls playsinline preload="none" width="${c.width}" height="${c.height}" poster="${base}${esc(c.poster)}" data-src="${base}${esc(c.src)}" aria-describedby="${id}-desc"></video>
+    <details open><summary>Text description of the video (it has no audio)</summary><p id="${id}-desc">${esc(c.description)}</p></details>
     <form method="dialog"><button class="tool">Close</button></form>
   </dialog>`;
 }
@@ -316,7 +316,7 @@ async function mountViewer(a: Artifact) {
   if (!webglSupported()) {
     el.dataset.state = 'fallback';
     status.textContent = `3D view unavailable: this browser or device does not provide WebGL 2. ${a.model.alt} All information on this page is available without it.`;
-    document.querySelectorAll<HTMLButtonElement>('.toolbar [data-act]:not([data-act=cinematic])').forEach((b) => (b.disabled = true));
+    document.querySelectorAll<HTMLButtonElement>('.toolbar [data-act]:not([data-act=clip])').forEach((b) => (b.disabled = true));
     return;
   }
   const v = new ArtifactViewer(el, {
@@ -366,8 +366,8 @@ function wireExhibit(a: Artifact) {
       if (document.fullscreenElement) document.exitFullscreen();
       else stage.requestFullscreen?.().then(() => document.getElementById('viewer')?.focus());
     }
-    if (act === 'cinematic') {
-      const dlg = document.querySelector<HTMLDialogElement>('dialog.cinematic')!;
+    if (act === 'clip') {
+      const dlg = document.getElementById(`clip-${btn.dataset.clip}`) as HTMLDialogElement;
       const video = dlg.querySelector('video')!;
       if (!video.src) video.src = video.dataset.src!; // fetched only on demand
       dlg.showModal();

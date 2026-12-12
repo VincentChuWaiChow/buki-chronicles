@@ -16,7 +16,8 @@
 - [x] Spec, design, audit log, style guide, README, CI (S2)
 - [x] Real-time turntable for every weapon on home and period views, with pause control and disposal (I7, A7, P1, P3, D15)
 - [x] AI 360° clip pilot: generated, reviewed, rejected, not shipped (I8)
-- [!] Retry the AI 360° clip (about 24 credits per attempt) or drop it (I8)
+- [x] AI turntable: four drafts compared by measured rigidity, C finalised at 1080p, cropped, labelled and shipped (I8, M7, D16)
+- [x] Rigidity tooling for future clips: `scripts/ai-turntable/`
 - [!] Choose the code licence and the media licence (M6)
 - [!] Finalise the cinematic at 1080p, about 128 credits (D13)
 - [!] Delete the unused Higgsfield website project (`AUDIT_LOG.md`)

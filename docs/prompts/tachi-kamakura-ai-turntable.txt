@@ -1,0 +1,11 @@
+Photorealistic museum turntable film of a real Kamakura-period Japanese tachi blade. The reference images are geometry guides showing one blade from several angles of a rotation; reproduce its exact silhouette, length, narrow taper and gentle curvature deepest near the tang, but render it as real antique steel, not as a 3D model.
+
+The bare blade rests horizontally, edge down, on a low matte-black museum turntable against a seamless obsidian-black background. The turntable makes one complete, slow, even 360-degree revolution about its vertical axis over 8 seconds, so the blade is seen side-on with the tang on the left, then end-on, then side-on with the tang on the right showing its reverse face, then end-on again, returning to the start.
+
+Camera: completely static, locked off, slightly above blade height, telephoto lens, no zoom, no cuts.
+
+Look: real museum photography. Softly polished steel with physically based reflections and fine age, a frosty pale hardened band along the cutting edge with a softly undulating boundary, a ridge line along the side, a dark rust-brown unpolished tang. Soft warm key light from upper left, faint cool rim light from behind, highlights sliding along the steel as it turns.
+
+The blade is rigid: length, width and curvature never change. The cutting edge faces down at every moment.
+
+Avoid: people, hands, combat, text, logos, watermarks, hilt, guard, handle wrap, habaki collar, scabbard, glowing effects, bending, stretching, morphing, flipping, edge turning upward, camera movement.

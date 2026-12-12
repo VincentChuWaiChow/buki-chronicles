@@ -95,10 +95,19 @@ Each decision records the alternative considered and why it lost.
 - **Disposal.** `dispose()` calls `renderer.forceContextLoss()` after `renderer.dispose()`. Without it, contexts were not released and Chromium warned "Too many active WebGL contexts" after about 8 views.
 - **Rejected: AI clip as the rotation.** The pilot did not rotate (`AUDIT_LOG.md`). A clip also cannot be paused at an angle, and it is not 3D.
 
+**D16. AI clips as a list.**
+- `cinematic` became `clips: Clip[]`. Each clip has a toolbar button and a dialog sharing one template, with a title saying AI-generated, a badge and a text description. Its real `width`/`height` set the aspect: 16:9 for the cinematic, 4:1 for the turntable.
+- The video is fetched only when played (`preload="none"`).
+- **Choosing the turntable clip:** four drafts, each conditioned differently on renders of our GLB. Acceptance was measured, not judged by eye: silhouette IoU against renders every 3°. Start and end frames (A, D) gave a shrink-and-regrow, not a turn. Reference images (B, C) gave rigid turns. C was the most realistic.
+- **Cropping:** C showed an empty turntable under a floating blade. The final is cropped to 4:1, matching the site's turntable box, which removes it.
+- **Encoding:** Higgsfield delivered HEVC, which Firefox and many Chrome installs cannot play, so the clip was re-encoded to H.264.
+- The real-time turntable (D15) stays the primary view. The clip is a labelled extra.
+
 ## Known limitations
 
 - The performance figures come from software WebGL. Real-GPU and real-device measurements are outstanding (P4).
 - axe is automated and partial. Manual screen-reader testing is outstanding (A6).
 - On mobile, two markers (2 yokote, 6 sori) are hidden at the default zoom by D9. They appear when zoomed in.
 - The turntable adds about 970 KB (uncompressed) to the home page once it scrolls into view. On a metered connection without Save-Data set, it still loads.
+- The AI turntable stops about 50° short of a full turn, so it plays once rather than looping.
 - The cinematic is a 480p draft. Finalising at 1080p (about 128 credits) awaits the owner's decision.

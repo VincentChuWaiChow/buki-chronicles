@@ -40,14 +40,22 @@ export interface Artifact {
     alt: string;
     parameters: { measured: Record<string, Param>; assumed: Record<string, Param> };
   };
-  cinematic: null | {
-    src: string;
-    poster: string;
-    durationS: number;
-    label: string;
-    description: string;
-  };
+  /** AI-generated video extras, each shown in a labelled dialog. Empty when there are none. */
+  clips: Clip[];
   annotations: Annotation[];
+}
+
+export interface Clip {
+  id: string;
+  /** Visible text of the toolbar button that opens the clip. */
+  button: string;
+  src: string;
+  poster: string;
+  width: number;
+  height: number;
+  durationS: number;
+  label: string;
+  description: string;
 }
 
 export interface Asset {

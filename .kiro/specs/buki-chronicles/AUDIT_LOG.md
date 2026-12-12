@@ -99,10 +99,55 @@ An earlier working note said "mocks about 12, storyboard about 2". That was wron
 - Home transfer is about 970 KB uncompressed, measured on a local preview server.
 - Everything ran on SwiftShader; real-device cost is still unmeasured (P4).
 
+## 2026-12-12: AI turntable, four drafts and a final
+
+**Request.** "Check it as a draft first. With 4 combinations. Compare and choose the ones more realistic before going for a better final choice."
+
+**Inputs.** Six renders of our GLB at 0, 45, 90, 135, 180 and 270°, rendered with the viewer's lighting (`scripts/ai-turntable/render.html`) and uploaded to Higgsfield.
+
+**Drafts** (Seedance 2.5, 480p, 8 s, silent, 24 credits each). Details are in `docs/prompts/tachi-kamakura-ai-turntable-drafts.md`; contact sheets are in `evidence/ai-review/`.
+
+| Draft | Conditioning | Mean IoU | Worst | Verdict |
+|---|---|---|---|---|
+| A `475c9b39…` | start 0° + end 180° | 0.63 | 0.31 | rejected: shrinks and regrows |
+| B `7e9ab918…` | start 0° + 5 angle refs | 0.85 | 0.68 | rigid, but a half-turn only |
+| C `77b5526e…` | 5 angle refs only | 0.84 | 0.61 | **chosen**: rigid, about 310°, most realistic |
+| D `a3366cb6…` | start + end, camera orbit | 0.62 | 0.33 | rejected: same as A |
+
+**Method** (verified):
+- IoU is the best silhouette overlap with renders of our model every 3°.
+- Calibrated first on our own renders: the width and tang-side trace read 0.70/L at 0°, 0.01 end-on, 0.63/R at 180°.
+- Realism was judged by eye from full-size frames. That part is subjective.
+
+**Reviewer errors caught by measurement:**
+- I judged by eye that B tilted mid-turn. The IoU check matched those frames to real angles near 300°.
+- I wondered whether A's mid-turn hooks were correct foreshortening. They match no angle of the model.
+
+**Final** (verified):
+- Job `067feb15-ce0c-4e10-97c4-99e282a0ba27`: C finalised at 1080p for 128 credits.
+- Delivered as HEVC 1920×1080, source sha256 `786e53fb…d49b`.
+- Re-scored: mean IoU 0.85, minimum 0.60, the same angle path as the draft.
+- Cropped to 1920×480 to remove the empty turntable. The blade stays within rows 385–642 in every frame, and the turntable starts at row 878.
+- Re-encoded to H.264 (326 KB) and labelled AI-generated.
+- The description states the 310° extent and the departures from evidence.
+
+**Defects:**
+- The turn is incomplete (about 310°).
+- The source showed the blade floating rather than resting on the turntable; cropping hides this.
+- The surface detail is invented. All three are disclosed in the clip's description.
+
+**Test-harness slip.** My first e2e check waited for video metadata, but the dialog uses `preload="none"`, so nothing loads until play. The harness timed out and closed the browser. The check now presses play, muted, with a 10 s limit. The page itself did not fail.
+
+**Credits** (verified against the balance: 967.5 → 743.5): 96 for the drafts + 128 for the final = **224**. Project total is now **283** (35 + 24 + 224).
+
+**Verification:**
+- `npm test`: 8 of 8, including new checks on clip labels.
+- `npm run build`: passes.
+- `npm run test:e2e`: 28 of 28. The new dialog check passes, Chromium decodes the clip at 1920×480, and axe finds 0 violations with the dialog open.
+
 ## Open items requiring the owner
 
 - Code licence and media licence (`package.json` is `UNLICENSED` until decided).
 - Finalising the cinematic at 1080p (about 128 credits).
 - Deleting the unused Higgsfield website project.
-- Whether to retry the AI 360° clip (about 24 credits per attempt) or drop it.
 - A real-device performance budget and a manual screen-reader test.

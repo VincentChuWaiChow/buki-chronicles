@@ -136,6 +136,21 @@ try {
   await page.keyboard.press('ArrowRight');
   check('viewer is keyboard-focusable', await page.evaluate(() => document.activeElement?.id === 'viewer'));
   await axe(page, 'exhibition view');
+  // AI turntable clip: labelled dialog, video fetched only when opened
+  const clipIdle = (await page.getAttribute('#clip-ai-turntable video', 'src')) === null;
+  await page.click('[data-clip=ai-turntable]');
+  await page.locator('#clip-ai-turntable[open]').waitFor({ timeout: 5000 });
+  const clip = await page.evaluate(async () => {
+    const d = document.getElementById('clip-ai-turntable'); const v = d.querySelector('video');
+    const playable = v.canPlayType('video/mp4; codecs="avc1.640028"');
+    // preload="none": nothing is fetched until play, so press play (the clip is silent) and give up after 10 s.
+    if (playable) { v.muted = true; await Promise.race([v.play().catch(() => {}), new Promise((r) => setTimeout(r, 10000))]); v.pause(); }
+    return { title: d.querySelector('h2').textContent, badge: d.querySelector('.badge').textContent, src: v.getAttribute('src'), playable, w: v.videoWidth, h: v.videoHeight, desc: d.querySelector('p[id$=-desc]').textContent.length };
+  });
+  check('AI turntable dialog: labelled AI-generated, described, video fetched only on open',
+    clipIdle && /AI-generated/.test(clip.title) && /AI-generated/.test(clip.badge) && /ai-turntable\.mp4$/.test(clip.src ?? '') && clip.desc > 80 && (!clip.playable || (clip.w === 1920 && clip.h === 480)), clip);
+  await axe(page, 'exhibition view with AI turntable dialog');
+  await page.keyboard.press('Escape');
 
   // Disposal: leave and re-enter repeatedly. Locators are used here, not waitForSelector: an ElementHandle
   // pins its element (and the whole detached view) for the life of the CDP session, which reads as a leak.
