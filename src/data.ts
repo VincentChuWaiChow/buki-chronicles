@@ -33,6 +33,7 @@ export interface Artifact {
   sections: (Sourced & { heading: string })[];
   model: {
     src: string;
+    still?: string;
     kind: string;
     label: string;
     description: string;

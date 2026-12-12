@@ -14,8 +14,15 @@ const PORT = 4174;
 const URL_ = `http://localhost:${PORT}/`;
 const out = new URL('../evidence/', import.meta.url);
 mkdirSync(new URL('screenshots/', out), { recursive: true });
+// Evidence screenshots: JPEG keeps the committed evidence small; animations are allowed to finish first.
+const shot = async (pg, name, opts = {}) => {
+  await pg.evaluate(() => Promise.race([Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 4000))]));
+  await pg.screenshot({ path: new URL(`screenshots/${name}.jpg`, out).pathname, type: 'jpeg', quality: 80, ...opts });
+};
 
-const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' });
+const server = spawn('node_modules/.bin/vite', ['preview', '--port', String(PORT), '--strictPort'], { stdio: ['ignore', 'ignore', 'pipe'] });
+let serverErr = '';
+server.stderr.on('data', (d) => (serverErr += d));
 const checks = [];
 const check = (name, pass, detail = {}) => { checks.push({ name, pass: !!pass, ...detail }); console.log(`${pass ? 'PASS' : 'FAIL'} ${name}`, Object.keys(detail).length ? JSON.stringify(detail) : ''); };
 const metrics = {};
@@ -27,13 +34,13 @@ async function waitForServer() {
     try { if ((await fetch(URL_)).ok) return; } catch {}
     await new Promise((r) => setTimeout(r, 200));
   }
-  throw new Error('preview server did not start');
+  throw new Error(`preview server did not start. ${serverErr.split('\n').slice(0, 3).join(' ')}`);
 }
 
 async function axe(page, label) {
   await page.addScriptTag({ content: axeSource });
   const r = await page.evaluate(() => window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }));
-  const v = r.violations.map((x) => ({ id: x.id, impact: x.impact, nodes: x.nodes.length, help: x.help }));
+  const v = r.violations.map((x) => ({ id: x.id, impact: x.impact, help: x.help, targets: x.nodes.slice(0, 4).map((n) => n.target.join(' ')) }));
   check(`axe WCAG 2.x A/AA: ${label}`, v.length === 0, { violations: v, passes: r.passes.length, incomplete: r.incomplete.length });
 }
 
@@ -62,17 +69,20 @@ try {
     return +(m.find((x) => x.name === 'JSHeapUsedSize').value / 1048576).toFixed(1);
   };
 
-  const t0 = Date.now();
   await page.goto(URL_);
   await page.waitForSelector('.intro');
   check('intro shows with an immediately focused skip control', await page.evaluate(() => document.activeElement?.classList.contains('skip')));
-  await page.screenshot({ path: new URL('screenshots/desktop-intro.png', out).pathname });
+  await page.waitForTimeout(2600);
+  await page.screenshot({ path: new URL('screenshots/desktop-intro.jpg', out).pathname, type: 'jpeg', quality: 80 });
+  const tSkip = Date.now();
   await page.keyboard.press('Enter');
   await page.waitForSelector('.intro', { state: 'detached' });
-  check('intro is skippable with one keypress', true, { msFromLoad: Date.now() - t0 });
+  check('intro is skippable with one keypress', true, { msToDismiss: Date.now() - tSkip });
 
-  // Keyboard navigation of the timeline
-  await page.focus('.timeline a[aria-current]');
+  await shot(page, 'desktop-home', { fullPage: true });
+  await axe(page, 'home view');
+  // Keyboard navigation of the timeline (focus starts on the open period after the intro)
+  await page.focus('.timeline .open a');
   await page.keyboard.press('ArrowLeft');
   const focused = await page.evaluate(() => document.activeElement?.textContent?.replace(/\s+/g, ' ').trim());
   check('timeline arrow-key navigation moves focus', /Heian/.test(focused), { focused });
@@ -81,17 +91,18 @@ try {
   check('planned period shows provisional notice', await page.isVisible('.badge'));
   await page.goto(`${URL_}#/period/kamakura`);
   await page.waitForSelector('.cards');
-  await page.screenshot({ path: new URL('screenshots/desktop-period.png', out).pathname, fullPage: true });
+  await shot(page, 'desktop-period', { fullPage: true });
   await axe(page, 'Kamakura period view');
 
   // Exhibition: lazy load + model ready
-  const heapBefore = await heapMB();
   const tNav = Date.now();
   await page.click('.card');
   await page.waitForSelector('#viewer[data-state=ready]', { timeout: 60000 });
   metrics.exhibitReadyMs = Date.now() - tNav;
+  check('new view starts at the top of the page', await page.evaluate(() => scrollY === 0));
   const res = await page.evaluate(() => performance.getEntriesByType('resource').map((r) => ({ name: r.name.split('/').pop(), kB: +(r.transferSize / 1024).toFixed(1) })));
-  metrics.transfer = res.filter((r) => /\.(js|css|glb)$/.test(r.name));
+  metrics.transfer = res.filter((r) => /\.(js|css|glb|woff2?)$/.test(r.name));
+  metrics.fontKB = +metrics.transfer.filter((r) => /woff/.test(r.name)).reduce((s, r) => s + r.kB, 0).toFixed(1);
   check('3D model loads (lazy three.js chunk + GLB)', metrics.transfer.some((r) => r.name.endsWith('.glb')) && metrics.transfer.some((r) => /^viewer-/.test(r.name)), { readyMs: metrics.exhibitReadyMs });
 
   // Frame rate while auto-rotating (render loop active)
@@ -101,20 +112,24 @@ try {
     requestAnimationFrame(f);
   }));
   metrics.pixelRatioAfterAdaptation = await page.evaluate(() => document.getElementById('viewer').dataset.pixelRatio ?? 'unchanged');
-  await page.screenshot({ path: new URL('screenshots/desktop-exhibit.png', out).pathname });
+  await shot(page, 'desktop-exhibit');
 
   // Annotation from the side panel focuses the model
   await page.click('[data-ann=hamon]');
   await page.waitForTimeout(1200);
-  check('annotation button highlights its marker', await page.isVisible('.marker.active'));
-  await page.screenshot({ path: new URL('screenshots/desktop-annotation.png', out).pathname });
+  check('annotation button highlights its marker', await page.isVisible('.marker-pin.active .marker'));
+  await shot(page, 'desktop-annotation');
   // Keyboard orbit
   await page.focus('#viewer');
   await page.keyboard.press('ArrowRight');
   check('viewer is keyboard-focusable', await page.evaluate(() => document.activeElement?.id === 'viewer'));
   await axe(page, 'exhibition view');
 
-  // Disposal: leave and re-enter repeatedly; canvases must not accumulate and heap must settle
+  // Disposal: leave and re-enter repeatedly. The heap baseline is taken after the first visit, so the
+  // one-time cost of loading three.js is not counted as growth.
+  await page.goto(`${URL_}#/period/kamakura`);
+  await page.waitForSelector('.cards');
+  const heapBefore = await heapMB(); // canvases must not accumulate and the heap must settle
   for (let i = 0; i < 5; i++) {
     await page.goto(`${URL_}#/period/kamakura`);
     await page.waitForSelector('.cards');
@@ -149,9 +164,11 @@ try {
   await nw.addInitScript(() => sessionStorage.setItem('buki-intro-seen', '1'));
   await nw.goto(`${URL_}#/artifact/tachi-kamakura`);
   await nw.waitForSelector('#viewer[data-state=fallback]', { timeout: 20000 });
-  const annCount = await nw.locator('.annotations li').count();
-  check('no WebGL: text fallback shown and all annotations still readable', annCount === 8, { annotations: annCount });
-  await nw.screenshot({ path: new URL('screenshots/no-webgl.png', out).pathname });
+  const annCount = await nw.locator('.ann').count();
+  await nw.click('.ann >> nth=7');
+  const lastVisible = await nw.isVisible('.ann-text >> nth=7');
+  check('no WebGL: text fallback shown and all annotations still readable', annCount === 8 && lastVisible, { annotations: annCount, lastTextOpens: lastVisible });
+  await shot(nw, 'no-webgl');
   check('no console errors (no WebGL)', nwErrors.length === 0, { errors: nwErrors });
   await b3.close();
 
@@ -165,7 +182,8 @@ try {
   await mp.waitForSelector('#viewer[data-state=ready]', { timeout: 60000 });
   const overflow = await mp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
   check('mobile: model ready and no horizontal page overflow', !overflow);
-  await mp.screenshot({ path: new URL('screenshots/mobile-exhibit.png', out).pathname });
+  await shot(mp, 'mobile-exhibit', { fullPage: true, scale: 'css' });
+  await axe(mp, 'mobile exhibition view');
   check('no console errors (mobile)', mErrors.length === 0, { errors: mErrors });
   await b4.close();
 } catch (e) {

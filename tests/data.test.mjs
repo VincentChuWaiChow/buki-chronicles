@@ -70,7 +70,7 @@ test('every artifact claim is sourced and belongs to an open period', () => {
 
 test('every referenced media file exists and has a provenance record with a label', () => {
   for (const a of artifacts) {
-    const paths = [a.model.src, a.cinematic?.src, a.cinematic?.poster].filter(Boolean);
+    const paths = [a.model.src, a.model.still, a.cinematic?.src, a.cinematic?.poster].filter(Boolean);
     for (const p of paths) {
       assert.ok(existsSync(pub(p)), `missing file public/${p}`);
       const rec = assets.find((x) => x.path === p);

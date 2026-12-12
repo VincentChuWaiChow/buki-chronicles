@@ -1,0 +1,248 @@
+{
+  "date": "2026-12-12T16:18:59.189Z",
+  "environment": "headless Chromium (Playwright) with SwiftShader software WebGL; not representative of real GPU performance",
+  "metrics": {
+    "exhibitReadyMs": 1540,
+    "transfer": [
+      {
+        "name": "index-k5WQ9Z2H.js",
+        "kB": 13.2
+      },
+      {
+        "name": "index-Td2C1Rzf.css",
+        "kB": 4.7
+      },
+      {
+        "name": "400-Tk8NpB8s.css",
+        "kB": 56.4
+      },
+      {
+        "name": "shippori-mincho-latin-400-normal-C14DXzVn.woff2",
+        "kB": 26.8
+      },
+      {
+        "name": "shippori-mincho-110-400-normal-WBfDcYoB.woff2",
+        "kB": 12
+      },
+      {
+        "name": "shippori-mincho-103-400-normal-BTXwJA0V.woff2",
+        "kB": 12.9
+      },
+      {
+        "name": "shippori-mincho-116-400-normal-D2QBRJaa.woff2",
+        "kB": 11.3
+      },
+      {
+        "name": "shippori-mincho-117-400-normal-QuRObCC1.woff2",
+        "kB": 8.9
+      },
+      {
+        "name": "shippori-mincho-84-400-normal-0i0z94UI.woff2",
+        "kB": 12.7
+      },
+      {
+        "name": "shippori-mincho-112-400-normal-X7SDx3fs.woff2",
+        "kB": 11.8
+      },
+      {
+        "name": "shippori-mincho-44-400-normal-Cxnai4rh.woff2",
+        "kB": 54
+      },
+      {
+        "name": "shippori-mincho-105-400-normal-BEYxRohl.woff2",
+        "kB": 13.2
+      },
+      {
+        "name": "shippori-mincho-104-400-normal-CDb7iEsA.woff2",
+        "kB": 12.6
+      },
+      {
+        "name": "shippori-mincho-114-400-normal-CzFBabf5.woff2",
+        "kB": 10.6
+      },
+      {
+        "name": "shippori-mincho-108-400-normal-CH-V7j2J.woff2",
+        "kB": 13.1
+      },
+      {
+        "name": "shippori-mincho-115-400-normal-pK5A-p5F.woff2",
+        "kB": 11.3
+      },
+      {
+        "name": "shippori-mincho-102-400-normal-BSjIjY0c.woff2",
+        "kB": 12.7
+      },
+      {
+        "name": "shippori-mincho-82-400-normal-BANc5eFx.woff2",
+        "kB": 13.6
+      },
+      {
+        "name": "shippori-mincho-109-400-normal-Au-71ZER.woff2",
+        "kB": 11.5
+      },
+      {
+        "name": "shippori-mincho-91-400-normal-Dvu2eWhT.woff2",
+        "kB": 13.4
+      },
+      {
+        "name": "shippori-mincho-107-400-normal-CD66hZXL.woff2",
+        "kB": 11.8
+      },
+      {
+        "name": "shippori-mincho-87-400-normal-DEvZ2iD9.woff2",
+        "kB": 13.2
+      },
+      {
+        "name": "shippori-mincho-118-400-normal-1qFT_mdR.woff2",
+        "kB": 19
+      },
+      {
+        "name": "shippori-mincho-113-400-normal-BBx1ltUU.woff2",
+        "kB": 11.4
+      },
+      {
+        "name": "shippori-mincho-106-400-normal-bh2L4StW.woff2",
+        "kB": 14.1
+      },
+      {
+        "name": "shippori-mincho-11-400-normal-Dm9hh_Qv.woff2",
+        "kB": 62.7
+      },
+      {
+        "name": "shippori-mincho-79-400-normal-Dwi_Ilo6.woff2",
+        "kB": 13.9
+      },
+      {
+        "name": "shippori-mincho-119-400-normal-Bs_Hnnbl.woff2",
+        "kB": 29.9
+      },
+      {
+        "name": "shippori-mincho-73-400-normal-ii8tNSUP.woff2",
+        "kB": 13.9
+      },
+      {
+        "name": "viewer-CE-SeaBB.js",
+        "kB": 156.7
+      },
+      {
+        "name": "tachi-kamakura-schematic.glb",
+        "kB": 386.8
+      }
+    ],
+    "fontKB": 452.3,
+    "fpsSwiftShader": 60.3,
+    "pixelRatioAfterAdaptation": "unchanged",
+    "heapMB": {
+      "periodViewBefore": 10.9,
+      "periodViewAfter5Cycles": 11.3
+    }
+  },
+  "checks": [
+    {
+      "name": "intro shows with an immediately focused skip control",
+      "pass": true
+    },
+    {
+      "name": "intro is skippable with one keypress",
+      "pass": true,
+      "msToDismiss": 795
+    },
+    {
+      "name": "axe WCAG 2.x A/AA: home view",
+      "pass": true,
+      "violations": [],
+      "passes": 22,
+      "incomplete": 1
+    },
+    {
+      "name": "timeline arrow-key navigation moves focus",
+      "pass": true,
+      "focused": "Heian 平安In research"
+    },
+    {
+      "name": "planned period shows provisional notice",
+      "pass": true
+    },
+    {
+      "name": "axe WCAG 2.x A/AA: Kamakura period view",
+      "pass": true,
+      "violations": [],
+      "passes": 22,
+      "incomplete": 1
+    },
+    {
+      "name": "new view starts at the top of the page",
+      "pass": true
+    },
+    {
+      "name": "3D model loads (lazy three.js chunk + GLB)",
+      "pass": true,
+      "readyMs": 1540
+    },
+    {
+      "name": "annotation button highlights its marker",
+      "pass": true
+    },
+    {
+      "name": "viewer is keyboard-focusable",
+      "pass": true
+    },
+    {
+      "name": "axe WCAG 2.x A/AA: exhibition view",
+      "pass": true,
+      "violations": [],
+      "passes": 30,
+      "incomplete": 1
+    },
+    {
+      "name": "viewer disposes on navigation (one canvas while open, none after leaving)",
+      "pass": true,
+      "canvases": 1,
+      "canvasesAfterLeave": 0
+    },
+    {
+      "name": "JS heap does not grow across 5 open/close cycles (< 5 MB)",
+      "pass": true,
+      "periodViewBefore": 10.9,
+      "periodViewAfter5Cycles": 11.3
+    },
+    {
+      "name": "no console errors (desktop)",
+      "pass": true,
+      "errors": []
+    },
+    {
+      "name": "reduced motion: auto-rotate off by default",
+      "pass": true
+    },
+    {
+      "name": "no WebGL: text fallback shown and all annotations still readable",
+      "pass": true,
+      "annotations": 8,
+      "lastTextOpens": true
+    },
+    {
+      "name": "no console errors (no WebGL)",
+      "pass": true,
+      "errors": []
+    },
+    {
+      "name": "mobile: model ready and no horizontal page overflow",
+      "pass": true
+    },
+    {
+      "name": "axe WCAG 2.x A/AA: mobile exhibition view",
+      "pass": true,
+      "violations": [],
+      "passes": 30,
+      "incomplete": 1
+    },
+    {
+      "name": "no console errors (mobile)",
+      "pass": true,
+      "errors": []
+    }
+  ],
+  "passed": 20,
+  "failed": 0
+}

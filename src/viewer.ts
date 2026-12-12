@@ -6,7 +6,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 interface CameraPose { position: THREE.Vector3; target: THREE.Vector3 }
-export interface ViewerAnnotation { id: string; anchor: string; label: string }
+export interface ViewerAnnotation { id: string; anchor: string; label: string; callout?: string }
 export interface ViewerOptions {
   src: string;
   annotations: ViewerAnnotation[];
@@ -34,9 +34,12 @@ export class ArtifactViewer {
   private controls: OrbitControls;
   private pmrem: THREE.PMREMGenerator;
   private resizeObserver: ResizeObserver;
-  private markers = new Map<string, { el: HTMLButtonElement; pos: THREE.Vector3 }>();
+  private markers = new Map<string, { el: HTMLElement; pos: THREE.Vector3 }>();
   private overlay = document.createElement('div');
   private home: CameraPose = { position: new THREE.Vector3(), target: new THREE.Vector3() };
+  private fitSize?: THREE.Vector3;
+  /** True until the visitor moves the camera; while true a resize re-fits the framing. */
+  private atHome = true;
   private tween: null | { from: CameraPose; to: CameraPose; t0: number; ms: number } = null;
   private rafId = 0;
   private lastTime = 0;
@@ -67,7 +70,7 @@ export class ArtifactViewer {
     this.controls.enableDamping = true;
     this.controls.autoRotate = !opts.reducedMotion;
     this.controls.autoRotateSpeed = 0.8;
-    this.controls.addEventListener('start', () => { this.controls.autoRotate = false; this.tween = null; this.wake(); });
+    this.controls.addEventListener('start', () => { this.atHome = false; this.controls.autoRotate = false; this.tween = null; this.wake(); });
     this.controls.addEventListener('change', () => this.wake());
 
     container.addEventListener('keydown', this.onKey);
@@ -91,12 +94,25 @@ export class ArtifactViewer {
     for (const a of this.opts.annotations) {
       const node = model.getObjectByName(a.anchor);
       if (!node) { console.warn(`Annotation anchor missing in model: ${a.anchor}`); continue; }
-      const el = document.createElement('button');
-      el.type = 'button';
-      el.className = 'marker';
-      el.textContent = String(this.markers.size + 1);
-      el.setAttribute('aria-label', `Show ${a.label} on the model`);
-      el.addEventListener('click', () => { this.focus(a.id); this.opts.onSelect?.(a.id); });
+      // The pin holds the button and, as a sibling, the callout. Keeping the callout out of the button means
+      // the button's visible text is only its number, which its accessible name starts with (WCAG 2.5.3).
+      const el = document.createElement('div');
+      el.className = 'marker-pin';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'marker';
+      const n = String(this.markers.size + 1);
+      btn.textContent = n;
+      btn.setAttribute('aria-label', `${n}: show ${a.label} on the model`);
+      el.append(btn);
+      if (a.callout) {
+        const tag = document.createElement('span');
+        tag.className = 'marker-label';
+        tag.setAttribute('aria-hidden', 'true');
+        tag.textContent = a.callout;
+        el.append(tag);
+      }
+      btn.addEventListener('click', () => { this.focus(a.id); this.opts.onSelect?.(a.id); });
       this.overlay.append(el);
       this.markers.set(a.id, { el, pos: node.getWorldPosition(new THREE.Vector3()) });
     }
@@ -105,24 +121,42 @@ export class ArtifactViewer {
     this.frame(box.getSize(new THREE.Vector3()));
   }
 
-  /** Fit the whole object in view from a slightly elevated front three-quarter angle. */
+  /**
+   * Fit the whole object in view from a slightly elevated front three-quarter angle. The box corners are
+   * projected and the distance adjusted until the widest corner sits at FIT of the half-viewport, so the
+   * near end (magnified by perspective) is not clipped on narrow viewports.
+   */
   private frame(size: THREE.Vector3) {
-    const vFov = THREE.MathUtils.degToRad(this.camera.fov);
-    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * Math.max(this.camera.aspect, 0.5));
-    const radius = size.length() / 2;
-    const dist = Math.max(radius / Math.sin(Math.min(vFov, hFov) / 2), 0.2) * 0.92;
+    const FIT = 0.86;
+    this.fitSize = size.clone();
+    const h = size.clone().multiplyScalar(0.5);
+    const corners = [-1, 1].flatMap((x) => [-1, 1].flatMap((y) => [-1, 1].map((z) => new THREE.Vector3(x * h.x, y * h.y, z * h.z))));
+    const dir = new THREE.Vector3(0.18, 0.22, 1).normalize();
+    const radius = Math.max(h.length(), 0.01);
+    const p = new THREE.Vector3();
+    let dist = radius * 4;
+    for (let i = 0; i < 6; i++) {
+      this.camera.position.copy(dir).multiplyScalar(dist);
+      this.camera.lookAt(0, 0, 0);
+      this.camera.updateMatrixWorld();
+      let m = 0;
+      for (const c of corners) { p.copy(c).project(this.camera); m = Math.max(m, Math.abs(p.x), Math.abs(p.y)); }
+      dist = Math.max(dist * (m / FIT), radius * 1.05);
+    }
     this.home.target.set(0, 0, 0);
-    this.home.position.set(0.18, 0.22, 1).normalize().multiplyScalar(dist);
+    this.home.position.copy(dir).multiplyScalar(dist);
     this.camera.position.copy(this.home.position);
     this.controls.target.copy(this.home.target);
     this.controls.minDistance = 0.06;
     this.controls.maxDistance = dist * 2.5;
     this.controls.update();
+    this.atHome = true;
   }
 
   focus(annotationId: string) {
     const m = this.markers.get(annotationId);
     if (!m) return;
+    this.atHome = false;
     this.controls.autoRotate = false;
     const dir = this.camera.position.clone().sub(this.controls.target).normalize();
     if (dir.z < 0.3) dir.set(dir.x * 0.5, 0.3, 1).normalize(); // keep the annotated face visible
@@ -131,6 +165,7 @@ export class ArtifactViewer {
   }
 
   reset() {
+    this.atHome = true;
     for (const other of this.markers.values()) other.el.classList.remove('active');
     this.animateTo({ target: this.home.target.clone(), position: this.home.position.clone() });
   }
@@ -164,6 +199,7 @@ export class ArtifactViewer {
       default: return;
     }
     e.preventDefault();
+    this.atHome = false;
     this.controls.autoRotate = false;
     this.tween = null;
     this.camera.position.copy(this.controls.target).add(offset.setFromSpherical(sph));
@@ -181,6 +217,7 @@ export class ArtifactViewer {
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);
+    if (this.atHome && this.fitSize) this.frame(this.fitSize);
     this.wake();
   }
 
@@ -222,14 +259,27 @@ export class ArtifactViewer {
     }
   }
 
+  /**
+   * Project markers to the screen. A marker whose centre would fall within MIN_GAP px of one already placed is
+   * hidden until zooming separates them (the active marker is placed first), so targets never overlap
+   * (WCAG 2.5.8). Every feature stays reachable from the annotation list.
+   */
   private placeMarkers() {
+    const MIN_GAP = 32;
     const { clientWidth: w, clientHeight: h } = this.container;
     const p = new THREE.Vector3();
-    for (const { el, pos } of this.markers.values()) {
+    const placed: { x: number; y: number }[] = [];
+    const ordered = [...this.markers.values()].sort((a, b) => Number(b.el.classList.contains('active')) - Number(a.el.classList.contains('active')));
+    for (const { el, pos } of ordered) {
       p.copy(pos).project(this.camera);
-      const visible = p.z < 1 && Math.abs(p.x) < 1.05 && Math.abs(p.y) < 1.05;
+      const x = ((p.x + 1) / 2) * w;
+      const y = ((1 - p.y) / 2) * h;
+      const inView = p.z < 1 && Math.abs(p.x) < 1.05 && Math.abs(p.y) < 1.05;
+      const visible = inView && placed.every((q) => Math.hypot(q.x - x, q.y - y) >= MIN_GAP);
       el.hidden = !visible;
-      if (visible) el.style.transform = `translate(${((p.x + 1) / 2) * w}px, ${((1 - p.y) / 2) * h}px)`;
+      if (!visible) continue;
+      placed.push({ x, y });
+      el.style.transform = `translate(${x}px, ${y}px)`;
     }
   }
 

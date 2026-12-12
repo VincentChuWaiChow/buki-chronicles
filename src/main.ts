@@ -1,6 +1,9 @@
 import './styles.css';
+// The Mincho face loads as its own stylesheet so its many unicode-range rules never block first paint;
+// text renders in the fallback serif until it arrives (font-display: swap).
+void import('@fontsource/shippori-mincho/400.css');
 import {
-  periods, periodById, artifactById, artifactsForPeriod, sources, assetByPath,
+  periods, periodById, artifactById, artifactsForPeriod, artifacts, sources, assetByPath,
   type Artifact, type Period, type Param,
 } from './data';
 import type { ArtifactViewer } from './viewer';
@@ -12,6 +15,10 @@ let viewer: ArtifactViewer | null = null;
 
 // ---------- helpers ----------
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const short = (p: Period) => p.name.en.replace(/ period$/, '');
+const kanji = (p: Period) => p.name.ja.replace(/時代$/, '');
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const pad = (n: number) => String(n).padStart(2, '0');
 
 /** Collects the sources cited in one view and numbers them in order of first use. */
 class Citations {
@@ -26,7 +33,7 @@ class Citations {
   }
   render(): string {
     if (!this.ids.length) return '';
-    return `<section class="sources" aria-labelledby="sources-h"><h3 id="sources-h">Sources</h3><ol>${this.ids
+    return `<section class="sources" aria-labelledby="sources-h"><h2 id="sources-h">Sources</h2><ol>${this.ids
       .map((id, i) => {
         const s = sources[id];
         return `<li id="ref-${i + 1}"><a href="${esc(s.url)}" rel="noopener" target="_blank">${esc(s.title)}</a>. ${esc(s.publisher)}. <span class="muted">${esc(s.kind)}; accessed ${esc(s.accessed)}.</span></li>`;
@@ -35,9 +42,14 @@ class Citations {
   }
 }
 
-const nameBlock = (n: Period['name'], tag = 'h2', id = '') =>
-  `<${tag} ${id ? `id="${id}"` : ''} class="name-block"><span class="ja" lang="ja">${esc(n.ja)}</span>` +
-  `<span class="en">${esc(n.en)}</span></${tag}>`;
+// Stroke icons for the viewer toolbar (decorative; every button also has a text label).
+const ICON = {
+  reset: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/>',
+  rotate: '<ellipse cx="12" cy="12" rx="9" ry="4"/><path d="M17 6.5l2 1.6-2.4 1"/>',
+  fullscreen: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+  play: '<path d="M8 5l11 7-11 7z"/>',
+};
+const icon = (k: keyof typeof ICON) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICON[k]}</svg>`;
 
 // ---------- intro ----------
 function showIntro() {
@@ -48,13 +60,19 @@ function showIntro() {
   intro.setAttribute('aria-modal', 'true');
   intro.setAttribute('aria-labelledby', 'intro-title');
   intro.innerHTML = `
+    <svg class="ink-defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
+    </svg>
     <div class="intro-inner">
-      <p class="intro-kanji" lang="ja" aria-hidden="true">武器</p>
-      <h1 id="intro-title">Buki Chronicles</h1>
-      <p class="tagline">Weapons of Japan. Centuries of Evolution.</p>
-      <button type="button" class="btn primary" data-close>Enter the timeline</button>
+      <div class="intro-mark">
+        <p class="intro-kanji" lang="ja" aria-hidden="true">武器</p>
+        <span class="seal intro-seal" lang="ja" aria-hidden="true">武器</span>
+      </div>
+      <h1 id="intro-title" class="intro-title">Buki Chronicles</h1>
+      <p class="intro-tagline">Weapons of Japan. Centuries of Evolution.</p>
+      <svg class="brush" viewBox="0 0 600 18" aria-hidden="true" focusable="false"><path d="M3 10C90 6 240 5 597 7c-150 4-380 7-590 6z"/></svg>
     </div>
-    <button type="button" class="btn ghost skip" data-close>Skip intro</button>`;
+    <button type="button" class="skip" data-close>Skip intro</button>`;
   document.body.append(intro);
   const prev = document.activeElement as HTMLElement | null;
   const close = () => {
@@ -62,35 +80,32 @@ function showIntro() {
     clearTimeout(timer);
     intro.classList.add('leaving');
     setTimeout(() => intro.remove(), reducedMotion ? 0 : 600);
-    (prev && prev !== document.body ? prev : document.querySelector<HTMLElement>('.timeline a[aria-current]'))?.focus();
+    const fallback = document.querySelector<HTMLElement>('.timeline a[aria-current], .timeline .open a');
+    (prev && prev !== document.body ? prev : fallback)?.focus();
   };
-  intro.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
+  intro.querySelector('[data-close]')!.addEventListener('click', close);
   intro.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') close();
-    if (e.key === 'Tab') {
-      // keep focus inside the dialog while it is open
-      const f = [...intro.querySelectorAll<HTMLElement>('button')];
-      const i = f.indexOf(document.activeElement as HTMLElement);
-      e.preventDefault();
-      f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
-    }
+    if (e.key === 'Tab') e.preventDefault(); // the skip button is the dialog's only control
   });
   const timer = setTimeout(close, 9000);
   intro.querySelector<HTMLElement>('.skip')!.focus();
 }
 
-// ---------- timeline ----------
-function timeline(activeId: string): string {
-  return `<nav class="timeline" aria-label="Historical periods"><ol>${periods
-    .map((p) => `<li class="${p.status}"><a href="#/period/${p.id}" ${p.id === activeId ? 'aria-current="page"' : ''}>
-        <span class="t-ja" lang="ja">${esc(p.name.ja.replace('時代', ''))}</span>
-        <span class="t-en">${esc(p.name.en.replace(' period', ''))}</span>
-        <span class="t-status">${p.status === 'open' ? 'Exhibition open' : 'In research'}</span></a></li>`)
+// ---------- timeline (one component: full rail on the home page, compact strip elsewhere) ----------
+function timeline(activeId: string | null, compact = false): string {
+  return `<nav class="timeline${compact ? ' compact' : ''}" aria-label="Historical periods"><ol>${periods
+    .map((p) => {
+      const status = p.status === 'open' ? 'Open' : 'In research';
+      return `<li class="${p.status}"><a href="#/period/${p.id}"${p.id === activeId ? ' aria-current="page"' : ''}${compact ? ` title="${esc(short(p))}: ${status}"` : ''}>
+        <span class="t-en">${esc(short(p))}</span><span class="t-node" aria-hidden="true"></span>
+        <span class="t-ja" lang="ja">${esc(kanji(p))}</span><span class="t-status">${status}</span></a></li>`;
+    })
     .join('')}</ol></nav>`;
 }
 
 function onTimelineKeys(e: KeyboardEvent) {
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('.timeline a')];
+  const links = [...(e.target as HTMLElement).closest('.timeline')!.querySelectorAll<HTMLAnchorElement>('a')];
   const i = links.indexOf(document.activeElement as HTMLAnchorElement);
   if (i < 0) return;
   const next = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: links.length - 1 }[e.key];
@@ -99,32 +114,68 @@ function onTimelineKeys(e: KeyboardEvent) {
   links[Math.max(0, Math.min(links.length - 1, next))].focus();
 }
 
+const still = (a: Artifact, cls: string) =>
+  a.model.still ? `<img class="${cls}" src="${base}${esc(a.model.still)}" alt="" width="1600" height="116" loading="lazy" decoding="async" />` : '';
+
+// ---------- home ----------
+function homeView(): string {
+  const c = new Citations();
+  const open = periods.filter((p) => p.status === 'open').length;
+  const a = artifacts[0];
+  const p = periodById(a.periodId)!;
+  return `<article class="home" aria-labelledby="home-h">
+    <h1 id="home-h" class="display">Weapons of Japan</h1>
+    <p class="sub">An educational digital museum of Japanese arms, period by period. ${open} of ${periods.length} periods ${open === 1 ? 'is' : 'are'} open; the dates of the others stay provisional until checked against sources.</p>
+    ${timeline(null)}
+    <section class="feature" aria-labelledby="feature-h">
+      <div class="feature-text">
+        <h2 id="feature-h">${esc(cap(a.name.romaji))} <span lang="ja">(${esc(a.name.ja)})</span></h2>
+        <p class="meta">${esc(short(p))} period exhibition</p>
+        <p>${esc(a.summary.text)}${c.cite(a.summary.sources)}</p>
+        <a class="cta-link" href="#/artifact/${a.id}">View exhibit</a>
+      </div>
+      <figure class="feature-figure">${still(a, 'still')}<figcaption>${esc(assetByPath(a.model.still ?? '')?.label ?? a.model.label)}</figcaption></figure>
+    </section>
+    ${c.render()}
+  </article>`;
+}
+
 // ---------- period view ----------
 function periodView(p: Period): string {
   const c = new Citations();
   const items = artifactsForPeriod(p.id);
-  const body =
-    p.status === 'open'
-      ? `${(p.introduction ?? []).map((t) => `<p>${esc(t)}${c.cite(p.introductionSources)}</p>`).join('')}
-         ${p.developments?.length ? `<h3>Developments in arms</h3><ul class="developments">${p.developments.map((d) => `<li>${esc(d.text)}${c.cite(d.sources)}</li>`).join('')}</ul>` : ''}
-         <h3>In this exhibition</h3>
-         <ul class="cards">${items.map((a) => `<li><a class="card" href="#/artifact/${a.id}">
-            <span class="ja" lang="ja">${esc(a.name.ja)}</span><span class="en">${esc(a.name.romaji)}: ${esc(a.name.en)}</span>
-            <span class="muted">${esc(a.dating)}</span><span class="cta">Open exhibition →</span></a></li>`).join('')}</ul>`
-      : `<p class="notice">This exhibition is in preparation. The dates shown are provisional and have not yet been checked against primary sources.</p>`;
+  const open = p.status === 'open';
   return `<article class="period" aria-labelledby="period-h">
-    ${nameBlock(p.name, 'h2', 'period-h')}
-    <p class="dates">${esc(p.dates)}${p.datesVerified ? '' : ' <span class="badge">provisional</span>'}${c.cite(p.sources)}</p>
-    ${p.dateNote ? `<p class="date-note"><strong>On the dates:</strong> ${esc(p.dateNote)}</p>` : ''}
-    ${body}
+    <p class="period-kanji" lang="ja" aria-hidden="true">${esc(p.name.ja)}</p>
+    <div class="period-main">
+      <h1 id="period-h" class="display">${esc(short(p))}<span class="sr-only"> period, <span lang="ja">${esc(p.name.ja)}</span></span></h1>
+      <p class="dates">${esc(p.dates)}${p.datesVerified ? '' : ' <span class="badge">Provisional</span>'}${c.cite(p.sources)}</p>
+      ${p.dateNote ? `<p class="date-note"><strong>On the dates:</strong> ${esc(p.dateNote)}</p>` : ''}
+      ${open
+        ? (p.introduction ?? []).map((t) => `<p>${esc(t)}${c.cite(p.introductionSources)}</p>`).join('')
+        : `<p class="notice">This exhibition is in preparation. The dates shown are provisional and have not yet been checked against primary sources.</p>`}
+    </div>
+    ${open && p.developments?.length
+      ? `<aside class="developments" aria-labelledby="dev-h"><h2 id="dev-h">Developments in arms</h2><ul>${p.developments
+          .map((d) => `<li>${esc(d.text)}${c.cite(d.sources)}</li>`).join('')}</ul></aside>`
+      : ''}
+    ${items.length
+      ? `<section class="exhibits" aria-labelledby="ex-h"><h2 id="ex-h" class="sr-only">In this exhibition</h2><ul class="cards">${items
+          .map((a) => `<li><a class="card" href="#/artifact/${a.id}">
+            <span class="card-name"><span class="ja" lang="ja">${esc(a.name.ja)}</span><span class="en">${esc(cap(a.name.romaji))}, ${esc(a.name.en.toLowerCase())}</span><span class="cta">Open exhibition</span></span>
+            <span class="card-figure">${still(a, 'still')}<span class="card-prov">${esc(assetByPath(a.model.still ?? '')?.label ?? a.model.label)}</span></span></a></li>`)
+          .join('')}</ul></section>`
+      : ''}
     ${c.render()}
   </article>`;
 }
 
 // ---------- artifact exhibition ----------
+// Display names follow the museum record's own wording; notes carry the caveats.
+const PARAM_LABEL: Record<string, string> = { totalLengthCm: 'Length of blade', nagasaCm: 'Length of cutting edge', soriCm: 'Depth of curvature' };
 const paramRows = (rec: Record<string, Param>, c: Citations) =>
   Object.entries(rec)
-    .map(([k, p]) => `<tr><th scope="row">${esc(k.replace(/Cm$/, '').replace(/([A-Z])/g, ' $1').toLowerCase())}</th><td>${p.value}${k.endsWith('Cm') ? ' cm' : ''}</td><td>${esc(p.note)}${p.source ? c.cite([p.source]) : ''}</td></tr>`)
+    .map(([k, p]) => `<tr><th scope="row">${esc(PARAM_LABEL[k] ?? k.replace(/Cm$/, '').replace(/([A-Z])/g, ' $1').toLowerCase())}</th><td>${p.value}${k.endsWith('Cm') ? ' cm' : ''}</td><td>${esc(p.note)}${p.source ? c.cite([p.source]) : ''}</td></tr>`)
     .join('');
 
 function artifactView(a: Artifact): string {
@@ -132,34 +183,44 @@ function artifactView(a: Artifact): string {
   const period = periodById(a.periodId)!;
   const modelAsset = assetByPath(a.model.src);
   return `<article class="exhibit" aria-labelledby="artifact-h">
-    <p class="crumbs"><a href="#/period/${period.id}">← ${esc(period.name.en)}</a></p>
     <div class="exhibit-grid">
       <section class="stage" aria-label="3D model">
-        <div class="viewer" id="viewer" tabindex="0" role="img" aria-label="${esc(a.model.alt)} Drag or use the arrow keys to rotate; plus and minus to zoom.">
+        <div class="viewer" id="viewer" tabindex="0" role="group" aria-roledescription="3D viewer" aria-label="${esc(a.model.alt)} Drag or use the arrow keys to rotate; plus and minus to zoom.">
           <p class="viewer-status" aria-live="polite">Loading the 3D model…</p>
         </div>
-        <div class="toolbar" role="toolbar" aria-label="Viewer controls">
-          <button type="button" class="btn" data-act="reset">Reset view</button>
-          <button type="button" class="btn" data-act="rotate" aria-pressed="${!reducedMotion}">Auto-rotate</button>
-          <button type="button" class="btn" data-act="fullscreen">Fullscreen</button>
-          ${a.cinematic ? `<button type="button" class="btn primary" data-act="cinematic">Watch the cinematic</button>` : ''}
+        <div class="stage-bar">
+          <div class="toolbar" role="toolbar" aria-label="Viewer controls">
+            <button type="button" class="tool" data-act="reset">${icon('reset')}<span>Reset view</span></button>
+            <button type="button" class="tool" data-act="rotate" aria-pressed="${!reducedMotion}">${icon('rotate')}<span>Auto-rotate</span></button>
+            <button type="button" class="tool" data-act="fullscreen">${icon('fullscreen')}<span>Fullscreen</span></button>
+            ${a.cinematic ? `<button type="button" class="tool accent" data-act="cinematic">${icon('play')}<span>Cinematic</span></button>` : ''}
+          </div>
+          <span class="badge warn">${esc(a.model.kind === 'schematic-reconstruction' ? 'Schematic reconstruction' : a.model.kind)}</span>
         </div>
-        <p class="provenance"><span class="badge warn">${esc(modelAsset?.label ?? a.model.label)}</span> ${esc(a.model.description)}</p>
+        <p class="provenance">${esc(modelAsset?.label ?? a.model.label)} ${esc(a.model.description)}</p>
       </section>
       <section class="info">
-        ${nameBlock({ ...a.name, en: `${a.name.romaji}: ${a.name.en}` }, 'h2', 'artifact-h')}
-        <p class="pron">Pronounced <em>${esc(a.name.pronunciation ?? '')}</em> · ${esc(period.name.en)} (${esc(period.dates)})</p>
+        <p class="crumbs"><a href="#/period/${period.id}">${esc(short(period))} period</a></p>
+        <header class="artifact-head">
+          <p class="artifact-kanji" lang="ja" aria-hidden="true">${esc(a.name.ja)}</p>
+          <div>
+            <h1 id="artifact-h" class="artifact-title">${esc(cap(a.name.romaji))}<span class="sr-only"> (<span lang="ja">${esc(a.name.ja)}</span>)</span> <em>${esc(a.name.en)}</em></h1>
+            <p class="meta">Pronounced <em>${esc(a.name.pronunciation ?? '')}</em></p>
+            <p class="meta">${esc(a.dating)}</p>
+          </div>
+        </header>
         <p class="lead">${esc(a.summary.text)}${c.cite(a.summary.sources)}</p>
-        <h3>Features of the blade</h3>
-        <ol class="annotations">${a.annotations
-          .map((n) => `<li><button type="button" class="ann" data-ann="${n.id}" aria-describedby="ann-${n.id}">
-              <span lang="ja">${esc(n.term.ja)}</span> <strong>${esc(n.term.romaji)}</strong> <span class="muted">(${esc(n.term.en)})</span></button>
-              <p id="ann-${n.id}">${esc(n.text)}${c.cite(n.sources)}</p></li>`)
+        <h2 class="label" id="feat-h">Features of the blade</h2>
+        <ol class="annotations" aria-labelledby="feat-h">${a.annotations
+          .map((n, i) => `<li><button type="button" class="ann${i === 0 ? ' active' : ''}" data-ann="${n.id}" aria-expanded="${i === 0}" aria-controls="ann-${n.id}">
+              <span class="ann-n" aria-hidden="true">${pad(i + 1)}</span><span class="ann-ja" lang="ja">${esc(n.term.ja)}</span><span class="ann-ro">${esc(n.term.romaji)}</span><span class="ann-en">${esc(n.term.en)}</span></button>
+              <p class="ann-text" id="ann-${n.id}"${i === 0 ? '' : ' hidden'}>${esc(n.text)}${c.cite(n.sources)}</p></li>`)
           .join('')}</ol>
-        ${a.sections.map((s) => `<h3>${esc(s.heading)}</h3><p>${esc(s.text)}${c.cite(s.sources)}</p>`).join('')}
-        <details class="params"><summary>Reconstruction parameters: measured and assumed</summary>
-          <table><caption>Measured (published by the museum)</caption><tbody>${paramRows(a.model.parameters.measured, c)}</tbody></table>
-          <table><caption>Assumed (not published; to be verified)</caption><tbody>${paramRows(a.model.parameters.assumed, c)}</tbody></table>
+        <h2 class="label" id="measure-h">Measurements</h2>
+        <table class="measure" aria-labelledby="measure-h"><caption>Published by the museum for the reference blade</caption><tbody>${paramRows(a.model.parameters.measured, c)}</tbody></table>
+        ${a.sections.map((s) => `<h2 class="label">${esc(s.heading)}</h2><p>${esc(s.text)}${c.cite(s.sources)}</p>`).join('')}
+        <details class="params"><summary>Assumed reconstruction parameters (not published; to be verified)</summary>
+          <table><tbody>${paramRows(a.model.parameters.assumed, c)}</tbody></table>
         </details>
         ${c.render()}
       </section>
@@ -176,7 +237,7 @@ function cinematicDialog(a: Artifact): string {
     <p><span class="badge warn">${esc(asset?.label ?? 'AI-generated')}</span></p>
     <video controls playsinline preload="none" poster="${base}${esc(cin.poster)}" data-src="${base}${esc(cin.src)}" aria-describedby="cin-desc"></video>
     <details open><summary>Text description of the video (it has no audio)</summary><p id="cin-desc">${esc(cin.description)}</p></details>
-    <form method="dialog"><button class="btn">Close</button></form>
+    <form method="dialog"><button class="tool">Close</button></form>
   </dialog>`;
 }
 
@@ -193,9 +254,9 @@ async function mountViewer(a: Artifact) {
   const v = new ArtifactViewer(el, {
     src: base + a.model.src,
     reducedMotion,
-    annotations: a.annotations.map((n) => ({ id: n.id, anchor: n.anchor, label: `${n.term.romaji} (${n.term.en})` })),
+    annotations: a.annotations.map((n) => ({ id: n.id, anchor: n.anchor, label: `${n.term.romaji} (${n.term.en})`, callout: `${n.term.ja}  ${n.term.romaji}` })),
     onProgress: (f) => (status.textContent = `Loading the 3D model… ${Math.round(f * 100)}%`),
-    onSelect: (id) => highlight(id),
+    onSelect: (id) => highlight(id, true),
   });
   viewer = v;
   try {
@@ -211,8 +272,15 @@ async function mountViewer(a: Artifact) {
   }
 }
 
-function highlight(id: string) {
-  document.querySelectorAll('.ann').forEach((b) => b.classList.toggle('active', (b as HTMLElement).dataset.ann === id));
+/** Opens one annotation's text (disclosure pattern) and marks it active. */
+function highlight(id: string, reveal = false) {
+  for (const b of document.querySelectorAll<HTMLButtonElement>('.ann')) {
+    const on = b.dataset.ann === id;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-expanded', String(on));
+    document.getElementById(`ann-${b.dataset.ann}`)!.hidden = !on;
+    if (on && reveal) b.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });
+  }
 }
 
 function wireExhibit(a: Artifact) {
@@ -253,13 +321,18 @@ function route() {
   viewer = null;
   const [, kind, id] = location.hash.replace(/^#\/?/, '#').split(/[#/]/);
   const artifact = kind === 'artifact' ? artifactById(id) : undefined;
-  const period = artifact ? periodById(artifact.periodId) : periodById(kind === 'period' ? id : 'kamakura');
-  if (!period) { location.hash = '#/'; return; }
+  const period = artifact ? periodById(artifact.periodId) : kind === 'period' ? periodById(id) : undefined;
+  if ((kind === 'artifact' && !artifact) || (kind === 'period' && !period)) { location.hash = '#/'; return; }
 
-  app.innerHTML = `${timeline(period.id)}<div class="view" id="view" tabindex="-1">${artifact ? artifactView(artifact) : periodView(period)}</div>`;
-  document.title = artifact ? `${artifact.name.romaji} · ${period.name.en} · Buki Chronicles` : `${period.name.en} · Buki Chronicles`;
+  const view = artifact ? artifactView(artifact) : period ? periodView(period) : homeView();
+  app.innerHTML = `${period ? timeline(period.id, true) : ''}<div class="view" id="view" tabindex="-1">${view}</div>`;
+  document.title = artifact
+    ? `${cap(artifact.name.romaji)} · ${period!.name.en} · Buki Chronicles`
+    : period ? `${period.name.en} · Buki Chronicles` : 'Buki Chronicles · Weapons of Japan';
   if (artifact) wireExhibit(artifact);
-  if (kind) document.getElementById('view')!.focus({ preventScroll: true }); // move focus to new content after navigation
+  // Hash navigation keeps the old scroll position; a new view starts at the top, then takes focus.
+  scrollTo(0, 0);
+  if (kind) document.getElementById('view')!.focus({ preventScroll: true });
 }
 
 document.addEventListener('keydown', (e) => (e.target as HTMLElement).closest?.('.timeline') && onTimelineKeys(e));

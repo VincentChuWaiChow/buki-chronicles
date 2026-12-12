@@ -7,6 +7,13 @@
     "rights": "Original work of this project, licensed with the project code (license pending owner decision). The measurements used are facts taken from The Met's collection record; no Met media is included."
   },
   {
+    "path": "media/tachi-kamakura-schematic-still.png",
+    "type": "image/png",
+    "origin": "Rendered by scripts/render-tachi-still.mjs: the schematic GLB shown in this project's own viewer, side view, transparent background, trimmed with ImageMagick.",
+    "label": "Schematic reconstruction (render). Not a photograph of any artifact.",
+    "rights": "Original work of this project, licensed with the project code (license pending owner decision)."
+  },
+  {
     "path": "media/tachi-kamakura-cinematic.mp4",
     "type": "video/mp4",
     "origin": "AI video generation from a text prompt plus a reference still of the project's schematic model. It depicts no specific surviving sword.",
