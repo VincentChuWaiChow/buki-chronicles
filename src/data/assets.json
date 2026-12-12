@@ -1,5 +1,12 @@
 [
   {
+    "path": "favicon.svg",
+    "type": "image/svg+xml",
+    "origin": "Hand-written SVG by this project: a vermilion seal with the character 武 set in the visitor's installed serif font (no embedded font).",
+    "label": "Project mark.",
+    "rights": "Original work of this project, licensed with the project code (license pending owner decision)."
+  },
+  {
     "path": "models/tachi-kamakura-schematic.glb",
     "type": "model/gltf-binary",
     "origin": "Generated procedurally by scripts/build-tachi-glb.mjs from the parameters in src/data/artifacts.json (measurements from The Met, object 24355; other values assumed and labelled).",

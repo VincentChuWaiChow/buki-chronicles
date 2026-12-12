@@ -1,0 +1,55 @@
+# Buki Chronicles (武器)
+
+**Weapons of Japan. Centuries of Evolution.**
+
+Buki Chronicles is an open-source digital museum of the historical evolution of Japanese weaponry. It is for education only and does not instruct in weapon use.
+
+**Status: Phase 1 vertical slice.** One exhibit is open: a Kamakura-period tachi, shown as an interactive schematic 3D reconstruction with annotations, cited history and an AI-generated cinematic labelled as such. The other 11 periods are in research.
+
+## Run it
+
+```bash
+npm ci
+```
+
+```bash
+npm run dev
+```
+
+| Command | What it does |
+|---|---|
+| `npm run build` | Type-check and build the static site into `dist/` |
+| `npm test` | Data integrity tests (citations, provenance, schema) |
+| `npm run test:e2e` | Build first. Runs Playwright + axe against `vite preview` and writes `evidence/`. Needs Chromium; not run in CI. |
+| `npm run build:model` | Regenerate the schematic GLB from `src/data/artifacts.json` |
+
+## How the content works
+
+- **Content files:** all text, dates, citations and media provenance live in `src/data/*.json`.
+- **Sources:** every claim cites a source in `sources.json`. Disputed dates show both positions.
+- **Measured vs assumed:** measured values (from The Met's collection record) and assumed values are stored and shown separately.
+- **Provenance:** `src/data/assets.json` is the provenance register. Every served media file must have an entry, and the tests enforce this.
+
+## Licensing
+
+**Not yet decided.** The project owner has not chosen a licence. Until they do, `package.json` says `UNLICENSED` and no reuse rights are granted.
+
+When chosen, code and media will be licensed separately:
+
+- **Code** (`src/`, `scripts/`, `tests/`): licence to be decided.
+- **Project-original media** (the schematic GLB, its render and the favicon): licence to be decided.
+- **AI-generated media** (the cinematic, its poster and the design mocks): generated with Higgsfield. See the rights note in `src/data/assets.json`. Whether these outputs are protected by copyright, and therefore whether they can be licensed to others, is unverified.
+- **Third-party:** the Shippori Mincho font is SIL OFL-1.1 and three.js is MIT. Measurements cited from The Met are facts with attribution; no Met images are included.
+
+## Security
+
+- The site is static, with no backend.
+- No API keys, tokens or MCP credentials belong in this repository. Paid generation runs offline by maintainers and is never called from the frontend.
+- `.env*` files are git-ignored.
+
+## Project documents
+
+- `.kiro/specs/buki-chronicles/`: requirements, design decisions, tasks, audit log
+- `docs/STYLE_GUIDE.md`: palette with contrast ratios, type, labelling rules, AI prompt template
+- `docs/design/README.md`: AI design mocks, what was used and what was rejected
+- `evidence/`: latest e2e report and screenshots
