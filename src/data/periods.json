@@ -1,0 +1,141 @@
+[
+  {
+    "id": "jomon",
+    "name": { "en": "Jōmon period", "ja": "縄文時代", "romaji": "Jōmon jidai" },
+    "dates": "ca. 14,000 – ca. 300 BCE",
+    "sortYear": -14000,
+    "status": "planned",
+    "datesVerified": false,
+    "dateNote": "Sources disagree sharply. Columbia's Asia for Educators gives 'ca. 4000 BCE' for the start; other chronologies place it far earlier. The end date depends on the unresolved Yayoi dating debate.",
+    "sources": ["columbia-afe-timeline", "jac-timeline"]
+  },
+  {
+    "id": "yayoi",
+    "name": { "en": "Yayoi period", "ja": "弥生時代", "romaji": "Yayoi jidai" },
+    "dates": "ca. 300 BCE (contested) – ca. 300 CE",
+    "sortYear": -300,
+    "status": "planned",
+    "datesVerified": false,
+    "dateNote": "Conventional start ca. 300 BCE (Columbia). AMS radiocarbon dating by Fujio et al. (2005) placed early Yayoi ceramics in the 10th century BCE. That result is still debated.",
+    "sources": ["columbia-afe-timeline", "jcaa-yayoi"]
+  },
+  {
+    "id": "kofun",
+    "name": { "en": "Kofun period", "ja": "古墳時代", "romaji": "Kofun jidai" },
+    "dates": "ca. 250 – 538 CE",
+    "sortYear": 250,
+    "status": "planned",
+    "datesVerified": false,
+    "dateNote": "Columbia gives 250–538, with the Asuka period following. Some schemes start around 300 CE or extend Kofun to 710, overlapping Asuka.",
+    "sources": ["columbia-afe-timeline", "jac-timeline"]
+  },
+  {
+    "id": "asuka",
+    "name": { "en": "Asuka period", "ja": "飛鳥時代", "romaji": "Asuka jidai" },
+    "dates": "538 – 710 CE",
+    "sortYear": 538,
+    "status": "planned",
+    "datesVerified": false,
+    "dateNote": "Columbia groups Asuka with Kofun in a 'Tomb Period'.",
+    "sources": ["columbia-afe-timeline"]
+  },
+  {
+    "id": "nara",
+    "name": { "en": "Nara period", "ja": "奈良時代", "romaji": "Nara jidai" },
+    "dates": "710 – 794 CE",
+    "sortYear": 710,
+    "status": "planned",
+    "datesVerified": false,
+    "dateNote": "Columbia's page lists 710–814, which conflicts with its own Heian start of 794. 794 is used here pending verification.",
+    "sources": ["columbia-afe-timeline", "jac-timeline"]
+  },
+  {
+    "id": "heian",
+    "name": { "en": "Heian period", "ja": "平安時代", "romaji": "Heian jidai" },
+    "dates": "794 – 1185 CE",
+    "sortYear": 794,
+    "status": "planned",
+    "datesVerified": false,
+    "dateNote": "The end date follows from whichever Kamakura start date is adopted.",
+    "sources": ["columbia-afe-timeline", "jac-timeline"]
+  },
+  {
+    "id": "kamakura",
+    "name": { "en": "Kamakura period", "ja": "鎌倉時代", "romaji": "Kamakura jidai" },
+    "dates": "1185 – 1333 CE",
+    "sortYear": 1185,
+    "status": "open",
+    "datesVerified": true,
+    "dateNote": "The start year is disputed. The Met and Columbia use 1185, when Minamoto no Yoritomo established shugo and jitō posts. Britannica uses 1192, when he was appointed shōgun. Japanese textbooks reportedly no longer name a single year. The end, 1333, is not in dispute.",
+    "sources": ["met-toah-kamakura", "columbia-afe-timeline", "britannica-kamakura", "wikipedia-kamakura"],
+    "introduction": [
+      "The Kamakura period saw power shift gradually from the court nobility to landowning military men in the provinces. The bakufu, a government of warrior chieftains (shōgun) or their regents, ruled from Kamakura near modern Tokyo. The emperor remained titular head of state in Kyoto, creating a system in which 'emperors reigned but shoguns ruled' that lasted for about seven centuries.",
+      "In 1333 a coalition supporting Emperor Go-Daigo overthrew the Kamakura regime."
+    ],
+    "introductionSources": ["met-toah-kamakura"],
+    "developments": [
+      {
+        "text": "Sword blades changed shape over the period. Compared with late-Heian work, early-Kamakura tachi became slightly wider, tapered less and gained a slightly larger point. By mid-Kamakura they were longer and wider still, and the curvature moved from near the hilt (koshi-zori) towards the centre (torii-zori).",
+        "sources": ["sesko-2013"]
+      },
+      {
+        "text": "After the Mongol invasions of 1274 and 1281, blades show thinner sections and longer points. Sesko notes this is often assumed to reflect experience against the Mongols, but only indirectly, and that the change appears decades later.",
+        "sources": ["sesko-2013"]
+      },
+      {
+        "text": "Surviving unshortened (ubu) Kamakura blades are rare. Most were made by noted smiths for high-ranking clients, so any general picture of Kamakura swords rests on a small and biased sample.",
+        "sources": ["sesko-2013"]
+      }
+    ]
+  },
+  {
+    "id": "muromachi",
+    "name": { "en": "Muromachi period", "ja": "室町時代", "romaji": "Muromachi jidai" },
+    "dates": "1336 – 1573 CE",
+    "sortYear": 1336,
+    "status": "planned",
+    "datesVerified": false,
+    "dateNote": "Columbia gives 1336–1573, after the Kemmu Restoration (1333–1336). Schemes that treat the Nanbokuchō period (1336–1392) separately start Muromachi in 1392.",
+    "sources": ["columbia-afe-timeline", "met-toah-kamakura"]
+  },
+  {
+    "id": "sengoku",
+    "name": { "en": "Sengoku period", "ja": "戦国時代", "romaji": "Sengoku jidai" },
+    "dates": "late 15th – late 16th century (overlaps Muromachi)",
+    "sortYear": 1467,
+    "status": "planned",
+    "datesVerified": false,
+    "dateNote": "Not yet sourced. Columbia lists a 'Country at War' phase without dates. Sengoku overlaps the Muromachi and Azuchi–Momoyama periods rather than following them.",
+    "sources": ["columbia-afe-timeline"]
+  },
+  {
+    "id": "azuchi-momoyama",
+    "name": { "en": "Azuchi–Momoyama period", "ja": "安土桃山時代", "romaji": "Azuchi-Momoyama jidai" },
+    "dates": "ca. 1573 – ca. 1603",
+    "sortYear": 1573,
+    "status": "planned",
+    "datesVerified": false,
+    "dateNote": "Columbia names a 'Unification' phase of 1568–1598. The Japan Cultural Expo gives ca. 1573. End dates of 1598, 1600, 1603 and 1615 all appear in the literature.",
+    "sources": ["columbia-afe-timeline", "jac-timeline"]
+  },
+  {
+    "id": "edo",
+    "name": { "en": "Edo period", "ja": "江戸時代", "romaji": "Edo jidai" },
+    "dates": "ca. 1603 – 1868",
+    "sortYear": 1603,
+    "status": "planned",
+    "datesVerified": false,
+    "dateNote": "Columbia gives 1600–1867; the Japan Cultural Expo gives ca. 1603.",
+    "sources": ["columbia-afe-timeline", "jac-timeline"]
+  },
+  {
+    "id": "meiji",
+    "name": { "en": "Meiji period", "ja": "明治時代", "romaji": "Meiji jidai" },
+    "dates": "1868 – 1912",
+    "sortYear": 1868,
+    "status": "planned",
+    "datesVerified": false,
+    "dateNote": "",
+    "sources": ["columbia-afe-timeline"]
+  }
+]

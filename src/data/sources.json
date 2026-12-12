@@ -1,0 +1,72 @@
+{
+  "met-24355": {
+    "title": "Blade for a Slung Sword (Tachi), late 12th–early 13th century, accession 36.25.1679a–c",
+    "publisher": "The Metropolitan Museum of Art, Department of Arms and Armor",
+    "url": "https://www.metmuseum.org/art/collection/search/24355",
+    "kind": "museum collection record (primary institutional data, via Met Collection API)",
+    "accessed": "2026-12-12"
+  },
+  "met-24334": {
+    "title": "Blade for a Slung Sword (Tachi), 19th century, accession 36.25.1657a–c",
+    "publisher": "The Metropolitan Museum of Art, Department of Arms and Armor",
+    "url": "https://www.metmuseum.org/art/collection/search/24334",
+    "kind": "museum collection record; cited only for its definition of a tachi",
+    "accessed": "2026-12-12"
+  },
+  "met-toah-kamakura": {
+    "title": "Kamakura and Nanbokucho Periods (1185–1392)",
+    "publisher": "Department of Asian Art, The Metropolitan Museum of Art. Heilbrunn Timeline of Art History, October 2002",
+    "url": "https://www.metmuseum.org/essays/kamakura-and-nanbokucho-periods-1185-1392",
+    "kind": "museum essay (secondary)",
+    "accessed": "2026-12-12"
+  },
+  "britannica-kamakura": {
+    "title": "Kamakura period",
+    "publisher": "Encyclopaedia Britannica",
+    "url": "https://www.britannica.com/event/Kamakura-period",
+    "kind": "encyclopedia (tertiary); cited only for its alternative start date of 1192",
+    "accessed": "2026-12-12"
+  },
+  "wikipedia-kamakura": {
+    "title": "Kamakura period",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Kamakura_period",
+    "kind": "encyclopedia (tertiary); cited only for the summary of competing start-date theories. Primary verification of the textbook claim is outstanding",
+    "accessed": "2026-12-12"
+  },
+  "columbia-afe-timeline": {
+    "title": "JAPAN—Timeline of Historical Periods",
+    "publisher": "Asia for Educators, Columbia University (prepared by Dr. Amy Vladeck Heinrich)",
+    "url": "https://afe.easia.columbia.edu/timelines/japan_timeline.htm",
+    "kind": "university educational resource (secondary)",
+    "accessed": "2026-12-12"
+  },
+  "jac-timeline": {
+    "title": "A Timeline of Japanese History",
+    "publisher": "Japan Cultural Expo (Japan Arts Council / Agency for Cultural Affairs)",
+    "url": "https://japanculturalexpo.ntj.jac.go.jp/en/article/feature/202509_index/",
+    "kind": "government cultural agency resource (secondary)",
+    "accessed": "2026-12-12"
+  },
+  "sesko-2013": {
+    "title": "The difficulties in classifying Kamakura blade shapes",
+    "publisher": "Markus Sesko (specialist author on Japanese swords), markussesko.com, 24 February 2013",
+    "url": "https://markussesko.com/2013/02/24/the-difficulties-of-classifying-kamakura-blade-shapes/",
+    "kind": "specialist secondary source (author's blog)",
+    "accessed": "2026-12-12"
+  },
+  "kiel-glossary": {
+    "title": "Japanese Sword Terminology",
+    "publisher": "H. Föll, Faculty of Engineering, Kiel University (Iron, Steel and Swords lecture notes)",
+    "url": "https://www.tf.uni-kiel.de/matwis/amat/iss/kap_b/basics/bb_6_1.html",
+    "kind": "university lecture glossary (secondary)",
+    "accessed": "2026-12-12"
+  },
+  "jcaa-yayoi": {
+    "title": "Agent-Based Geosimulation of Yayoi Period Population Dynamics in Kyushu, Japan (section 1.1, Chronology, citing Fujio et al. 2005)",
+    "publisher": "Journal of Computer Applications in Archaeology",
+    "url": "https://journal.caa-international.org/articles/10.5334/jcaa.171",
+    "kind": "peer-reviewed journal article (secondary report of the AMS dating debate)",
+    "accessed": "2026-12-12"
+  }
+}

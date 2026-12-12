@@ -1,0 +1,69 @@
+import periodsJson from './data/periods.json';
+import artifactsJson from './data/artifacts.json';
+import sourcesJson from './data/sources.json';
+import assetsJson from './data/assets.json';
+
+export interface Names { en: string; ja: string; romaji: string; pronunciation?: string }
+export interface Sourced { text: string; sources: string[] }
+export interface Source { title: string; publisher: string; url: string; kind: string; accessed: string }
+
+export interface Period {
+  id: string;
+  name: Names;
+  dates: string;
+  sortYear: number;
+  status: 'open' | 'planned';
+  datesVerified: boolean;
+  dateNote: string;
+  sources: string[];
+  introduction?: string[];
+  introductionSources?: string[];
+  developments?: Sourced[];
+}
+
+export interface Annotation { id: string; anchor: string; term: Names; text: string; sources: string[] }
+export interface Param { value: number; note: string; source?: string }
+
+export interface Artifact {
+  id: string;
+  periodId: string;
+  name: Names;
+  dating: string;
+  summary: Sourced;
+  sections: (Sourced & { heading: string })[];
+  model: {
+    src: string;
+    kind: string;
+    label: string;
+    description: string;
+    alt: string;
+    parameters: { measured: Record<string, Param>; assumed: Record<string, Param> };
+  };
+  cinematic: null | {
+    src: string;
+    poster: string;
+    durationS: number;
+    label: string;
+    description: string;
+  };
+  annotations: Annotation[];
+}
+
+export interface Asset {
+  path: string;
+  type: string;
+  origin: string;
+  label: string;
+  rights: string;
+  generation?: Record<string, unknown>;
+}
+
+export const periods = (periodsJson as Period[]).slice().sort((a, b) => a.sortYear - b.sortYear);
+export const artifacts = artifactsJson as Artifact[];
+export const sources = sourcesJson as Record<string, Source>;
+export const assets = assetsJson as Asset[];
+
+export const periodById = (id: string) => periods.find((p) => p.id === id);
+export const artifactById = (id: string) => artifacts.find((a) => a.id === id);
+export const artifactsForPeriod = (id: string) => artifacts.filter((a) => a.periodId === id);
+export const assetByPath = (path: string) => assets.find((a) => a.path === path);

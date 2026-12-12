@@ -1,0 +1,33 @@
+{
+  "name": "buki-chronicles",
+  "version": "0.1.0",
+  "description": "Buki Chronicles (武器): an open-source digital museum of the historical evolution of Japanese weaponry.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "build:model": "node scripts/build-tachi-glb.mjs",
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "test:e2e": "node scripts/e2e.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VincentChuWaiChow/buki-chronicles.git"
+  },
+  "license": "UNLICENSED",
+  "bugs": {
+    "url": "https://github.com/VincentChuWaiChow/buki-chronicles/issues"
+  },
+  "homepage": "https://github.com/VincentChuWaiChow/buki-chronicles#readme",
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "axe-core": "^4.14.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  },
+  "private": true,
+  "type": "module"
+}

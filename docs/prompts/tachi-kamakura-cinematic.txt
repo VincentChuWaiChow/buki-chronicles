@@ -1,0 +1,15 @@
+A single dust mote drifts through a narrow shaft of warm light in a dark museum gallery, then the light slowly reveals a bare Japanese tachi sword blade from the Kamakura period, resting horizontally and perfectly still on two discreet clear acrylic supports inside a minimalist obsidian-black exhibition vitrine.
+
+Camera: slow, eased lateral dolly from the dark tang end toward the point over 8 seconds, then a gentle push-in to a macro view of the edge zone near the point. 24fps, shallow depth of field, creamy bokeh, no cuts, no shake.
+
+Render style: photorealistic museum-quality 3D CGI, premium documentary cinematography, restrained color grading.
+
+Lighting: single soft warm key light (3200K) from upper left, faint cool rim light from behind separating the blade from the black background, subtle volumetric haze, natural soft shadows, no bloom.
+
+Subject: match the reference image's silhouette exactly. A bare blade only, without hilt, guard, collar, scabbard or any mounting. Cutting edge faces down. Gentle curvature that is deepest near the tang (koshi-zori). Narrow blade that tapers clearly toward a small point. A longitudinal ridge line (shinogi) runs along the side. A dark, unpolished, rust-brown tang extends from the base.
+
+Materials: polished steel with soft physically based reflections; a frosty pale hardened band along the cutting edge with a soft, gently undulating boundary; fine forged steel grain visible only in macro; realistic micro-scratches and age, no plastic look.
+
+Atmosphere: quiet, reverent, educational, culturally respectful, suitable for a museum exhibition. Washi-paper-toned wall far behind, out of focus.
+
+Avoid: people, hands, wielding, swinging, cutting, combat, blood, gore, fantasy ornament, glowing effects, engraved text, logos, watermarks, modern objects, katana-style handle wrap, exaggerated length or curvature, distorted or bending geometry, sword changing shape.

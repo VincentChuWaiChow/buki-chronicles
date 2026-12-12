@@ -1,0 +1,100 @@
+// Data-integrity tests: every claim is sourced, every asset has provenance, every annotation anchor exists in its model.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+
+const read = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
+const periods = read('src/data/periods.json');
+const artifacts = read('src/data/artifacts.json');
+const sources = read('src/data/sources.json');
+const assets = read('src/data/assets.json');
+const pub = (p) => new URL(`../public/${p}`, import.meta.url);
+
+/** Reads the JSON chunk of a GLB (glTF 2.0 binary container). */
+function glbJson(path) {
+  const buf = readFileSync(path);
+  assert.equal(buf.readUInt32LE(0), 0x46546c67, `${path} is not a GLB`);
+  const len = buf.readUInt32LE(12);
+  assert.equal(buf.readUInt32LE(16), 0x4e4f534a, 'first chunk must be JSON');
+  return JSON.parse(buf.subarray(20, 20 + len).toString('utf8'));
+}
+
+const allSourceRefs = [
+  ...periods.flatMap((p) => [...p.sources, ...(p.introductionSources ?? []), ...(p.developments ?? []).flatMap((d) => d.sources)]),
+  ...artifacts.flatMap((a) => [
+    ...a.summary.sources,
+    ...a.sections.flatMap((s) => s.sources),
+    ...a.annotations.flatMap((n) => n.sources),
+    ...Object.values(a.model.parameters.measured).map((m) => m.source),
+  ]),
+];
+
+test('ids are unique', () => {
+  for (const list of [periods, artifacts]) {
+    const ids = list.map((x) => x.id);
+    assert.equal(new Set(ids).size, ids.length);
+  }
+});
+
+test('every cited source exists and every source is cited', () => {
+  for (const id of allSourceRefs) assert.ok(sources[id], `unknown source: ${id}`);
+  for (const id of Object.keys(sources)) assert.ok(allSourceRefs.includes(id), `unused source: ${id}`);
+  for (const [id, s] of Object.entries(sources)) {
+    assert.match(s.url, /^https:\/\//, `${id} needs an https URL`);
+    assert.match(s.accessed, /^\d{4}-\d{2}-\d{2}$/, `${id} needs an access date`);
+  }
+});
+
+test('open periods carry sourced content; planned periods are flagged provisional', () => {
+  for (const p of periods) {
+    assert.ok(p.sources.length, `${p.id} has no date source`);
+    if (p.status === 'open') {
+      assert.ok(p.introduction?.length && p.introductionSources?.length, `${p.id} needs a sourced introduction`);
+      assert.ok(p.developments.every((d) => d.sources.length), `${p.id} has an unsourced development`);
+    } else {
+      assert.equal(p.datesVerified, false, `${p.id} is planned but claims verified dates`);
+    }
+  }
+});
+
+test('every artifact claim is sourced and belongs to an open period', () => {
+  for (const a of artifacts) {
+    const period = periods.find((p) => p.id === a.periodId);
+    assert.equal(period?.status, 'open', `${a.id} must belong to an open period`);
+    assert.ok(a.summary.sources.length);
+    for (const s of a.sections) assert.ok(s.sources.length, `${a.id}/${s.heading} unsourced`);
+    for (const n of a.annotations) assert.ok(n.sources.length, `${a.id}/${n.id} unsourced`);
+    for (const k of ['ja', 'romaji', 'en', 'pronunciation']) assert.ok(a.name[k], `${a.id} missing name.${k}`);
+  }
+});
+
+test('every referenced media file exists and has a provenance record with a label', () => {
+  for (const a of artifacts) {
+    const paths = [a.model.src, a.cinematic?.src, a.cinematic?.poster].filter(Boolean);
+    for (const p of paths) {
+      assert.ok(existsSync(pub(p)), `missing file public/${p}`);
+      const rec = assets.find((x) => x.path === p);
+      assert.ok(rec, `no provenance record for ${p}`);
+      assert.ok(rec.label && rec.rights && rec.origin, `incomplete provenance for ${p}`);
+    }
+    assert.ok(a.model.label && a.model.alt, `${a.id} model needs a label and alt text`);
+  }
+  for (const rec of assets) assert.ok(existsSync(pub(rec.path)), `provenance record without file: ${rec.path}`);
+});
+
+test('AI-generated media is labelled as such', () => {
+  for (const rec of assets.filter((r) => r.generation)) {
+    assert.match(rec.label, /AI-generated/i, `${rec.path} must be labelled AI-generated`);
+  }
+});
+
+test('every annotation anchor exists in the GLB', () => {
+  for (const a of artifacts) {
+    const nodes = new Set((glbJson(pub(a.model.src)).nodes ?? []).map((n) => n.name));
+    for (const n of a.annotations) assert.ok(nodes.has(n.anchor), `${a.model.src} lacks node ${n.anchor}`);
+  }
+});
+
+test('models stay within the per-asset size budget (1 MiB)', () => {
+  for (const a of artifacts) assert.ok(readFileSync(pub(a.model.src)).length < 1024 * 1024, `${a.model.src} too large`);
+});
