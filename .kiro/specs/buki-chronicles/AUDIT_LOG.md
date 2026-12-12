@@ -67,9 +67,42 @@ An earlier working note said "mocks about 12, storyboard about 2". That was wron
 
 **Secret scan** (verified). Before commits 8e0c7e6 and the docs commit, the staged diff was searched for key, secret, token and password assignments, bearer tokens, `hf_` and `sk-` key shapes, and personal email addresses. There were no matches.
 
+## 2026-12-12: weapon rotations (turntables)
+
+**Request.** "Add visual rotations of the Japanese weapons." The owner chose a reusable system built on the tachi now, delivered in two forms: a real-time 3D turntable, plus one AI turntable clip per weapon as a labelled extra.
+
+**AI 360° clip pilot. Rejected and not shipped** (verified by contact sheet).
+- Job `10ce4edc-d539-4ddc-9129-37c81093644a`: Seedance 2.5, omni_reference, 480p, 8 s, 24 credits.
+- The reference image was a screenshot of our own GLB. The prompt is in `docs/prompts/tachi-kamakura-turntable.txt`.
+- I reviewed 16 frames at 2 fps. The blade never rotates: the tang points left in every frame, and the blade is never seen end-on or from the reverse face. The curvature also drifts, from nearly straight at 2–3.5 s to deeper at 6–7.5 s.
+- What it got right: no habaki, edge down, no people.
+- Calling this clip a 360° view would misrepresent it, so it was not added to `assets.json` or the UI.
+- **Credits:** 24. Project total is now **59** (35 + 24). Retrying needs the owner's approval.
+
+**Real-time turntable** (verified). Built and checked by e2e. The design is in D15.
+
+**Defects found and fixed** (verified):
+1. **WebGL contexts not released.** The console showed "Too many active WebGL contexts" 8 times during period ↔ exhibit cycling. `renderer.dispose()` does not release the context. Fixed by adding `forceContextLoss()`, after which the warning count is 0.
+2. **Rotate button covered the blade tip on mobile.** I saw it in the screenshot. The button now sits below the image box.
+3. **Turntable box grew to about 450 px tall.** Cause: the renderer's inline canvas size combined with `aspect-ratio`. The stage and canvas are now absolutely positioned.
+4. **Blade framed too small.** A 30° lens made the near point loom when end-on. Changed to a 10° lens with a yaw-swept fit.
+
+**False lead, recorded so it is not repeated.**
+- The heap grew about 0.14 MB per cycle. Retainer traces pointed first at RemotePlayback, then at "DevTools console".
+- Adding `disableremoteplayback` changed nothing and was reverted.
+- The real cause was the harness. Playwright `waitForSelector` returns ElementHandles that pin detached DOM. With `locator().waitFor()` the heap is flat: 12.6 → 12.8 MB over 10 cycles after warm-up.
+
+**Verification** (verified):
+- `npm test`: 8 of 8. `npm run build`: passes.
+- `npm run test:e2e`: 26 of 26.
+- axe: 0 violations on home, period, exhibit, exhibit (mobile) and home (mobile).
+- Home transfer is about 970 KB uncompressed, measured on a local preview server.
+- Everything ran on SwiftShader; real-device cost is still unmeasured (P4).
+
 ## Open items requiring the owner
 
 - Code licence and media licence (`package.json` is `UNLICENSED` until decided).
 - Finalising the cinematic at 1080p (about 128 credits).
 - Deleting the unused Higgsfield website project.
+- Whether to retry the AI 360° clip (about 24 credits per attempt) or drop it.
 - A real-device performance budget and a manual screen-reader test.

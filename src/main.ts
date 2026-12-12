@@ -12,6 +12,12 @@ const app = document.getElementById('app')!;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const base = import.meta.env.BASE_URL;
 let viewer: ArtifactViewer | null = null;
+let turntables: ArtifactViewer[] = [];
+const turntableOf = new WeakMap<HTMLElement, ArtifactViewer>();
+let turntableWatch: IntersectionObserver | null = null;
+// Turntables start by themselves only when the visitor has not asked for less motion or less data.
+const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+const autoTurn = !reducedMotion && !saveData;
 
 // ---------- helpers ----------
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -117,6 +123,68 @@ function onTimelineKeys(e: KeyboardEvent) {
 const still = (a: Artifact, cls: string) =>
   a.model.still ? `<img class="${cls}" src="${base}${esc(a.model.still)}" alt="" width="1600" height="116" loading="lazy" decoding="async" />` : '';
 
+/**
+ * A slowly turning preview of the artifact's model. The still is the poster and the fallback; the live
+ * render replaces it once loaded. The motion lasts more than 5 s, so a pause control is required (WCAG 2.2.2).
+ */
+const turntable = (a: Artifact) => `<div class="turntable" data-artifact="${a.id}">
+    <div class="turntable-view">
+      ${still(a, 'still')}
+      <div class="turntable-stage" aria-hidden="true"></div>
+    </div>
+    <button type="button" class="tool turntable-toggle" aria-pressed="false" hidden>${icon('rotate')}<span>Rotate<span class="sr-only"> the ${esc(a.name.en.toLowerCase())}</span></span></button>
+  </div>`;
+
+function initTurntables() {
+  const boxes = [...document.querySelectorAll<HTMLElement>('.turntable')];
+  if (!boxes.length) return;
+  for (const box of boxes) {
+    const btn = box.querySelector<HTMLButtonElement>('.turntable-toggle')!;
+    btn.hidden = false;
+    btn.addEventListener('click', async () => {
+      const v = turntableOf.get(box) ?? (await mountTurntable(box));
+      if (!v) return;
+      v.setSpinning(!v.spinning);
+      btn.setAttribute('aria-pressed', String(v.spinning));
+    });
+  }
+  if (!autoTurn) return; // the visitor starts it with the Rotate button
+  turntableWatch = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      turntableWatch?.unobserve(e.target);
+      void mountTurntable(e.target as HTMLElement).then((v) => {
+        if (!v) return;
+        v.setSpinning(true);
+        e.target.querySelector('.turntable-toggle')?.setAttribute('aria-pressed', 'true');
+      });
+    }
+  }, { rootMargin: '200px' });
+  boxes.forEach((b) => turntableWatch!.observe(b));
+}
+
+async function mountTurntable(box: HTMLElement): Promise<ArtifactViewer | null> {
+  if (box.dataset.mounted) return null;
+  box.dataset.mounted = 'loading';
+  const a = artifactById(box.dataset.artifact!)!;
+  const { ArtifactViewer, webglSupported } = await import('./viewer');
+  const btn = box.querySelector<HTMLButtonElement>('.turntable-toggle')!;
+  if (!webglSupported() || !box.isConnected) { btn.hidden = true; return null; } // the still stays
+  const v = new ArtifactViewer(box.querySelector<HTMLElement>('.turntable-stage')!, { src: base + a.model.src, annotations: [], reducedMotion, turntable: true });
+  turntables.push(v);
+  try {
+    await v.load();
+  } catch (err) {
+    console.error(err);
+    btn.hidden = true;
+    return null;
+  }
+  if (!turntables.includes(v)) return null; // navigated away while loading
+  box.dataset.mounted = 'ready';
+  turntableOf.set(box, v);
+  return v;
+}
+
 // ---------- home ----------
 function homeView(): string {
   const c = new Citations();
@@ -134,7 +202,7 @@ function homeView(): string {
         <p>${esc(a.summary.text)}${c.cite(a.summary.sources)}</p>
         <a class="cta-link" href="#/artifact/${a.id}">View exhibit</a>
       </div>
-      <figure class="feature-figure">${still(a, 'still')}<figcaption>${esc(assetByPath(a.model.still ?? '')?.label ?? a.model.label)}</figcaption></figure>
+      <figure class="feature-figure">${turntable(a)}<figcaption>${esc(assetByPath(a.model.still ?? '')?.label ?? a.model.label)}</figcaption></figure>
     </section>
     ${c.render()}
   </article>`;
@@ -161,9 +229,9 @@ function periodView(p: Period): string {
       : ''}
     ${items.length
       ? `<section class="exhibits" aria-labelledby="ex-h"><h2 id="ex-h" class="sr-only">In this exhibition</h2><ul class="cards">${items
-          .map((a) => `<li><a class="card" href="#/artifact/${a.id}">
-            <span class="card-name"><span class="ja" lang="ja">${esc(a.name.ja)}</span><span class="en">${esc(cap(a.name.romaji))}, ${esc(a.name.en.toLowerCase())}</span><span class="cta">Open exhibition</span></span>
-            <span class="card-figure">${still(a, 'still')}<span class="card-prov">${esc(assetByPath(a.model.still ?? '')?.label ?? a.model.label)}</span></span></a></li>`)
+          .map((a) => `<li class="card">
+            <a class="card-link" href="#/artifact/${a.id}"><span class="card-name"><span class="ja" lang="ja">${esc(a.name.ja)}</span><span class="en">${esc(cap(a.name.romaji))}, ${esc(a.name.en.toLowerCase())}</span><span class="cta">Open exhibition</span></span></a>
+            <div class="card-figure">${turntable(a)}<span class="card-prov">${esc(assetByPath(a.model.still ?? '')?.label ?? a.model.label)}</span></div></li>`)
           .join('')}</ul></section>`
       : ''}
     ${c.render()}
@@ -319,6 +387,10 @@ function wireExhibit(a: Artifact) {
 function route() {
   viewer?.dispose();
   viewer = null;
+  turntableWatch?.disconnect();
+  turntableWatch = null;
+  turntables.forEach((t) => t.dispose());
+  turntables = [];
   const [, kind, id] = location.hash.replace(/^#\/?/, '#').split(/[#/]/);
   const artifact = kind === 'artifact' ? artifactById(id) : undefined;
   const period = artifact ? periodById(artifact.periodId) : kind === 'period' ? periodById(id) : undefined;
@@ -330,6 +402,7 @@ function route() {
     ? `${cap(artifact.name.romaji)} · ${period!.name.en} · Buki Chronicles`
     : period ? `${period.name.en} · Buki Chronicles` : 'Buki Chronicles · Weapons of Japan';
   if (artifact) wireExhibit(artifact);
+  else initTurntables();
   // Hash navigation keeps the old scroll position; a new view starts at the top, then takes focus.
   scrollTo(0, 0);
   if (kind) document.getElementById('view')!.focus({ preventScroll: true });

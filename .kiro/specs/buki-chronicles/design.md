@@ -80,10 +80,25 @@ Each decision records the alternative considered and why it lost.
 - It spawns `node_modules/.bin/vite` directly rather than going through npx, so `kill()` reaches the server process.
 - Vite 8 refuses a second preview for the same project, so a leaked server would block later runs.
 - Screenshots are saved as JPEG after CSS animations finish.
+- The heap test waits with `locator().waitFor()`, never `waitForSelector()`. The ElementHandle that `waitForSelector()` returns pins its DOM for the whole CDP session. That showed up as a false leak of about 0.14 MB per cycle.
+
+**D15. Turntables.**
+- **Axis.** The turntable spins about the vertical axis, with the model in a pivot group at its centre. That keeps a horizontal tachi edge down at every angle. Rolling it about its length would show it edge up, which is how a katana is displayed, not a tachi.
+- **Lens.** fov 10° (telephoto). With a 30° lens in a 4:1 box, the near point loomed when the blade was end-on, so it had to be framed small.
+- **Fit.** The box corners are projected at 24 yaw steps, so the framing holds for the whole turn.
+- **Speed.** One turn per 24 s.
+- **When it renders.** It stops while off-screen (IntersectionObserver) and when paused.
+- **When it starts.** It plays automatically only if neither `prefers-reduced-motion` nor Save-Data is set. Otherwise it waits for the Rotate button.
+- **Before it loads.** The still render is both the poster and the no-WebGL fallback.
+- **Pause control.** The Rotate toggle (`aria-pressed`) meets WCAG 2.2.2. It sits below the image box so it never covers the blade.
+- **Period card.** The card has its own button, and a button inside a link is invalid. So the card uses a stretched link: the name link's `::after` covers the card at z-index 1, and the toggle sits above it.
+- **Disposal.** `dispose()` calls `renderer.forceContextLoss()` after `renderer.dispose()`. Without it, contexts were not released and Chromium warned "Too many active WebGL contexts" after about 8 views.
+- **Rejected: AI clip as the rotation.** The pilot did not rotate (`AUDIT_LOG.md`). A clip also cannot be paused at an angle, and it is not 3D.
 
 ## Known limitations
 
 - The performance figures come from software WebGL. Real-GPU and real-device measurements are outstanding (P4).
 - axe is automated and partial. Manual screen-reader testing is outstanding (A6).
 - On mobile, two markers (2 yokote, 6 sori) are hidden at the default zoom by D9. They appear when zoomed in.
+- The turntable adds about 970 KB (uncompressed) to the home page once it scrolls into view. On a metered connection without Save-Data set, it still loads.
 - The cinematic is a 480p draft. Finalising at 1080p (about 128 credits) awaits the owner's decision.

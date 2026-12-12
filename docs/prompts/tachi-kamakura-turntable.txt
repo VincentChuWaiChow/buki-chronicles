@@ -1,0 +1,15 @@
+A bare Japanese tachi sword blade from the Kamakura period rests horizontally on two discreet clear acrylic supports on a low black museum turntable, and the turntable makes one slow, perfectly even 360-degree revolution about its vertical axis over 8 seconds.
+
+Camera: completely static, locked off, at blade height and slightly above (about 10 degrees), framing the whole blade with generous margin so the point and the tang never leave the frame at any angle of the revolution. 24fps, no cuts, no zoom, no shake.
+
+Render style: photorealistic museum-quality 3D CGI, restrained documentary grading.
+
+Lighting: single soft warm key light (3200K) from upper left, faint cool rim light from behind separating the blade from a seamless matte obsidian-black background, natural soft shadow under the supports, specular highlights travelling smoothly along the steel as it turns, no bloom.
+
+Subject: match the reference image's silhouette exactly and keep it rigid for the entire revolution. A bare blade only, without hilt, guard, collar, scabbard or any mounting. The cutting edge faces down at every moment of the turn. Gentle curvature that is deepest near the tang (koshi-zori). Narrow blade that tapers clearly toward a small point. A longitudinal ridge line (shinogi) runs along the side. A dark, unpolished, rust-brown tang extends from the base.
+
+Materials: polished steel with soft physically based reflections; a frosty pale hardened band along the cutting edge with a soft, gently undulating boundary; realistic micro-scratches and age, no plastic look.
+
+Atmosphere: quiet, reverent, educational, culturally respectful, suitable for a museum exhibition.
+
+Avoid: people, hands, wielding, swinging, cutting, combat, blood, fantasy ornament, glowing effects, text, captions, logos, watermarks, modern objects, katana-style handle wrap, habaki collar, exaggerated length or curvature, the blade bending, stretching, morphing or changing shape during rotation, edge turning upward, camera movement.

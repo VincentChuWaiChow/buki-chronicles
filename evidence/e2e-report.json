@@ -1,16 +1,17 @@
 {
-  "date": "2026-12-12T16:18:59.189Z",
+  "date": "2026-12-12T16:54:26.181Z",
   "environment": "headless Chromium (Playwright) with SwiftShader software WebGL; not representative of real GPU performance",
   "metrics": {
-    "exhibitReadyMs": 1540,
+    "homeTransferKB": 969.8,
+    "exhibitReadyMs": 1432,
     "transfer": [
       {
-        "name": "index-k5WQ9Z2H.js",
-        "kB": 13.2
+        "name": "index-BSUFvZgi.js",
+        "kB": 13.8
       },
       {
-        "name": "index-Td2C1Rzf.css",
-        "kB": 4.7
+        "name": "index-D7g0Iu5V.css",
+        "kB": 4.9
       },
       {
         "name": "400-Tk8NpB8s.css",
@@ -69,12 +70,12 @@
         "kB": 11.3
       },
       {
-        "name": "shippori-mincho-102-400-normal-BSjIjY0c.woff2",
-        "kB": 12.7
-      },
-      {
         "name": "shippori-mincho-82-400-normal-BANc5eFx.woff2",
         "kB": 13.6
+      },
+      {
+        "name": "shippori-mincho-102-400-normal-BSjIjY0c.woff2",
+        "kB": 12.7
       },
       {
         "name": "shippori-mincho-109-400-normal-Au-71ZER.woff2",
@@ -95,6 +96,18 @@
       {
         "name": "shippori-mincho-118-400-normal-1qFT_mdR.woff2",
         "kB": 19
+      },
+      {
+        "name": "viewer-Dsve3qnI.js",
+        "kB": 157
+      },
+      {
+        "name": "tachi-kamakura-schematic.glb",
+        "kB": 386.8
+      },
+      {
+        "name": "tachi-kamakura-schematic.glb",
+        "kB": 0.3
       },
       {
         "name": "shippori-mincho-113-400-normal-BBx1ltUU.woff2",
@@ -121,20 +134,16 @@
         "kB": 13.9
       },
       {
-        "name": "viewer-CE-SeaBB.js",
-        "kB": 156.7
-      },
-      {
         "name": "tachi-kamakura-schematic.glb",
-        "kB": 386.8
+        "kB": 0.3
       }
     ],
     "fontKB": 452.3,
     "fpsSwiftShader": 60.3,
     "pixelRatioAfterAdaptation": "unchanged",
     "heapMB": {
-      "periodViewBefore": 10.9,
-      "periodViewAfter5Cycles": 11.3
+      "afterWarmup": 12.6,
+      "after10MoreCycles": 12.8
     }
   },
   "checks": [
@@ -145,13 +154,21 @@
     {
       "name": "intro is skippable with one keypress",
       "pass": true,
-      "msToDismiss": 795
+      "msToDismiss": 851
+    },
+    {
+      "name": "home turntable starts and turns",
+      "pass": true
+    },
+    {
+      "name": "turntable pause control stops the motion",
+      "pass": true
     },
     {
       "name": "axe WCAG 2.x A/AA: home view",
       "pass": true,
       "violations": [],
-      "passes": 22,
+      "passes": 23,
       "incomplete": 1
     },
     {
@@ -167,7 +184,7 @@
       "name": "axe WCAG 2.x A/AA: Kamakura period view",
       "pass": true,
       "violations": [],
-      "passes": 22,
+      "passes": 23,
       "incomplete": 1
     },
     {
@@ -177,7 +194,7 @@
     {
       "name": "3D model loads (lazy three.js chunk + GLB)",
       "pass": true,
-      "readyMs": 1540
+      "readyMs": 1432
     },
     {
       "name": "annotation button highlights its marker",
@@ -195,16 +212,21 @@
       "incomplete": 1
     },
     {
-      "name": "viewer disposes on navigation (one canvas while open, none after leaving)",
+      "name": "viewers dispose on navigation (exhibit: 1 canvas; period: only its turntable)",
       "pass": true,
       "canvases": 1,
-      "canvasesAfterLeave": 0
+      "canvasesAfterLeave": 1
     },
     {
-      "name": "JS heap does not grow across 5 open/close cycles (< 5 MB)",
+      "name": "JS heap settles across 10 period/exhibit cycles (< 1.5 MB growth)",
       "pass": true,
-      "periodViewBefore": 10.9,
-      "periodViewAfter5Cycles": 11.3
+      "afterWarmup": 12.6,
+      "after10MoreCycles": 12.8
+    },
+    {
+      "name": "WebGL contexts are released (no \"too many contexts\" warning)",
+      "pass": true,
+      "warnings": 0
     },
     {
       "name": "no console errors (desktop)",
@@ -214,6 +236,12 @@
     {
       "name": "reduced motion: auto-rotate off by default",
       "pass": true
+    },
+    {
+      "name": "reduced motion: turntable loads nothing until Rotate is pressed, then turns",
+      "pass": true,
+      "idle": true,
+      "onDemand": true
     },
     {
       "name": "no WebGL: text fallback shown and all annotations still readable",
@@ -238,11 +266,22 @@
       "incomplete": 1
     },
     {
+      "name": "mobile home: turntable ready and no horizontal page overflow",
+      "pass": true
+    },
+    {
+      "name": "axe WCAG 2.x A/AA: mobile home view",
+      "pass": true,
+      "violations": [],
+      "passes": 24,
+      "incomplete": 1
+    },
+    {
       "name": "no console errors (mobile)",
       "pass": true,
       "errors": []
     }
   ],
-  "passed": 20,
+  "passed": 26,
   "failed": 0
 }

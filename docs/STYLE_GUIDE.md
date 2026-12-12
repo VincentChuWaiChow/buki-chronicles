@@ -44,7 +44,7 @@ The tokens live in `src/styles.css` (`:root`). The contrast ratios below were co
 ## Layout and motion
 
 - **Space:** generous negative space and gold hairlines (`--line`) rather than boxes. One accent colour per view.
-- **Motion:** the intro animation is an ink bleed; views fade in over 0.5 s. `prefers-reduced-motion: reduce` turns off all animation and transitions, and auto-rotate starts off.
+- **Motion:** the intro animation is an ink bleed; views fade in over 0.5 s. `prefers-reduced-motion: reduce` turns off all animation and transitions, and auto-rotate starts off. Turntables make one turn per 24 s, about the vertical axis, so a tachi always keeps its edge down. Each has a Rotate toggle (WCAG 2.2.2). Under reduced motion or Save-Data, nothing loads until Rotate is pressed.
 - **Focus:** a 2 px gold ring, never removed.
 
 ## Labelling rules (non-negotiable)

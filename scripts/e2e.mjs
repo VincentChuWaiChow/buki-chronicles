@@ -79,6 +79,18 @@ try {
   await page.waitForSelector('.intro', { state: 'detached' });
   check('intro is skippable with one keypress', true, { msToDismiss: Date.now() - tSkip });
 
+  // Turntable preview: starts by itself, turns, and the pause control stops it (WCAG 2.2.2).
+  await page.waitForSelector('.turntable[data-mounted=ready]', { timeout: 60000 });
+  const stageShot = () => page.locator('.feature .turntable-stage').screenshot();
+  const differs = async () => { const a = await stageShot(); await page.waitForTimeout(1200); return !a.equals(await stageShot()); };
+  const turning = (await page.getAttribute('.turntable-toggle', 'aria-pressed')) === 'true' && (await differs());
+  check('home turntable starts and turns', turning);
+  await page.click('.turntable-toggle');
+  await page.waitForTimeout(300);
+  const paused = (await page.getAttribute('.turntable-toggle', 'aria-pressed')) === 'false' && !(await differs());
+  check('turntable pause control stops the motion', paused);
+  const homeRes = await page.evaluate(() => performance.getEntriesByType('resource').map((r) => ({ name: r.name.split('/').pop(), kB: +(r.transferSize / 1024).toFixed(1) })));
+  metrics.homeTransferKB = +homeRes.reduce((s, r) => s + r.kB, 0).toFixed(1);
   await shot(page, 'desktop-home', { fullPage: true });
   await axe(page, 'home view');
   // Keyboard navigation of the timeline (focus starts on the open period after the intro)
@@ -125,25 +137,29 @@ try {
   check('viewer is keyboard-focusable', await page.evaluate(() => document.activeElement?.id === 'viewer'));
   await axe(page, 'exhibition view');
 
-  // Disposal: leave and re-enter repeatedly. The heap baseline is taken after the first visit, so the
-  // one-time cost of loading three.js is not counted as growth.
-  await page.goto(`${URL_}#/period/kamakura`);
-  await page.waitForSelector('.cards');
-  const heapBefore = await heapMB(); // canvases must not accumulate and the heap must settle
-  for (let i = 0; i < 5; i++) {
+  // Disposal: leave and re-enter repeatedly. Locators are used here, not waitForSelector: an ElementHandle
+  // pins its element (and the whole detached view) for the life of the CDP session, which reads as a leak.
+  // Five warm-up cycles first, so one-time costs (three.js, shader compilation, caches) are not counted.
+  const glWarnings = [];
+  page.on('console', (m) => /Too many active WebGL contexts/.test(m.text()) && glWarnings.push(m.text()));
+  const visit = async () => {
     await page.goto(`${URL_}#/period/kamakura`);
-    await page.waitForSelector('.cards');
+    await page.locator('.turntable[data-mounted=ready]').waitFor({ timeout: 60000 });
     await page.goto(`${URL_}#/artifact/tachi-kamakura`);
-    await page.waitForSelector('#viewer[data-state=ready]', { timeout: 60000 });
-  }
+    await page.locator('#viewer[data-state=ready]').waitFor({ timeout: 60000 });
+  };
+  for (let i = 0; i < 5; i++) await visit();
+  const heapBefore = await heapMB();
+  for (let i = 0; i < 10; i++) await visit();
   const canvases = await page.evaluate(() => document.querySelectorAll('canvas').length);
-  await page.goto(`${URL_}#/period/kamakura`);
-  await page.waitForSelector('.cards');
-  const canvasesAfterLeave = await page.evaluate(() => document.querySelectorAll('canvas').length);
   const heapAfter = await heapMB();
-  metrics.heapMB = { periodViewBefore: heapBefore, periodViewAfter5Cycles: heapAfter };
-  check('viewer disposes on navigation (one canvas while open, none after leaving)', canvases === 1 && canvasesAfterLeave === 0, { canvases, canvasesAfterLeave });
-  check('JS heap does not grow across 5 open/close cycles (< 5 MB)', heapAfter - heapBefore < 5, metrics.heapMB);
+  await page.goto(`${URL_}#/period/kamakura`);
+  await page.locator('.turntable[data-mounted=ready]').waitFor({ timeout: 60000 });
+  const canvasesAfterLeave = await page.evaluate(() => document.querySelectorAll('canvas').length);
+  metrics.heapMB = { afterWarmup: heapBefore, after10MoreCycles: heapAfter };
+  check('viewers dispose on navigation (exhibit: 1 canvas; period: only its turntable)', canvases === 1 && canvasesAfterLeave === 1, { canvases, canvasesAfterLeave });
+  check('JS heap settles across 10 period/exhibit cycles (< 1.5 MB growth)', heapAfter - heapBefore < 1.5, metrics.heapMB);
+  check('WebGL contexts are released (no "too many contexts" warning)', glWarnings.length === 0, { warnings: glWarnings.length });
 
   check('no console errors (desktop)', errors.length === 0, { errors });
   await browser.close();
@@ -155,6 +171,17 @@ try {
   await rm.goto(`${URL_}#/artifact/tachi-kamakura`);
   await rm.waitForSelector('#viewer[data-state=ready]', { timeout: 60000 });
   check('reduced motion: auto-rotate off by default', (await rm.getAttribute('[data-act=rotate]', 'aria-pressed')) === 'false');
+  // Home under reduced motion: the turntable neither loads nor turns until the visitor asks.
+  const rh = await (await b2.newContext({ reducedMotion: 'reduce' })).newPage();
+  await rh.addInitScript(() => sessionStorage.setItem('buki-intro-seen', '1'));
+  await rh.goto(URL_);
+  await rh.waitForSelector('.turntable-toggle:not([hidden])');
+  await rh.waitForTimeout(1500);
+  const idle = await rh.evaluate(() => !document.querySelector('.turntable[data-mounted]') && !performance.getEntriesByType('resource').some((r) => /viewer-|\.glb$/.test(r.name)));
+  await rh.click('.turntable-toggle');
+  await rh.waitForSelector('.turntable[data-mounted=ready]', { timeout: 60000 });
+  const onDemand = (await rh.getAttribute('.turntable-toggle', 'aria-pressed')) === 'true';
+  check('reduced motion: turntable loads nothing until Rotate is pressed, then turns', idle && onDemand, { idle, onDemand });
   await b2.close();
 
   // ---------- No WebGL: full educational content remains ----------
@@ -184,6 +211,12 @@ try {
   check('mobile: model ready and no horizontal page overflow', !overflow);
   await shot(mp, 'mobile-exhibit', { fullPage: true, scale: 'css' });
   await axe(mp, 'mobile exhibition view');
+  await mp.goto(URL_);
+  await mp.locator('.turntable[data-mounted=ready]').waitFor({ timeout: 60000 });
+  const homeOverflow = await mp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+  check('mobile home: turntable ready and no horizontal page overflow', !homeOverflow);
+  await shot(mp, 'mobile-home', { fullPage: true, scale: 'css' });
+  await axe(mp, 'mobile home view');
   check('no console errors (mobile)', mErrors.length === 0, { errors: mErrors });
   await b4.close();
 } catch (e) {

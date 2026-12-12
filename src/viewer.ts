@@ -13,10 +13,16 @@ export interface ViewerOptions {
   reducedMotion: boolean;
   onProgress?: (fraction: number) => void;
   onSelect?: (annotationId: string) => void;
+  /**
+   * Turntable mode: the object turns slowly about the vertical axis (so a horizontal blade keeps its edge
+   * down), input is off, and framing holds for every angle of the turn. Used for previews on cards.
+   */
+  turntable?: boolean;
 }
 
 const MAX_PIXEL_RATIO = 2;
 const SLOW_FRAME_MS = 25; // sustained frame time above this lowers the pixel ratio
+const TURNTABLE_RAD_PER_S = (2 * Math.PI) / 24; // one revolution every 24 s
 
 export function webglSupported(): boolean {
   try {
@@ -45,6 +51,11 @@ export class ArtifactViewer {
   private lastTime = 0;
   private slowFrames = 0;
   private disposed = false;
+  /** The model hangs under this pivot at its centre, so the turntable spins it about its own middle. */
+  private pivot = new THREE.Group();
+  private spin = false;
+  private inView = true;
+  private intersection?: IntersectionObserver;
   pixelRatio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
 
   constructor(private container: HTMLElement, private opts: ViewerOptions) {
@@ -73,7 +84,19 @@ export class ArtifactViewer {
     this.controls.addEventListener('start', () => { this.atHome = false; this.controls.autoRotate = false; this.tween = null; this.wake(); });
     this.controls.addEventListener('change', () => this.wake());
 
-    container.addEventListener('keydown', this.onKey);
+    if (opts.turntable) {
+      // A long lens keeps perspective low, so the point swinging toward the camera does not loom and the
+      // blade can fill a wide frame at every angle of the turn.
+      this.camera.fov = 10;
+      this.camera.far = 60;
+      this.camera.updateProjectionMatrix();
+      this.controls.enabled = false;
+      this.controls.autoRotate = false;
+      this.intersection = new IntersectionObserver(([e]) => { this.inView = e.isIntersecting; this.wake(); });
+      this.intersection.observe(container);
+    } else {
+      container.addEventListener('keydown', this.onKey);
+    }
     this.renderer.domElement.addEventListener('webglcontextlost', this.onContextLost);
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(container);
@@ -88,8 +111,9 @@ export class ArtifactViewer {
     // Centre the model at the origin so orbiting feels natural for any asset.
     const box = new THREE.Box3().setFromObject(model);
     model.position.sub(box.getCenter(new THREE.Vector3()));
-    this.scene.add(model);
-    model.updateMatrixWorld(true);
+    this.pivot.add(model);
+    this.scene.add(this.pivot);
+    this.pivot.updateMatrixWorld(true);
 
     for (const a of this.opts.annotations) {
       const node = model.getObjectByName(a.anchor);
@@ -130,8 +154,12 @@ export class ArtifactViewer {
     const FIT = 0.86;
     this.fitSize = size.clone();
     const h = size.clone().multiplyScalar(0.5);
-    const corners = [-1, 1].flatMap((x) => [-1, 1].flatMap((y) => [-1, 1].map((z) => new THREE.Vector3(x * h.x, y * h.y, z * h.z))));
-    const dir = new THREE.Vector3(0.18, 0.22, 1).normalize();
+    const box = [-1, 1].flatMap((x) => [-1, 1].flatMap((y) => [-1, 1].map((z) => new THREE.Vector3(x * h.x, y * h.y, z * h.z))));
+    // A turntable must fit at every angle of the turn: test the corners at 24 yaw steps.
+    const yaws = this.opts.turntable ? Array.from({ length: 24 }, (_, i) => (i / 24) * Math.PI * 2) : [0];
+    const up = new THREE.Vector3(0, 1, 0);
+    const corners = yaws.flatMap((yaw) => box.map((c) => c.clone().applyAxisAngle(up, yaw)));
+    const dir = this.opts.turntable ? new THREE.Vector3(0, 0.05, 1).normalize() : new THREE.Vector3(0.18, 0.22, 1).normalize();
     const radius = Math.max(h.length(), 0.01);
     const p = new THREE.Vector3();
     let dist = radius * 4;
@@ -242,10 +270,12 @@ export class ArtifactViewer {
       this.controls.target.lerpVectors(this.tween.from.target, this.tween.to.target, e);
       if (k === 1) this.tween = null;
     }
+    const spinning = this.spin && this.inView;
+    if (spinning) this.pivot.rotation.y += dt * TURNTABLE_RAD_PER_S;
     const moved = this.controls.update(dt);
     this.renderer.render(this.scene, this.camera);
     this.placeMarkers();
-    if (moved || this.tween || this.controls.autoRotate) this.wake();
+    if (moved || this.tween || this.controls.autoRotate || spinning) this.wake();
   };
 
   /** Lower the pixel ratio in steps if frames are consistently slow (never below 1). */
@@ -283,8 +313,16 @@ export class ArtifactViewer {
     }
   }
 
+  get spinning() { return this.spin; }
+  /** Start or stop the turntable (turntable mode only). */
+  setSpinning(on: boolean) {
+    this.spin = on && !!this.opts.turntable;
+    this.wake();
+  }
+
   dispose() {
     this.disposed = true;
+    this.intersection?.disconnect();
     cancelAnimationFrame(this.rafId);
     this.resizeObserver.disconnect();
     this.container.removeEventListener('keydown', this.onKey);
@@ -294,6 +332,9 @@ export class ArtifactViewer {
     this.scene.environment?.dispose();
     this.pmrem.dispose();
     this.renderer.dispose();
+    // dispose() frees three.js resources but not the WebGL context itself; without this, contexts pile up
+    // until garbage collection and the browser starts dropping the oldest ("Too many active WebGL contexts").
+    this.renderer.forceContextLoss();
     this.renderer.domElement.remove();
     this.overlay.remove();
   }

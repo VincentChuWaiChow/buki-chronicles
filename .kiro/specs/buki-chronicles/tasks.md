@@ -14,6 +14,9 @@
 - [x] UI rebuilt to the mocks: intro, header, timeline rail, home, period, exhibit, mobile
 - [x] e2e and axe on 4 views, with screenshot evidence (A1, A4, A5, I4, I5)
 - [x] Spec, design, audit log, style guide, README, CI (S2)
+- [x] Real-time turntable for every weapon on home and period views, with pause control and disposal (I7, A7, P1, P3, D15)
+- [x] AI 360° clip pilot: generated, reviewed, rejected, not shipped (I8)
+- [!] Retry the AI 360° clip (about 24 credits per attempt) or drop it (I8)
 - [!] Choose the code licence and the media licence (M6)
 - [!] Finalise the cinematic at 1080p, about 128 credits (D13)
 - [!] Delete the unused Higgsfield website project (`AUDIT_LOG.md`)

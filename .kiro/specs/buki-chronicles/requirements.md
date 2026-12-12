@@ -38,15 +38,18 @@ Evidence paths are relative to the repository root. `e2e` means `npm run test:e2
 | I4 | The opening intro SHALL be skippable with one control and SHALL NOT repeat within a session. | Met | e2e intro checks; key `buki-intro-seen` in sessionStorage. |
 | I5 | Navigating to a new view SHALL start at the top and move focus to the new content. | Met | e2e "new view starts at the top of the page". |
 | I6 | A side-by-side comparison view. | Not started | Deferred (YAGNI until there are two exhibits). |
+| I7 | Every weapon shown on home and period views SHALL have a real-time turntable: rotation about the vertical axis, with the tachi edge down at every angle. It SHALL come from the same GLB, so a new exhibit gets one without extra work. | Met (tachi) | `turntable(a)` in `src/main.ts`; `turntable: true` in `src/viewer.ts`; e2e "home turntable starts and turns". Screenshots at 0.8, 3.8 and 6.8 s show edge down and the reverse face at 180°. |
+| I8 | An AI-generated 360° clip per weapon, labelled, as an optional extra. | Not met | One pilot (24 credits) failed review: the blade never turned (`AUDIT_LOG.md`). Nothing shipped. Retrying is the owner's decision. |
 
 ## 4. Accessibility (WCAG 2.2 AA)
 
 | ID | Requirement | Status | Evidence / gap |
 |---|---|---|---|
-| A1 | axe-core SHALL report no WCAG 2.x A/AA violations on home, period, exhibit (desktop) and exhibit (mobile). | Met | e2e: 0 violations on 4 runs. axe covers roughly a third of WCAG criteria; a manual audit has not been done. |
+| A1 | axe-core SHALL report no WCAG 2.x A/AA violations on home, period, exhibit (desktop), exhibit (mobile) and home (mobile). | Met | e2e: 0 violations on 5 runs. axe covers roughly a third of WCAG criteria; a manual audit has not been done. |
 | A2 | All functions SHALL be operable by keyboard: timeline arrows, Home and End, viewer arrows and +/-. | Met (automated) | e2e for timeline and viewer focus. No manual screen-reader pass yet. |
 | A3 | Text contrast SHALL be at least 4.5:1 for body text. | Met | Computed ratios are in `docs/STYLE_GUIDE.md`. |
-| A4 | Motion SHALL respect `prefers-reduced-motion`. | Met | CSS kill switch; e2e "reduced motion: auto-rotate off by default". |
+| A4 | Motion SHALL respect `prefers-reduced-motion`. | Met | CSS kill switch; e2e "reduced motion: auto-rotate off by default". Turntables load nothing until Rotate is pressed (e2e "reduced motion: turntable loads nothing…"). |
+| A7 | Auto-moving content SHALL have a pause control (WCAG 2.2.2). | Met | Each turntable has a Rotate toggle with `aria-pressed`; e2e "turntable pause control stops the motion". |
 | A5 | Touch targets SHALL NOT overlap (2.5.8), and accessible names SHALL contain the visible label (2.5.3). | Met | Marker decluttering; the callout sits outside the button. |
 | A6 | Manual testing with a screen reader (VoiceOver, NVDA). | Not started | Requires a human tester. |
 
@@ -54,9 +57,9 @@ Evidence paths are relative to the repository root. `e2e` means `npm run test:e2
 
 | ID | Requirement | Status | Evidence / gap |
 |---|---|---|---|
-| P1 | three.js SHALL load only on the exhibit view. | Met | Separate `viewer-*.js` chunk; e2e transfer list. |
+| P1 | three.js and the GLB SHALL NOT load until a 3D view is needed: the exhibit, or a turntable scrolled within 200 px of the viewport. Under reduced motion or Save-Data, nothing loads until the user presses Rotate. | Met (revised) | Was "exhibit only"; revised for I7. e2e: home transfer is now about 970 KB (uncompressed local preview; the viewer chunk is 162 KB gzipped in the build). With reduced motion, no viewer chunk or GLB is fetched. Whether 970 KB is acceptable on mobile data is untested (P4). |
 | P2 | The viewer SHALL render on demand and stop when idle. | Met | `wake()` loop in `src/viewer.ts`. |
-| P3 | Leaving and re-entering the exhibit SHALL NOT leak canvases or memory. | Met | e2e: 1 canvas while open, 0 after leaving; heap 11.0 to 11.4 MB over 5 cycles. |
+| P3 | Moving between views SHALL NOT leak canvases, WebGL contexts or memory. | Met | e2e, period ↔ exhibit: 1 canvas on each view. After 5 warm-up cycles, heap went 12.6 → 12.8 MB over 10 more cycles (limit 1.5 MB). No "too many active WebGL contexts" warning. |
 | P4 | Frame rate and load time SHALL be measured on real devices. | Not started | e2e uses SwiftShader (software WebGL), so its 60 fps figure says nothing about real GPUs. |
 | P5 | Web-font transfer SHALL be kept proportionate. | Partial | The exhibit page loads about 452 KB of Shippori Mincho slices (CJK unicode-range). Subsetting to the glyphs actually used is a candidate. |
 
