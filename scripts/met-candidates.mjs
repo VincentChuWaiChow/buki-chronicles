@@ -32,6 +32,11 @@ const TYPES = [
 const out = { checked: new Date().toISOString(), source: { search: SEARCH, objects: `${API}/objects` }, types: {} };
 for (const t of TYPES) {
   const search = await getJSON(`${SEARCH}?q=${encodeURIComponent(t.q)}&limit=${MAX_PER_TYPE}`);
+  // A search that failed after every retry is not evidence of zero candidates: stop before the evidence file is replaced.
+  if (search === undefined) {
+    console.error(`${t.id}: the search failed after retries; evidence/met-candidates.json was left unchanged. Rerun later.`);
+    process.exit(1);
+  }
   const ids = (search?.objectIDs ?? []).slice(0, MAX_PER_TYPE);
   const found = [];
   const unchecked = [];

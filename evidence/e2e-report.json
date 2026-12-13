@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-13T18:41:46.154Z",
+  "date": "2026-12-13T18:56:20.656Z",
   "environment": "headless Chromium (Playwright) with SwiftShader software WebGL; not representative of real GPU performance",
   "metrics": {
     "homeTransferKB": 906.5,
-    "exhibitReadyMs": 1756,
+    "exhibitReadyMs": 1804,
     "transfer": [
       {
-        "name": "index-BMQxhzuf.js",
+        "name": "index-BN2x2NgY.js",
         "kB": 27.5
       },
       {
-        "name": "index-cKPpNR4F.css",
+        "name": "index-PezuycLW.css",
         "kB": 5
       },
       {
@@ -55,7 +55,7 @@
       }
     ],
     "fontKB": 39.8,
-    "fpsSwiftShader": 60.3,
+    "fpsSwiftShader": 60.2,
     "pixelRatioAfterAdaptation": "unchanged",
     "heapMB": {
       "afterWarmup": 21.8,
@@ -70,7 +70,7 @@
     {
       "name": "intro is skippable with one keypress",
       "pass": true,
-      "msToDismiss": 848
+      "msToDismiss": 858
     },
     {
       "name": "home shows every exhibit as a card with a turntable",
@@ -121,7 +121,7 @@
     {
       "name": "3D model loads (lazy three.js chunk + GLB)",
       "pass": true,
-      "readyMs": 1756
+      "readyMs": 1804
     },
     {
       "name": "annotation button highlights its marker",
@@ -274,11 +274,35 @@
       "incomplete": 1
     },
     {
+      "name": "320px: no exhibition scrolls sideways or clips an annotation or toolbar label",
+      "pass": true,
+      "tachi-kamakura": {
+        "overflowPx": 0,
+        "clippedLabels": []
+      },
+      "katana-muromachi": {
+        "overflowPx": 0,
+        "clippedLabels": []
+      },
+      "yari-edo": {
+        "overflowPx": 0,
+        "clippedLabels": []
+      },
+      "naginata-edo": {
+        "overflowPx": 0,
+        "clippedLabels": []
+      },
+      "hinawaju-edo": {
+        "overflowPx": 0,
+        "clippedLabels": []
+      }
+    },
+    {
       "name": "no console errors (mobile)",
       "pass": true,
       "errors": []
     }
   ],
-  "passed": 37,
+  "passed": 38,
   "failed": 0
 }

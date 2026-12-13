@@ -268,6 +268,15 @@ All six clips run about 3.6% faster than the source (185 frames instead of 192) 
 
 **Not verified:** how the clips look on a real phone; whether 480p is sharp enough for the blade surfaces (1080p finalisation is pending the owner); the copyright status of AI outputs.
 
+## 2026-12-13: Review fixes on PR #3 (automated review, two P2 findings)
+
+**1. A failed Met search was recorded as "no candidates".** `getJSON` returns `undefined` after exhausted retries, and `met-candidates.mjs` treated that as an empty result, so an outage could overwrite `evidence/met-candidates.json` with false negatives. Now the script exits 1 before writing. Verified with a simulated outage (every request HTTP 503): exit 1, evidence checksum unchanged. `met-photos.mjs` already threw on a failed read.
+
+**2. Mobile layout.** The finding (annotation labels squeezed at 320 px) was right, and checking it exposed a worse problem of my own. The mobile toolbar was a single non-wrapping grid row, so the photoreal-turn button from D21 pushed the tachi page 39 px past an iPhone 13's screen and every exhibit with a clip past 320 px. The yari also overflowed 12 px at 320 px before this session. The e2e overflow check had passed because it compared `scrollWidth` with `innerWidth`, which under mobile emulation grows with the content, so it could never fail.
+- Fix: the mobile toolbar wraps (flex items, base width 4.2rem, overlapping 1 px borders). Below 480 px the English annotation label takes its own line.
+- Test: the overflow checks compare with `clientWidth`, and a new check loads every exhibit at 320 px for page overflow and clipped labels. A mutation run with the old CSS failed both the 390 px and the 320 px checks (tachi 108 px, katana 28 px, yari 12 px, "curvature" clipped).
+- Verification: `npx tsc --noEmit` clean; `npm test` 14/14; build; `npm run test:e2e` 38/38, rerun after the mutation run so the evidence report and screenshots reflect the fixed build. Screenshots of the 320 px and 390 px toolbar and annotations checked by eye.
+
 ## Open items requiring the owner
 
 - Code licence and media licence (`package.json` is `UNLICENSED` until decided).

@@ -307,7 +307,7 @@ try {
   await mp.addInitScript(() => sessionStorage.setItem('buki-intro-seen', '1'));
   await mp.goto(`${URL_}#/artifact/tachi-kamakura`);
   await mp.waitForSelector('#viewer[data-state=ready]', { timeout: 60000 });
-  const overflow = await mp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+  const overflow = await mp.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
   check('mobile: model ready and no horizontal page overflow', !overflow);
   await shot(mp, 'mobile-exhibit', { fullPage: true, scale: 'css' });
   await axe(mp, 'mobile exhibition view');
@@ -315,10 +315,25 @@ try {
   // Card turntables mount lazily (200px margin); on a phone the first one sits below the fold, so scroll to it as a reader would.
   await mp.locator('.collection .card .turntable').first().scrollIntoViewIfNeeded();
   await mp.locator('.turntable[data-mounted=ready]').first().waitFor({ timeout: 60000 });
-  const homeOverflow = await mp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+  const homeOverflow = await mp.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
   check('mobile home: turntable ready and no horizontal page overflow', !homeOverflow);
   await shot(mp, 'mobile-home', { fullPage: true, scale: 'css' });
   await axe(mp, 'mobile home view');
+  // Smallest common phone width: no exhibit may scroll sideways, and no annotation or toolbar label may be clipped.
+  const sctx = await b4.newContext({ ...devices['iPhone SE'], viewport: { width: 320, height: 568 } });
+  const sp = await sctx.newPage();
+  await sp.addInitScript(() => sessionStorage.setItem('buki-intro-seen', '1'));
+  const narrow = {};
+  for (const a of artifactsData) {
+    await sp.goto(`${URL_}#/artifact/${a.id}`);
+    await sp.waitForSelector('#viewer[data-state=ready]', { timeout: 60000 });
+    narrow[a.id] = await sp.evaluate(() => ({
+      overflowPx: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      clippedLabels: [...document.querySelectorAll('.ann > span, .toolbar .tool span')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent),
+    }));
+  }
+  check('320px: no exhibition scrolls sideways or clips an annotation or toolbar label', Object.values(narrow).every((r) => r.overflowPx <= 1 && !r.clippedLabels.length), narrow);
+  await sctx.close();
   check('no console errors (mobile)', mErrors.length === 0, { errors: mErrors });
   await b4.close();
 } catch (e) {
