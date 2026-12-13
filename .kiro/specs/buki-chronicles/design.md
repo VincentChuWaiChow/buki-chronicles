@@ -102,6 +102,13 @@ Each decision records the alternative considered and why it lost.
 - **Cropping:** C showed an empty turntable under a floating blade. The final is cropped to 4:1, matching the site's turntable box, which removes it.
 - **Encoding:** Higgsfield delivered HEVC, which Firefox and many Chrome installs cannot play, so the clip was re-encoded to H.264.
 - The real-time turntable (D15) stays the primary view. The clip is a labelled extra.
+- **Withdrawn 2026-12-13** in favour of D17. The clip and its provenance are archived in `evidence/ai-review/archive/`.
+
+**D17. The 360° turn is rendered, not generated.**
+- The exhibit toolbar's "360° turn" opens a dialog holding a turntable (D15) of the same GLB at one turn per 12 s (`secondsPerTurn`), in the same 4:1 box.
+- Why it replaced the AI clip: the clip covered about 310° and so could not loop, and its surface detail was invented. A render of our model is exact, loops without a seam (the angle is kept modulo 2π), costs no credits and needs no AI label.
+- It mounts on first open, so the exhibit page still holds one WebGL context until the visitor asks. It stops rendering while the dialog is closed (the viewer's IntersectionObserver), and is disposed with the view.
+- Reduced motion or Save-Data: the dialog opens on the still; Rotate starts it.
 
 ## Known limitations
 
@@ -109,5 +116,4 @@ Each decision records the alternative considered and why it lost.
 - axe is automated and partial. Manual screen-reader testing is outstanding (A6).
 - On mobile, two markers (2 yokote, 6 sori) are hidden at the default zoom by D9. They appear when zoomed in.
 - The turntable adds about 970 KB (uncompressed) to the home page once it scrolls into view. On a metered connection without Save-Data set, it still loads.
-- The AI turntable stops about 50° short of a full turn, so it plays once rather than looping.
 - The cinematic is a 480p draft. Finalising at 1080p (about 128 credits) awaits the owner's decision.

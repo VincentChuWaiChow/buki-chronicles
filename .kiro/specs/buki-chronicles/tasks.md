@@ -18,6 +18,7 @@
 - [x] AI 360° clip pilot: generated, reviewed, rejected, not shipped (I8)
 - [x] AI turntable: four drafts compared by measured rigidity, C finalised at 1080p, cropped, labelled and shipped (I8, M7, D16)
 - [x] Rigidity tooling for future clips: `scripts/ai-turntable/`
+- [x] 360° turn rendered live with three.js replaces the AI turntable clip, which is archived as evidence (I9, D17)
 - [!] Choose the code licence and the media licence (M6)
 - [!] Finalise the cinematic at 1080p, about 128 credits (D13)
 - [!] Delete the unused Higgsfield website project (`AUDIT_LOG.md`)

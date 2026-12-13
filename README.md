@@ -4,7 +4,7 @@
 
 Buki Chronicles is an open-source digital museum of the historical evolution of Japanese weaponry. It is for education only and does not instruct in weapon use.
 
-**Status: Phase 1 vertical slice.** One exhibit is open: a Kamakura-period tachi, shown as an interactive schematic 3D reconstruction with annotations, cited history, a real-time turntable, and two AI-generated clips (a cinematic and a turntable), each labelled as such. The other 11 periods are in research.
+**Status: Phase 1 vertical slice.** One exhibit is open: a Kamakura-period tachi, shown as an interactive schematic 3D reconstruction with annotations, cited history, a real-time turntable and 360° turn rendered from the model, and an AI-generated cinematic labelled as such. The other 11 periods are in research.
 
 ## Run it
 
@@ -38,7 +38,7 @@ When chosen, code and media will be licensed separately:
 
 - **Code** (`src/`, `scripts/`, `tests/`): licence to be decided.
 - **Project-original media** (the schematic GLB, its render and the favicon): licence to be decided.
-- **AI-generated media** (the cinematic, the AI turntable, their posters and the design mocks): generated with Higgsfield. See the rights note in `src/data/assets.json`. Whether these outputs are protected by copyright, and therefore whether they can be licensed to others, is unverified.
+- **AI-generated media** (the cinematic, its poster and the design mocks; an archived AI turntable in `evidence/ai-review/archive/`): generated with Higgsfield. See the rights note in `src/data/assets.json`. Whether these outputs are protected by copyright, and therefore whether they can be licensed to others, is unverified.
 - **Third-party:** the Shippori Mincho font is SIL OFL-1.1 and three.js is MIT. Measurements cited from The Met are facts with attribution; no Met images are included.
 
 ## Security

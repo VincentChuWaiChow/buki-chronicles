@@ -145,6 +145,18 @@ An earlier working note said "mocks about 12, storyboard about 2". That was wron
 - `npm run build`: passes.
 - `npm run test:e2e`: 28 of 28. The new dialog check passes, Chromium decodes the clip at 1920×480, and axe finds 0 violations with the dialog open.
 
+## 2026-12-13: The 360° turn moves from AI to three.js
+
+**Request.** The owner chose the recommended option: replace the AI turntable clip with a live three.js turn of the model.
+
+**Change.**
+- The exhibit toolbar's "AI turntable" button became "360° turn". It opens a dialog holding the existing turntable component (D15) of the same GLB at 12 s per turn, in the same 4:1 box (D17).
+- The AI clip and poster moved from `public/media/` to `evidence/ai-review/archive/`, so they are no longer shipped. Their provenance records moved to `evidence/ai-review/archive/provenance.json`. The 152 credits spent on that clip remain in the project total.
+
+**Verification:**
+- `npm test`: 8 of 8.
+- `npm run test:e2e`: 28 of 28. The new check: the dialog adds no canvas until opened; once open it turns, Rotate pauses it, and the stage measures 4.000:1. axe finds 0 violations with it open.
+
 ## Open items requiring the owner
 
 - Code licence and media licence (`package.json` is `UNLICENSED` until decided).

@@ -1,13 +1,13 @@
 {
-  "date": "2026-12-12T17:39:34.170Z",
+  "date": "2026-12-13T02:23:51.403Z",
   "environment": "headless Chromium (Playwright) with SwiftShader software WebGL; not representative of real GPU performance",
   "metrics": {
-    "homeTransferKB": 971,
-    "exhibitReadyMs": 1492,
+    "homeTransferKB": 970.2,
+    "exhibitReadyMs": 1680,
     "transfer": [
       {
-        "name": "index-BPl48qzC.js",
-        "kB": 15
+        "name": "index-hY0SIJLU.js",
+        "kB": 14.2
       },
       {
         "name": "index-D7EJsLdS.css",
@@ -94,12 +94,12 @@
         "kB": 13.2
       },
       {
-        "name": "viewer-Dsve3qnI.js",
-        "kB": 157
-      },
-      {
         "name": "shippori-mincho-118-400-normal-1qFT_mdR.woff2",
         "kB": 19
+      },
+      {
+        "name": "viewer-DerJVMik.js",
+        "kB": 157
       },
       {
         "name": "tachi-kamakura-schematic.glb",
@@ -139,11 +139,11 @@
       }
     ],
     "fontKB": 452.3,
-    "fpsSwiftShader": 60.4,
+    "fpsSwiftShader": 60.3,
     "pixelRatioAfterAdaptation": "unchanged",
     "heapMB": {
-      "afterWarmup": 13.3,
-      "after10MoreCycles": 13.4
+      "afterWarmup": 13.5,
+      "after10MoreCycles": 13.6
     }
   },
   "checks": [
@@ -154,7 +154,7 @@
     {
       "name": "intro is skippable with one keypress",
       "pass": true,
-      "msToDismiss": 830
+      "msToDismiss": 849
     },
     {
       "name": "home turntable starts and turns",
@@ -194,7 +194,7 @@
     {
       "name": "3D model loads (lazy three.js chunk + GLB)",
       "pass": true,
-      "readyMs": 1492
+      "readyMs": 1680
     },
     {
       "name": "annotation button highlights its marker",
@@ -212,22 +212,20 @@
       "incomplete": 1
     },
     {
-      "name": "AI turntable dialog: labelled AI-generated, described, video fetched only on open",
+      "name": "360° turn dialog: mounts on open, turns, pauses, 4:1, described",
       "pass": true,
-      "title": "AI turntable (AI-generated, 8 seconds, silent)",
-      "badge": "AI-generated turntable. Not footage of a real artifact.",
-      "src": "./media/tachi-kamakura-ai-turntable.mp4",
-      "playable": "probably",
-      "w": 1920,
-      "h": 480,
-      "desc": 835
+      "turnIdle": true,
+      "turnSpins": true,
+      "turnPauses": true,
+      "turnDesc": 471,
+      "ratio": 4
     },
     {
-      "name": "axe WCAG 2.x A/AA: exhibition view with AI turntable dialog",
+      "name": "axe WCAG 2.x A/AA: exhibition view with 360° turn dialog",
       "pass": true,
       "violations": [],
-      "passes": 15,
-      "incomplete": 1
+      "passes": 14,
+      "incomplete": 0
     },
     {
       "name": "viewers dispose on navigation (exhibit: 1 canvas; period: only its turntable)",
@@ -238,8 +236,8 @@
     {
       "name": "JS heap settles across 10 period/exhibit cycles (< 1.5 MB growth)",
       "pass": true,
-      "afterWarmup": 13.3,
-      "after10MoreCycles": 13.4
+      "afterWarmup": 13.5,
+      "after10MoreCycles": 13.6
     },
     {
       "name": "WebGL contexts are released (no \"too many contexts\" warning)",

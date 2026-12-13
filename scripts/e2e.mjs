@@ -136,20 +136,24 @@ try {
   await page.keyboard.press('ArrowRight');
   check('viewer is keyboard-focusable', await page.evaluate(() => document.activeElement?.id === 'viewer'));
   await axe(page, 'exhibition view');
-  // AI turntable clip: labelled dialog, video fetched only when opened
-  const clipIdle = (await page.getAttribute('#clip-ai-turntable video', 'src')) === null;
-  await page.click('[data-clip=ai-turntable]');
-  await page.locator('#clip-ai-turntable[open]').waitFor({ timeout: 5000 });
-  const clip = await page.evaluate(async () => {
-    const d = document.getElementById('clip-ai-turntable'); const v = d.querySelector('video');
-    const playable = v.canPlayType('video/mp4; codecs="avc1.640028"');
-    // preload="none": nothing is fetched until play, so press play (the clip is silent) and give up after 10 s.
-    if (playable) { v.muted = true; await Promise.race([v.play().catch(() => {}), new Promise((r) => setTimeout(r, 10000))]); v.pause(); }
-    return { title: d.querySelector('h2').textContent, badge: d.querySelector('.badge').textContent, src: v.getAttribute('src'), playable, w: v.videoWidth, h: v.videoHeight, desc: d.querySelector('p[id$=-desc]').textContent.length };
-  });
-  check('AI turntable dialog: labelled AI-generated, described, video fetched only on open',
-    clipIdle && /AI-generated/.test(clip.title) && /AI-generated/.test(clip.badge) && /ai-turntable\.mp4$/.test(clip.src ?? '') && clip.desc > 80 && (!clip.playable || (clip.w === 1920 && clip.h === 480)), clip);
-  await axe(page, 'exhibition view with AI turntable dialog');
+  // 360° turn: a live three.js render of the exhibit's own model, mounted only when the dialog opens.
+  const turnIdle = (await page.evaluate(() => document.querySelectorAll('canvas').length)) === 1 && !(await page.getAttribute('#turn-dialog .turntable', 'data-mounted'));
+  await page.click('[data-act=turn]');
+  await page.locator('#turn-dialog[open] .turntable[data-mounted=ready]').waitFor({ timeout: 60000 });
+  const turnShot = () => page.locator('#turn-dialog .turntable-stage').screenshot();
+  const tA = await turnShot(); await page.waitForTimeout(1200); const tB = await turnShot();
+  const turnSpins = (await page.getAttribute('#turn-dialog .turntable-toggle', 'aria-pressed')) === 'true' && !tA.equals(tB);
+  const turnBox = await page.locator('#turn-dialog .turntable-stage').boundingBox();
+  await page.click('#turn-dialog .turntable-toggle');
+  await page.waitForTimeout(300);
+  const tC = await turnShot(); await page.waitForTimeout(1200);
+  const turnPauses = (await page.getAttribute('#turn-dialog .turntable-toggle', 'aria-pressed')) === 'false' && tC.equals(await turnShot());
+  const turnDesc = await page.evaluate(() => document.getElementById('turn-dialog-desc')?.textContent.length ?? 0);
+  await shot(page, 'desktop-turn-dialog');
+  check('360° turn dialog: mounts on open, turns, pauses, 4:1, described',
+    turnIdle && turnSpins && turnPauses && turnDesc > 80 && Math.abs(turnBox.width / turnBox.height - 4) < 0.05,
+    { turnIdle, turnSpins, turnPauses, turnDesc, ratio: +(turnBox.width / turnBox.height).toFixed(3) });
+  await axe(page, 'exhibition view with 360° turn dialog');
   await page.keyboard.press('Escape');
 
   // Disposal: leave and re-enter repeatedly. Locators are used here, not waitForSelector: an ElementHandle
