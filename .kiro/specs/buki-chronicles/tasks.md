@@ -35,7 +35,10 @@
 - [ ] Manual screen-reader pass with VoiceOver and NVDA (A6)
 - [ ] Primary-source check of the "textbooks name no single Kamakura start year" claim (C3)
 - [ ] Verify the dates of the 11 remaining periods against at least two credible sources each (C2)
-- [ ] Choose the next exhibit and research its reference object (C9)
+- [ ] Choose the next exhibit and research its reference object (C9). Ranked candidates with Open Access photos are in `docs/research/collection-gaps.md`: chokutō (Met 22714), tantō (Met 24948), wakizashi (Met 21909), Jōmon arrowhead (Met 62273)
+- [ ] Check ColBase for images of the TNM Yayoi bronze sword J-22931, spearhead J-9142-1 and halberd J-7282 (reuse permitted with credit)
+- [ ] Search The Met for Open Access tachi, katana, yari, naginata and matchlock objects that could replace the AI illustrations with real photographs
+- [ ] Find museum sources for the Heian kenukigata tachi, the ōdachi and the nagamaki (secondary sources only so far)
 - [ ] Optionally add the peg hole (mekugi-ana) to the GLB, or keep it omitted and disclosed (D1)
 - [ ] Comparison view, now that five exhibits exist (I6)
 - [ ] Quantise the GLBs' vertices (KHR_mesh_quantization, no decoder needed): the home transfers about 866 KB with all five turntables, mostly GLB

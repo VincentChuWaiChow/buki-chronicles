@@ -205,6 +205,20 @@ An earlier working note said "mocks about 12, storyboard about 2". That was wron
 
 **Verification:** `npx tsc --noEmit` passes. `npm test`: 10 of 10. `npm run build`: no warnings. `npm run test:e2e`: 35 of 35, including a new check that all five home cards show a loaded, labelled illustration and that all five exhibitions (the tachi included) show theirs.
 
+## 2026-12-13: Which weapons are missing (research)
+
+**Request.** "What historical Japanese weapons did we not produce and are missing? Look this up with the ULTRACODE workflow."
+
+**Spec.** Hand-held and projectile weapons, Jōmon to Edo, named by museum records or essays. Armour, fittings, practice weapons, Meiji and "ninja" weapons are out of scope (stated in the note).
+
+**Implementation.** `scripts/met-candidates.mjs` searches The Met's Collection API for 15 weapon types and records, per object, the date, dimensions and Open Access status (`evidence/met-candidates.json`). The API's v1 search endpoint was retired on 2026-10-01 (HTTP 410); the script uses v1.1. Results were read by hand: the bow, ōdachi, nagamaki and capture-tool searches returned prints, a 1972 bowl and other false hits, which the note does not count. Museum pages read: TNM (Yayoi bronzes), Kyoto National Museum, Shimane Museum of Ancient Izumo, Meiji University Museum, and the ColBase terms of use (free reuse, commercial included, with source citation; compatible with CC BY 4.0).
+
+**Findings.** The five exhibits cover 3 of 12 periods. The missing types are tabled by period, each with an evidence level; Sengoku and Azuchi-Momoyama have no exhibit because our yari and matchlock are Edo objects. 10 Met objects are Open Access with an image (chokutō, ken, tantō, wakizashi, Jōmon arrowhead, yanone, jūmonji-yari, hand cannon, war fan). The Met's long bows are not Open Access. The Heian sword, ōdachi, nagamaki and the Edo arrest tools have only secondary sources so far.
+
+**Test.** `tests/research.test.mjs` checks that the note's "in the collection" list matches the data and that every Met object it cites is in the evidence, and every one it marks OA is Open Access with an image. The test caught the note's own example "Met 12345 OA" on its first run.
+
+**Verification:** `npm test`: 13 of 13.
+
 ## Open items requiring the owner
 
 - Code licence and media licence (`package.json` is `UNLICENSED` until decided).
