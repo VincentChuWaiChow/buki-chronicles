@@ -136,6 +136,25 @@ try {
   await page.keyboard.press('ArrowRight');
   check('viewer is keyboard-focusable', await page.evaluate(() => document.activeElement?.id === 'viewer'));
   await axe(page, 'exhibition view');
+  // 360° turn: a live three.js render of the exhibit's own model, mounted only when the dialog opens.
+  const turnIdle = (await page.evaluate(() => document.querySelectorAll('canvas').length)) === 1 && !(await page.getAttribute('#turn-dialog .turntable', 'data-mounted'));
+  await page.click('[data-act=turn]');
+  await page.locator('#turn-dialog[open] .turntable[data-mounted=ready]').waitFor({ timeout: 60000 });
+  const turnShot = () => page.locator('#turn-dialog .turntable-stage').screenshot();
+  const tA = await turnShot(); await page.waitForTimeout(1200); const tB = await turnShot();
+  const turnSpins = (await page.getAttribute('#turn-dialog .turntable-toggle', 'aria-pressed')) === 'true' && !tA.equals(tB);
+  const turnBox = await page.locator('#turn-dialog .turntable-stage').boundingBox();
+  await page.click('#turn-dialog .turntable-toggle');
+  await page.waitForTimeout(300);
+  const tC = await turnShot(); await page.waitForTimeout(1200);
+  const turnPauses = (await page.getAttribute('#turn-dialog .turntable-toggle', 'aria-pressed')) === 'false' && tC.equals(await turnShot());
+  const turnDesc = await page.evaluate(() => document.getElementById('turn-dialog-desc')?.textContent.length ?? 0);
+  await shot(page, 'desktop-turn-dialog');
+  check('360° turn dialog: mounts on open, turns, pauses, 4:1, described',
+    turnIdle && turnSpins && turnPauses && turnDesc > 80 && Math.abs(turnBox.width / turnBox.height - 4) < 0.05,
+    { turnIdle, turnSpins, turnPauses, turnDesc, ratio: +(turnBox.width / turnBox.height).toFixed(3) });
+  await axe(page, 'exhibition view with 360° turn dialog');
+  await page.keyboard.press('Escape');
 
   // Disposal: leave and re-enter repeatedly. Locators are used here, not waitForSelector: an ElementHandle
   // pins its element (and the whole detached view) for the life of the CDP session, which reads as a leak.
@@ -171,6 +190,20 @@ try {
   await rm.goto(`${URL_}#/artifact/tachi-kamakura`);
   await rm.waitForSelector('#viewer[data-state=ready]', { timeout: 60000 });
   check('reduced motion: auto-rotate off by default', (await rm.getAttribute('[data-act=rotate]', 'aria-pressed')) === 'false');
+  // 360° dialog under reduced motion: opened, closed and reopened before Rotate, the toggle must still
+  // start and pause it (a duplicate click handler would flip it twice per click).
+  await rm.click('[data-act=turn]'); await rm.keyboard.press('Escape'); // opened twice: a duplicate handler would cancel the toggle out
+  await rm.click('[data-act=turn]');
+  await rm.click('#turn-dialog .turntable-toggle');
+  await rm.locator('#turn-dialog .turntable[data-mounted=ready]').waitFor({ timeout: 60000 });
+  const rmShot = () => rm.locator('#turn-dialog .turntable-stage').screenshot();
+  const rmA = await rmShot(); await rm.waitForTimeout(1200);
+  const rmTurns = (await rm.getAttribute('#turn-dialog .turntable-toggle', 'aria-pressed')) === 'true' && !rmA.equals(await rmShot());
+  await rm.click('#turn-dialog .turntable-toggle');
+  await rm.waitForTimeout(300);
+  const rmB = await rmShot(); await rm.waitForTimeout(1200);
+  const rmPauses = (await rm.getAttribute('#turn-dialog .turntable-toggle', 'aria-pressed')) === 'false' && rmB.equals(await rmShot());
+  check('reduced motion: reopened 360° dialog starts on Rotate and pauses on a second press', rmTurns && rmPauses, { rmTurns, rmPauses });
   // Home under reduced motion: the turntable neither loads nor turns until the visitor asks.
   const rh = await (await b2.newContext({ reducedMotion: 'reduce' })).newPage();
   await rh.addInitScript(() => sessionStorage.setItem('buki-intro-seen', '1'));

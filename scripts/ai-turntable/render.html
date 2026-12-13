@@ -1,0 +1,23 @@
+<!doctype html><html><body style="margin:0;background:#0b0a09">
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const W=1280,H=720;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+r.setSize(W,H); r.toneMapping=THREE.NeutralToneMapping; document.body.append(r.domElement);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0b0a09);
+const pm=new THREE.PMREMGenerator(r); scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture; scene.environmentIntensity=0.55;
+const key=new THREE.DirectionalLight(0xfff0dc,2.2); key.position.set(-1.2,2,1.6);
+const rim=new THREE.DirectionalLight(0xdfe6ff,1.2); rim.position.set(1.5,0.6,-2); scene.add(key,rim);
+const g=await new GLTFLoader().loadAsync(new URLSearchParams(location.search).get('glb') ?? '/public/models/tachi-kamakura-schematic.glb');
+const m=g.scene; const box=new THREE.Box3().setFromObject(m); const c=box.getCenter(new THREE.Vector3()); m.position.sub(c);
+const pivot=new THREE.Group(); pivot.add(m); scene.add(pivot);
+const size=box.getSize(new THREE.Vector3()); const L=Math.max(size.x,size.z);
+const cam=new THREE.PerspectiveCamera(10,W/H,0.01,100);
+const dist=(L*0.5/0.78)/Math.tan(THREE.MathUtils.degToRad(10*W/H/2)); // fits the long side at ~78% width
+const el=THREE.MathUtils.degToRad(10); cam.position.set(0,Math.sin(el)*dist,Math.cos(el)*dist); cam.lookAt(0,0,0);
+window.shot=(deg)=>{pivot.rotation.y=THREE.MathUtils.degToRad(deg); r.render(scene,cam); return r.domElement.toDataURL('image/png');};
+window.ready=true;
+</script></body></html>

@@ -99,10 +99,87 @@ An earlier working note said "mocks about 12, storyboard about 2". That was wron
 - Home transfer is about 970 KB uncompressed, measured on a local preview server.
 - Everything ran on SwiftShader; real-device cost is still unmeasured (P4).
 
+## 2026-12-12: AI turntable, four drafts and a final
+
+**Request.** "Check it as a draft first. With 4 combinations. Compare and choose the ones more realistic before going for a better final choice."
+
+**Inputs.** Six renders of our GLB at 0, 45, 90, 135, 180 and 270°, rendered with the viewer's lighting (`scripts/ai-turntable/render.html`) and uploaded to Higgsfield.
+
+**Drafts** (Seedance 2.5, 480p, 8 s, silent, 24 credits each). Details are in `docs/prompts/tachi-kamakura-ai-turntable-drafts.md`; contact sheets are in `evidence/ai-review/`.
+
+| Draft | Conditioning | Mean IoU | Worst | Verdict |
+|---|---|---|---|---|
+| A `475c9b39…` | start 0° + end 180° | 0.63 | 0.31 | rejected: shrinks and regrows |
+| B `7e9ab918…` | start 0° + 5 angle refs | 0.85 | 0.68 | rigid, but a half-turn only |
+| C `77b5526e…` | 5 angle refs only | 0.84 | 0.61 | **chosen**: rigid, about 310°, most realistic |
+| D `a3366cb6…` | start + end, camera orbit | 0.62 | 0.33 | rejected: same as A |
+
+**Method** (verified):
+- IoU is the best silhouette overlap with renders of our model every 3°.
+- Calibrated first on our own renders: the width and tang-side trace read 0.70/L at 0°, 0.01 end-on, 0.63/R at 180°.
+- Realism was judged by eye from full-size frames. That part is subjective.
+
+**Reviewer errors caught by measurement:**
+- I judged by eye that B tilted mid-turn. The IoU check matched those frames to real angles near 300°.
+- I wondered whether A's mid-turn hooks were correct foreshortening. They match no angle of the model.
+
+**Final** (verified):
+- Job `067feb15-ce0c-4e10-97c4-99e282a0ba27`: C finalised at 1080p for 128 credits.
+- Delivered as HEVC 1920×1080, source sha256 `786e53fb…d49b`.
+- Re-scored: mean IoU 0.85, minimum 0.60, the same angle path as the draft.
+- Cropped to 1920×480 to remove the empty turntable. The blade stays within rows 385–642 in every frame, and the turntable starts at row 878.
+- Re-encoded to H.264 (326 KB) and labelled AI-generated.
+- The description states the 310° extent and the departures from evidence.
+
+**Defects:**
+- The turn is incomplete (about 310°).
+- The source showed the blade floating rather than resting on the turntable; cropping hides this.
+- The surface detail is invented. All three are disclosed in the clip's description.
+
+**Test-harness slip.** My first e2e check waited for video metadata, but the dialog uses `preload="none"`, so nothing loads until play. The harness timed out and closed the browser. The check now presses play, muted, with a 10 s limit. The page itself did not fail.
+
+**Credits** (verified against the balance: 967.5 → 743.5): 96 for the drafts + 128 for the final = **224**. Project total is now **283** (35 + 24 + 224).
+
+**Verification:**
+- `npm test`: 8 of 8, including new checks on clip labels.
+- `npm run build`: passes.
+- `npm run test:e2e`: 28 of 28. The new dialog check passes, Chromium decodes the clip at 1920×480, and axe finds 0 violations with the dialog open.
+
+## 2026-12-13: The 360° turn moves from AI to three.js
+
+**Request.** The owner chose the recommended option: replace the AI turntable clip with a live three.js turn of the model.
+
+**Change.**
+- The exhibit toolbar's "AI turntable" button became "360° turn". It opens a dialog holding the existing turntable component (D15) of the same GLB at 12 s per turn, in the same 4:1 box (D17).
+- The AI clip and poster moved from `public/media/` to `evidence/ai-review/archive/`, so they are no longer shipped. Their provenance records moved to `evidence/ai-review/archive/provenance.json`. The 152 credits spent on that clip remain in the project total.
+
+**Verification:**
+- `npm test`: 8 of 8.
+- `npm run test:e2e`: 28 of 28. The new check: the dialog adds no canvas until opened; once open it turns, Rotate pauses it, and the stage measures 4.000:1. axe finds 0 violations with it open.
+
+## 2026-12-13: Small chunks for GitHub Pages
+
+**Request.** "For the GitHub publishing, make sure that it is optimised for the vite config with small chunks."
+
+**Measured before:** home page 970 KB transferred. Of that, 452 KB was font (a 56 KB stylesheet plus about 25 unicode-range slices), 157 KB the single three.js viewer chunk (648 KB raw), and 387 KB the GLB.
+
+**Changes:**
+- Font: one 33 KiB subset of Shippori Mincho holding the 268 characters the site uses, built by `scripts/subset-font.py` from the sha256-pinned Google Fonts TTF. OFL 1.1 with no Reserved Font Name, so it keeps its name; `OFL.txt` ships with it. `@fontsource` removed. A new unit test fails if content uses a character the subset lacks; it caught 鍔 when one was injected, and the file was restored.
+- Vite 8 (Rolldown) `codeSplitting` groups: `three` 572 KB (137 KB gzipped), `three-addons` 68 KB (18 KB), app `viewer` 8 KB. The first attempt put the addons first and Rolldown pulled the core into the addons chunk (it captures dependencies), so the core group now has the higher priority.
+- `assetsInlineLimit: 0`; chunk warning at 600 KB, just above the core, which is one module and cannot split.
+- `.github/workflows/pages.yml`: test, build and publish `dist/` from `main` only. `dist/` went from 234 files (10 MB) to 6 assets plus public media (1.7 MB).
+
+**Measured after:** home 642 KB; before first paint 52 KB (JS 14, CSS 5, font 33). exhibitReadyMs was 1914 against 1680 before. It is one SwiftShader run each, so I do not read that as a regression or as no change.
+
+**Not done, and why:**
+- The GLB (387 KB, now the largest item) is not a Vite chunk. Quantising it is a listed task.
+- GitHub Pages' `max-age=600` cannot be changed, so vendor caching is revalidation, not long-term.
+
+**Verification:** `npx tsc --noEmit` passes. `npm test`: 9 of 9. `npm run build`: no warnings. `npm run test:e2e`: 28 of 28. The workflow has not run: it fires only on `main`.
+
 ## Open items requiring the owner
 
 - Code licence and media licence (`package.json` is `UNLICENSED` until decided).
 - Finalising the cinematic at 1080p (about 128 credits).
 - Deleting the unused Higgsfield website project.
-- Whether to retry the AI 360° clip (about 24 credits per attempt) or drop it.
 - A real-device performance budget and a manual screen-reader test.

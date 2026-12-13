@@ -1,5 +1,14 @@
 /* Buki Chronicles visual language: see docs/STYLE_GUIDE.md. Restraint (shibui), space (ma), quiet texture (wabi-sabi).
    Layout follows the AI-generated mock-ups in docs/design/mocks (layout and mood only; no content was taken from them). */
+/* Shippori Mincho (SIL OFL 1.1, see src/fonts/OFL.txt), subset to the characters the site uses by
+   scripts/subset-font.py: one 33 KiB file instead of ~120 slices. Swap: text shows in the fallback until it loads. */
+@font-face {
+  font-family: 'Shippori Mincho';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/shippori-mincho-400-subset.woff2') format('woff2');
+}
 :root {
   --obsidian: #0c0b0a;
   --charcoal: #1c1b19;
@@ -219,10 +228,11 @@ sup { line-height: 0; }
 .measure td:nth-child(2), .params td:nth-child(2) { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .params { margin-top: 2rem; font-size: .85rem; }
 .params summary { display: flex; align-items: center; min-height: 44px; color: var(--gold); cursor: pointer; }
-dialog.cinematic { width: min(960px, 94vw); padding: 1.25rem; background: var(--charcoal); color: var(--ivory); border: 1px solid var(--line); }
-dialog.cinematic::backdrop { background: rgb(0 0 0 / .8); }
-dialog.cinematic h2 { margin-top: 0; }
-dialog.cinematic video { width: 100%; aspect-ratio: 16 / 9; background: #000; }
+dialog.clip { width: min(960px, 94vw); padding: 1.25rem; background: var(--charcoal); color: var(--ivory); border: 1px solid var(--line); }
+dialog.clip::backdrop { background: rgb(0 0 0 / .8); }
+dialog.clip h2 { margin-top: 0; }
+/* width/height attributes give each clip its own aspect ratio (16:9 cinematic, 4:1 turntable). */
+dialog.clip video { display: block; width: 100%; height: auto; background: #000; }
 
 @media (max-width: 900px) {
   .timeline.compact ol { grid-template-columns: repeat(12, minmax(1.9rem, 1fr)); }

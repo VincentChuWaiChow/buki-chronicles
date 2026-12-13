@@ -70,7 +70,7 @@ test('every artifact claim is sourced and belongs to an open period', () => {
 
 test('every referenced media file exists and has a provenance record with a label', () => {
   for (const a of artifacts) {
-    const paths = [a.model.src, a.model.still, a.cinematic?.src, a.cinematic?.poster].filter(Boolean);
+    const paths = [a.model.src, a.model.still, ...a.clips.flatMap((c) => [c.src, c.poster])].filter(Boolean);
     for (const p of paths) {
       assert.ok(existsSync(pub(p)), `missing file public/${p}`);
       const rec = assets.find((x) => x.path === p);
@@ -86,6 +86,11 @@ test('AI-generated media is labelled as such', () => {
   for (const rec of assets.filter((r) => r.generation)) {
     assert.match(rec.label, /AI-generated/i, `${rec.path} must be labelled AI-generated`);
   }
+  for (const c of artifacts.flatMap((a) => a.clips)) {
+    assert.ok(assets.find((r) => r.path === c.src)?.generation, `${c.id}: clips are AI extras and need a generation record`);
+    assert.match(c.label, /AI-generated/i, `${c.id}: the dialog title must say AI-generated`);
+    assert.ok(c.description.length > 80, `${c.id}: needs a text description`);
+  }
 });
 
 test('every annotation anchor exists in the GLB', () => {
@@ -97,4 +102,14 @@ test('every annotation anchor exists in the GLB', () => {
 
 test('models stay within the per-asset size budget (1 MiB)', () => {
   for (const a of artifacts) assert.ok(readFileSync(pub(a.model.src)).length < 1024 * 1024, `${a.model.src} too large`);
+});
+
+test('the subset serif font covers every character the content uses, within its size budget', () => {
+  const root = new URL('../', import.meta.url);
+  const covered = new Set(readFileSync(new URL('src/fonts/shippori-mincho-400-chars.txt', root), 'utf8').trim());
+  const files = ['index.html', 'src/main.ts', ...['periods', 'artifacts', 'sources', 'assets'].map((f) => `src/data/${f}.json`)];
+  const text = files.map((f) => readFileSync(new URL(f, root), 'utf8')).join('');
+  const missing = [...new Set(text)].filter((c) => c.codePointAt(0) > 0x7e && !/\s/.test(c) && !covered.has(c));
+  assert.deepEqual(missing, [], `run scripts/subset-font.py: the font lacks ${missing.join('')}`);
+  assert.ok(readFileSync(new URL('src/fonts/shippori-mincho-400-subset.woff2', root)).length < 60 * 1024, 'subset font over 60 KiB');
 });

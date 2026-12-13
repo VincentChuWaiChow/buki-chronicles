@@ -1,105 +1,33 @@
 {
-  "date": "2026-12-12T16:54:26.181Z",
+  "date": "2026-12-13T06:16:33.013Z",
   "environment": "headless Chromium (Playwright) with SwiftShader software WebGL; not representative of real GPU performance",
   "metrics": {
-    "homeTransferKB": 969.8,
-    "exhibitReadyMs": 1432,
+    "homeTransferKB": 642.5,
+    "exhibitReadyMs": 1574,
     "transfer": [
       {
-        "name": "index-BSUFvZgi.js",
-        "kB": 13.8
+        "name": "index-CM6x3mly.js",
+        "kB": 14.2
       },
       {
-        "name": "index-D7g0Iu5V.css",
+        "name": "index-Cta5fMha.css",
         "kB": 4.9
       },
       {
-        "name": "400-Tk8NpB8s.css",
-        "kB": 56.4
+        "name": "shippori-mincho-400-subset-CQynxTWY.woff2",
+        "kB": 33.3
       },
       {
-        "name": "shippori-mincho-latin-400-normal-C14DXzVn.woff2",
-        "kB": 26.8
+        "name": "viewer-B3MvabS5.js",
+        "kB": 3.3
       },
       {
-        "name": "shippori-mincho-110-400-normal-WBfDcYoB.woff2",
-        "kB": 12
+        "name": "three-VoY0ysJV.js",
+        "kB": 137.2
       },
       {
-        "name": "shippori-mincho-103-400-normal-BTXwJA0V.woff2",
-        "kB": 12.9
-      },
-      {
-        "name": "shippori-mincho-116-400-normal-D2QBRJaa.woff2",
-        "kB": 11.3
-      },
-      {
-        "name": "shippori-mincho-117-400-normal-QuRObCC1.woff2",
-        "kB": 8.9
-      },
-      {
-        "name": "shippori-mincho-84-400-normal-0i0z94UI.woff2",
-        "kB": 12.7
-      },
-      {
-        "name": "shippori-mincho-112-400-normal-X7SDx3fs.woff2",
-        "kB": 11.8
-      },
-      {
-        "name": "shippori-mincho-44-400-normal-Cxnai4rh.woff2",
-        "kB": 54
-      },
-      {
-        "name": "shippori-mincho-105-400-normal-BEYxRohl.woff2",
-        "kB": 13.2
-      },
-      {
-        "name": "shippori-mincho-104-400-normal-CDb7iEsA.woff2",
-        "kB": 12.6
-      },
-      {
-        "name": "shippori-mincho-114-400-normal-CzFBabf5.woff2",
-        "kB": 10.6
-      },
-      {
-        "name": "shippori-mincho-108-400-normal-CH-V7j2J.woff2",
-        "kB": 13.1
-      },
-      {
-        "name": "shippori-mincho-115-400-normal-pK5A-p5F.woff2",
-        "kB": 11.3
-      },
-      {
-        "name": "shippori-mincho-82-400-normal-BANc5eFx.woff2",
-        "kB": 13.6
-      },
-      {
-        "name": "shippori-mincho-102-400-normal-BSjIjY0c.woff2",
-        "kB": 12.7
-      },
-      {
-        "name": "shippori-mincho-109-400-normal-Au-71ZER.woff2",
-        "kB": 11.5
-      },
-      {
-        "name": "shippori-mincho-91-400-normal-Dvu2eWhT.woff2",
-        "kB": 13.4
-      },
-      {
-        "name": "shippori-mincho-107-400-normal-CD66hZXL.woff2",
-        "kB": 11.8
-      },
-      {
-        "name": "shippori-mincho-87-400-normal-DEvZ2iD9.woff2",
-        "kB": 13.2
-      },
-      {
-        "name": "shippori-mincho-118-400-normal-1qFT_mdR.woff2",
-        "kB": 19
-      },
-      {
-        "name": "viewer-Dsve3qnI.js",
-        "kB": 157
+        "name": "three-addons-CQFXHAvg.js",
+        "kB": 18.3
       },
       {
         "name": "tachi-kamakura-schematic.glb",
@@ -110,40 +38,16 @@
         "kB": 0.3
       },
       {
-        "name": "shippori-mincho-113-400-normal-BBx1ltUU.woff2",
-        "kB": 11.4
-      },
-      {
-        "name": "shippori-mincho-106-400-normal-bh2L4StW.woff2",
-        "kB": 14.1
-      },
-      {
-        "name": "shippori-mincho-11-400-normal-Dm9hh_Qv.woff2",
-        "kB": 62.7
-      },
-      {
-        "name": "shippori-mincho-79-400-normal-Dwi_Ilo6.woff2",
-        "kB": 13.9
-      },
-      {
-        "name": "shippori-mincho-119-400-normal-Bs_Hnnbl.woff2",
-        "kB": 29.9
-      },
-      {
-        "name": "shippori-mincho-73-400-normal-ii8tNSUP.woff2",
-        "kB": 13.9
-      },
-      {
         "name": "tachi-kamakura-schematic.glb",
         "kB": 0.3
       }
     ],
-    "fontKB": 452.3,
-    "fpsSwiftShader": 60.3,
+    "fontKB": 33.3,
+    "fpsSwiftShader": 60.2,
     "pixelRatioAfterAdaptation": "unchanged",
     "heapMB": {
-      "afterWarmup": 12.6,
-      "after10MoreCycles": 12.8
+      "afterWarmup": 13.4,
+      "after10MoreCycles": 13.5
     }
   },
   "checks": [
@@ -154,7 +58,7 @@
     {
       "name": "intro is skippable with one keypress",
       "pass": true,
-      "msToDismiss": 851
+      "msToDismiss": 848
     },
     {
       "name": "home turntable starts and turns",
@@ -194,7 +98,7 @@
     {
       "name": "3D model loads (lazy three.js chunk + GLB)",
       "pass": true,
-      "readyMs": 1432
+      "readyMs": 1574
     },
     {
       "name": "annotation button highlights its marker",
@@ -212,6 +116,22 @@
       "incomplete": 1
     },
     {
+      "name": "360° turn dialog: mounts on open, turns, pauses, 4:1, described",
+      "pass": true,
+      "turnIdle": true,
+      "turnSpins": true,
+      "turnPauses": true,
+      "turnDesc": 471,
+      "ratio": 4
+    },
+    {
+      "name": "axe WCAG 2.x A/AA: exhibition view with 360° turn dialog",
+      "pass": true,
+      "violations": [],
+      "passes": 14,
+      "incomplete": 0
+    },
+    {
       "name": "viewers dispose on navigation (exhibit: 1 canvas; period: only its turntable)",
       "pass": true,
       "canvases": 1,
@@ -220,8 +140,8 @@
     {
       "name": "JS heap settles across 10 period/exhibit cycles (< 1.5 MB growth)",
       "pass": true,
-      "afterWarmup": 12.6,
-      "after10MoreCycles": 12.8
+      "afterWarmup": 13.4,
+      "after10MoreCycles": 13.5
     },
     {
       "name": "WebGL contexts are released (no \"too many contexts\" warning)",
@@ -236,6 +156,12 @@
     {
       "name": "reduced motion: auto-rotate off by default",
       "pass": true
+    },
+    {
+      "name": "reduced motion: reopened 360° dialog starts on Rotate and pauses on a second press",
+      "pass": true,
+      "rmTurns": true,
+      "rmPauses": true
     },
     {
       "name": "reduced motion: turntable loads nothing until Rotate is pressed, then turns",
@@ -282,6 +208,6 @@
       "errors": []
     }
   ],
-  "passed": 26,
+  "passed": 29,
   "failed": 0
 }

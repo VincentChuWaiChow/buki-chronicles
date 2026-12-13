@@ -18,11 +18,13 @@ export interface ViewerOptions {
    * down), input is off, and framing holds for every angle of the turn. Used for previews on cards.
    */
   turntable?: boolean;
+  /** Turntable mode: seconds per full revolution (default 24). */
+  secondsPerTurn?: number;
 }
 
 const MAX_PIXEL_RATIO = 2;
 const SLOW_FRAME_MS = 25; // sustained frame time above this lowers the pixel ratio
-const TURNTABLE_RAD_PER_S = (2 * Math.PI) / 24; // one revolution every 24 s
+const TURNTABLE_DEFAULT_S = 24; // seconds per revolution for card previews
 
 export function webglSupported(): boolean {
   try {
@@ -271,7 +273,8 @@ export class ArtifactViewer {
       if (k === 1) this.tween = null;
     }
     const spinning = this.spin && this.inView;
-    if (spinning) this.pivot.rotation.y += dt * TURNTABLE_RAD_PER_S;
+    // Modulo keeps the angle bounded, so the loop is exact however long it runs.
+    if (spinning) this.pivot.rotation.y = (this.pivot.rotation.y + dt * (2 * Math.PI) / (this.opts.secondsPerTurn ?? TURNTABLE_DEFAULT_S)) % (2 * Math.PI);
     const moved = this.controls.update(dt);
     this.renderer.render(this.scene, this.camera);
     this.placeMarkers();

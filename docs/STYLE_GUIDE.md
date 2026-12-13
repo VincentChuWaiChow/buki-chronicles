@@ -35,7 +35,7 @@ The tokens live in `src/styles.css` (`:root`). The contrast ratios below were co
 
 ## Type
 
-- **Serif (display, kanji, names):** Shippori Mincho 400, OFL-1.1, self-hosted via `@fontsource`. Fallbacks: Hiragino Mincho ProN, Yu Mincho, then serif.
+- **Serif (display, kanji, names):** Shippori Mincho 400, OFL-1.1, self-hosted as one subset (`src/fonts/`, rebuilt by `scripts/subset-font.py`). Fallbacks: Hiragino Mincho ProN, Yu Mincho, then serif.
 - **Sans (body, UI):** system-ui stack, with Hiragino Sans and Noto Sans JP for Japanese.
 - **Language markup:** Japanese text is marked `lang="ja"`, so it gets correct glyphs and screen-reader pronunciation.
 - **Romaji:** italic serif, with macrons (Jōmon, shōgun).

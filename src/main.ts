@@ -1,10 +1,7 @@
 import './styles.css';
-// The Mincho face loads as its own stylesheet so its many unicode-range rules never block first paint;
-// text renders in the fallback serif until it arrives (font-display: swap).
-void import('@fontsource/shippori-mincho/400.css');
 import {
   periods, periodById, artifactById, artifactsForPeriod, artifacts, sources, assetByPath,
-  type Artifact, type Period, type Param,
+  type Artifact, type Clip, type Period, type Param,
 } from './data';
 import type { ArtifactViewer } from './viewer';
 
@@ -127,7 +124,7 @@ const still = (a: Artifact, cls: string) =>
  * A slowly turning preview of the artifact's model. The still is the poster and the fallback; the live
  * render replaces it once loaded. The motion lasts more than 5 s, so a pause control is required (WCAG 2.2.2).
  */
-const turntable = (a: Artifact) => `<div class="turntable" data-artifact="${a.id}">
+const turntable = (a: Artifact, secondsPerTurn?: number) => `<div class="turntable" data-artifact="${a.id}"${secondsPerTurn ? ` data-turn="${secondsPerTurn}"` : ''}>
     <div class="turntable-view">
       ${still(a, 'still')}
       <div class="turntable-stage" aria-hidden="true"></div>
@@ -138,16 +135,7 @@ const turntable = (a: Artifact) => `<div class="turntable" data-artifact="${a.id
 function initTurntables() {
   const boxes = [...document.querySelectorAll<HTMLElement>('.turntable')];
   if (!boxes.length) return;
-  for (const box of boxes) {
-    const btn = box.querySelector<HTMLButtonElement>('.turntable-toggle')!;
-    btn.hidden = false;
-    btn.addEventListener('click', async () => {
-      const v = turntableOf.get(box) ?? (await mountTurntable(box));
-      if (!v) return;
-      v.setSpinning(!v.spinning);
-      btn.setAttribute('aria-pressed', String(v.spinning));
-    });
-  }
+  boxes.forEach(bindToggle);
   if (!autoTurn) return; // the visitor starts it with the Rotate button
   turntableWatch = new IntersectionObserver((entries) => {
     for (const e of entries) {
@@ -163,6 +151,20 @@ function initTurntables() {
   boxes.forEach((b) => turntableWatch!.observe(b));
 }
 
+/** The Rotate button starts the turntable (loading it first if needed) or pauses it. Bound once per box. */
+function bindToggle(box: HTMLElement) {
+  if (box.dataset.bound) return; // a second handler would flip the state back on the same click
+  box.dataset.bound = 'true';
+  const btn = box.querySelector<HTMLButtonElement>('.turntable-toggle')!;
+  btn.hidden = false;
+  btn.addEventListener('click', async () => {
+    const v = turntableOf.get(box) ?? (await mountTurntable(box));
+    if (!v) return;
+    v.setSpinning(!v.spinning);
+    btn.setAttribute('aria-pressed', String(v.spinning));
+  });
+}
+
 async function mountTurntable(box: HTMLElement): Promise<ArtifactViewer | null> {
   if (box.dataset.mounted) return null;
   box.dataset.mounted = 'loading';
@@ -170,7 +172,7 @@ async function mountTurntable(box: HTMLElement): Promise<ArtifactViewer | null> 
   const { ArtifactViewer, webglSupported } = await import('./viewer');
   const btn = box.querySelector<HTMLButtonElement>('.turntable-toggle')!;
   if (!webglSupported() || !box.isConnected) { btn.hidden = true; return null; } // the still stays
-  const v = new ArtifactViewer(box.querySelector<HTMLElement>('.turntable-stage')!, { src: base + a.model.src, annotations: [], reducedMotion, turntable: true });
+  const v = new ArtifactViewer(box.querySelector<HTMLElement>('.turntable-stage')!, { src: base + a.model.src, annotations: [], reducedMotion, turntable: true, secondsPerTurn: Number(box.dataset.turn) || undefined });
   turntables.push(v);
   try {
     await v.load();
@@ -261,7 +263,8 @@ function artifactView(a: Artifact): string {
             <button type="button" class="tool" data-act="reset">${icon('reset')}<span>Reset view</span></button>
             <button type="button" class="tool" data-act="rotate" aria-pressed="${!reducedMotion}">${icon('rotate')}<span>Auto-rotate</span></button>
             <button type="button" class="tool" data-act="fullscreen">${icon('fullscreen')}<span>Fullscreen</span></button>
-            ${a.cinematic ? `<button type="button" class="tool accent" data-act="cinematic">${icon('play')}<span>Cinematic</span></button>` : ''}
+            <button type="button" class="tool accent" data-act="turn">${icon('rotate')}<span>360° turn</span></button>
+            ${a.clips.map((c) => `<button type="button" class="tool accent" data-act="clip" data-clip="${esc(c.id)}">${icon('play')}<span>${esc(c.button)}</span></button>`).join('')}
           </div>
           <span class="badge warn">${esc(a.model.kind === 'schematic-reconstruction' ? 'Schematic reconstruction' : a.model.kind)}</span>
         </div>
@@ -293,18 +296,36 @@ function artifactView(a: Artifact): string {
         ${c.render()}
       </section>
     </div>
-    ${a.cinematic ? cinematicDialog(a) : ''}
+    ${turnDialog(a, modelAsset?.label ?? a.model.label)}
+    ${a.clips.map(clipDialog).join('')}
   </article>`;
 }
 
-function cinematicDialog(a: Artifact): string {
-  const cin = a.cinematic!;
-  const asset = assetByPath(cin.src);
-  return `<dialog class="cinematic" aria-labelledby="cin-h">
-    <h2 id="cin-h">${esc(cin.label)}</h2>
+/** Seconds per revolution in the 360° dialog: slow enough to read the blade, short enough to see it all. */
+const TURN_DIALOG_S = 12;
+
+/**
+ * A live render of the exhibit's own model, turning edge-down about its vertical axis. Unlike an AI clip it
+ * shows nothing the model does not contain and loops without a seam. Rendered only while the dialog is open.
+ */
+function turnDialog(a: Artifact, label: string): string {
+  return `<dialog class="clip" id="turn-dialog" aria-labelledby="turn-dialog-h" aria-describedby="turn-dialog-desc">
+    <h2 id="turn-dialog-h">360° turn of the 3D model</h2>
+    <p><span class="badge warn">${esc(label)}</span></p>
+    ${turntable(a, TURN_DIALOG_S)}
+    <p id="turn-dialog-desc">A live render of the schematic model shown above, turning edge-down about its vertical axis: one full turn every ${TURN_DIALOG_S} seconds, repeating without a break. It shows only what the model contains. ${esc(a.model.alt.replace(/^Interactive 3D model of/, 'The model is'))}</p>
+    <form method="dialog"><button class="tool">Close</button></form>
+  </dialog>`;
+}
+
+function clipDialog(c: Clip): string {
+  const asset = assetByPath(c.src);
+  const id = `clip-${c.id}`;
+  return `<dialog class="clip" id="${id}" aria-labelledby="${id}-h">
+    <h2 id="${id}-h">${esc(c.label)}</h2>
     <p><span class="badge warn">${esc(asset?.label ?? 'AI-generated')}</span></p>
-    <video controls playsinline preload="none" poster="${base}${esc(cin.poster)}" data-src="${base}${esc(cin.src)}" aria-describedby="cin-desc"></video>
-    <details open><summary>Text description of the video (it has no audio)</summary><p id="cin-desc">${esc(cin.description)}</p></details>
+    <video controls playsinline preload="none" width="${c.width}" height="${c.height}" poster="${base}${esc(c.poster)}" data-src="${base}${esc(c.src)}" aria-describedby="${id}-desc"></video>
+    <details open><summary>Text description of the video (it has no audio)</summary><p id="${id}-desc">${esc(c.description)}</p></details>
     <form method="dialog"><button class="tool">Close</button></form>
   </dialog>`;
 }
@@ -316,7 +337,7 @@ async function mountViewer(a: Artifact) {
   if (!webglSupported()) {
     el.dataset.state = 'fallback';
     status.textContent = `3D view unavailable: this browser or device does not provide WebGL 2. ${a.model.alt} All information on this page is available without it.`;
-    document.querySelectorAll<HTMLButtonElement>('.toolbar [data-act]:not([data-act=cinematic])').forEach((b) => (b.disabled = true));
+    document.querySelectorAll<HTMLButtonElement>('.toolbar [data-act]:not([data-act=clip])').forEach((b) => (b.disabled = true));
     return;
   }
   const v = new ArtifactViewer(el, {
@@ -366,8 +387,21 @@ function wireExhibit(a: Artifact) {
       if (document.fullscreenElement) document.exitFullscreen();
       else stage.requestFullscreen?.().then(() => document.getElementById('viewer')?.focus());
     }
-    if (act === 'cinematic') {
-      const dlg = document.querySelector<HTMLDialogElement>('dialog.cinematic')!;
+    if (act === 'turn') {
+      const dlg = document.getElementById('turn-dialog') as HTMLDialogElement;
+      const box = dlg.querySelector<HTMLElement>('.turntable')!;
+      dlg.showModal();
+      bindToggle(box);
+      if (!box.dataset.mounted) {
+        if (autoTurn) void mountTurntable(box).then((v) => {
+          if (!v) return;
+          v.setSpinning(true);
+          box.querySelector('.turntable-toggle')!.setAttribute('aria-pressed', 'true');
+        });
+      }
+    }
+    if (act === 'clip') {
+      const dlg = document.getElementById(`clip-${btn.dataset.clip}`) as HTMLDialogElement;
       const video = dlg.querySelector('video')!;
       if (!video.src) video.src = video.dataset.src!; // fetched only on demand
       dlg.showModal();

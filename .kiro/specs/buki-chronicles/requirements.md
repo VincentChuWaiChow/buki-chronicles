@@ -25,6 +25,7 @@ Evidence paths are relative to the repository root. `e2e` means `npm run test:e2
 | M2 | Every served media file SHALL have a provenance record (origin, label, rights). | Met | `src/data/assets.json`; unit test checks both directions (no file without a record, no record without a file). |
 | M3 | AI-generated media SHALL record tool, model, job id, prompt, credits and date. | Met | `generation` blocks; the prompt is in `docs/prompts/`. |
 | M4 | Video SHALL NOT be presented as interactive 3D. | Met | The cinematic opens in a separate dialog labelled "Cinematic interpretation (AI-generated…)". |
+| M7 | Every AI clip SHALL say "AI-generated" in its dialog title, have a text description, and have a generation record. | Met | `tests/data.test.mjs` "AI-generated media is labelled as such". |
 | M5 | Redistribution rights SHALL be checked for every asset. | Partial | Project originals are fine. For the Higgsfield outputs the ToS were checked, but whether the outputs are copyrightable at all is unverified. |
 | M6 | Code licence and media licence SHALL be stated separately. | Blocked (owner decision) | `package.json` says `UNLICENSED`; README states both are pending. |
 
@@ -39,7 +40,8 @@ Evidence paths are relative to the repository root. `e2e` means `npm run test:e2
 | I5 | Navigating to a new view SHALL start at the top and move focus to the new content. | Met | e2e "new view starts at the top of the page". |
 | I6 | A side-by-side comparison view. | Not started | Deferred (YAGNI until there are two exhibits). |
 | I7 | Every weapon shown on home and period views SHALL have a real-time turntable: rotation about the vertical axis, with the tachi edge down at every angle. It SHALL come from the same GLB, so a new exhibit gets one without extra work. | Met (tachi) | `turntable(a)` in `src/main.ts`; `turntable: true` in `src/viewer.ts`; e2e "home turntable starts and turns". Screenshots at 0.8, 3.8 and 6.8 s show edge down and the reverse face at 180°. |
-| I8 | An AI-generated 360° clip per weapon, labelled, as an optional extra. | Not met | One pilot (24 credits) failed review: the blade never turned (`AUDIT_LOG.md`). Nothing shipped. Retrying is the owner's decision. |
+| I8 | An AI-generated turntable clip per weapon, labelled, as an optional extra. It SHALL be accepted only if it is a rigid rotation of our model: no frame below an IoU of 0.5 against GLB renders. | Superseded for the tachi by I9 | The accepted clip (mean IoU 0.85, minimum 0.60, about 310°) was withdrawn on 2026-12-13 and archived in `evidence/ai-review/archive/` with its provenance. |
+| I9 | A 360° turn of each exhibit's model in a 4:1 dialog, rendered live with three.js: exact to the model, a seamless loop, mounted only when opened, with a pause control (WCAG 2.2.2) and a text description. | Met (tachi) | `turnDialog` in `src/main.ts`; e2e "360° turn dialog: mounts on open, turns, pauses, 4:1, described" and axe with the dialog open. |
 
 ## 4. Accessibility (WCAG 2.2 AA)
 
@@ -57,15 +59,16 @@ Evidence paths are relative to the repository root. `e2e` means `npm run test:e2
 
 | ID | Requirement | Status | Evidence / gap |
 |---|---|---|---|
-| P1 | three.js and the GLB SHALL NOT load until a 3D view is needed: the exhibit, or a turntable scrolled within 200 px of the viewport. Under reduced motion or Save-Data, nothing loads until the user presses Rotate. | Met (revised) | Was "exhibit only"; revised for I7. e2e: home transfer is now about 970 KB (uncompressed local preview; the viewer chunk is 162 KB gzipped in the build). With reduced motion, no viewer chunk or GLB is fetched. Whether 970 KB is acceptable on mobile data is untested (P4). |
+| P1 | three.js and the GLB SHALL NOT load until a 3D view is needed: the exhibit, or a turntable scrolled within 200 px of the viewport. Under reduced motion or Save-Data, nothing loads until the user presses Rotate. | Met (revised) | Was "exhibit only"; revised for I7. e2e: home transfer is now about 642 KB (local preview; three.js is 137 + 18 KB gzipped and the GLB 387 KB uncompressed). With reduced motion, no viewer chunk or GLB is fetched. Whether 970 KB is acceptable on mobile data is untested (P4). |
 | P2 | The viewer SHALL render on demand and stop when idle. | Met | `wake()` loop in `src/viewer.ts`. |
 | P3 | Moving between views SHALL NOT leak canvases, WebGL contexts or memory. | Met | e2e, period ↔ exhibit: 1 canvas on each view. After 5 warm-up cycles, heap went 12.6 → 12.8 MB over 10 more cycles (limit 1.5 MB). No "too many active WebGL contexts" warning. |
 | P4 | Frame rate and load time SHALL be measured on real devices. | Not started | e2e uses SwiftShader (software WebGL), so its 60 fps figure says nothing about real GPUs. |
-| P5 | Web-font transfer SHALL be kept proportionate. | Partial | The exhibit page loads about 452 KB of Shippori Mincho slices (CJK unicode-range). Subsetting to the glyphs actually used is a candidate. |
+| P5 | Web-font transfer SHALL be kept proportionate. | Met | One 33 KiB subset (D7) replaced about 452 KB of unicode-range slices. `npm test` fails if content uses a character the subset lacks. e2e `fontKB`: 33.3. |
+| P6 | The static build SHALL keep the first load small and three.js in cacheable vendor chunks, with no chunk over 600 KB. | Met | `vite.config.ts` (D7a). Before first paint: 52 KB (JS 14, CSS 5, font 33). Home with the turntable: 642 KB, down from 970 KB. |
 
 ## 6. Security and repository hygiene
 
 | ID | Requirement | Status | Evidence / gap |
 |---|---|---|---|
 | S1 | No API keys or MCP credentials SHALL be committed, and paid generation SHALL stay out of the frontend. | Met | Static site with no backend. Staged diffs are grepped for secrets before each commit (`AUDIT_LOG.md`). |
-| S2 | CI SHALL build and test on every push without deploying. | Met | `.github/workflows/ci.yml`. |
+| S2 | CI SHALL build and test on every push. Only `main` SHALL deploy. | Met | `.github/workflows/ci.yml` on every push; `.github/workflows/pages.yml` publishes to GitHub Pages from `main` only. |

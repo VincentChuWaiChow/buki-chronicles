@@ -16,18 +16,23 @@
 - [x] Spec, design, audit log, style guide, README, CI (S2)
 - [x] Real-time turntable for every weapon on home and period views, with pause control and disposal (I7, A7, P1, P3, D15)
 - [x] AI 360° clip pilot: generated, reviewed, rejected, not shipped (I8)
-- [!] Retry the AI 360° clip (about 24 credits per attempt) or drop it (I8)
+- [x] AI turntable: four drafts compared by measured rigidity, C finalised at 1080p, cropped, labelled and shipped (I8, M7, D16)
+- [x] Rigidity tooling for future clips: `scripts/ai-turntable/`
+- [x] Font subset to the glyphs used: 452 KB to 33 KB (P5, D7)
+- [x] three.js in its own cacheable chunks; GitHub Pages deploy workflow from `main` (P6, S2, D7a)
+- [x] 360° turn rendered live with three.js replaces the AI turntable clip, which is archived as evidence (I9, D17)
 - [!] Choose the code licence and the media licence (M6)
 - [!] Finalise the cinematic at 1080p, about 128 credits (D13)
 - [!] Delete the unused Higgsfield website project (`AUDIT_LOG.md`)
+- [!] Enable GitHub Pages (Settings → Pages → Source: GitHub Actions) and merge to `main`; publishing is the owner's call while the licence is undecided
 
 ## Next
 
 - [ ] Real-device performance measurement on a mid-range Android phone and an integrated-GPU laptop; set budgets (P4)
 - [ ] Manual screen-reader pass with VoiceOver and NVDA (A6)
-- [ ] Subset Shippori Mincho to the glyphs used, then re-measure transfer (P5)
 - [ ] Primary-source check of the "textbooks name no single Kamakura start year" claim (C3)
 - [ ] Verify the dates of the 11 remaining periods against at least two credible sources each (C2)
 - [ ] Choose the next exhibit and research its reference object (C9)
 - [ ] Optionally add the peg hole (mekugi-ana) to the GLB, or keep it omitted and disclosed (D1)
 - [ ] Comparison view, once two exhibits exist (I6)
+- [ ] Quantise the GLB's vertices (KHR_mesh_quantization, no decoder needed): it is 387 KB, 60% of the home page with the turntable
