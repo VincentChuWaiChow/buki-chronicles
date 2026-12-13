@@ -151,8 +151,10 @@ function initTurntables() {
   boxes.forEach((b) => turntableWatch!.observe(b));
 }
 
-/** The Rotate button starts the turntable (loading it first if needed) or pauses it. */
+/** The Rotate button starts the turntable (loading it first if needed) or pauses it. Bound once per box. */
 function bindToggle(box: HTMLElement) {
+  if (box.dataset.bound) return; // a second handler would flip the state back on the same click
+  box.dataset.bound = 'true';
   const btn = box.querySelector<HTMLButtonElement>('.turntable-toggle')!;
   btn.hidden = false;
   btn.addEventListener('click', async () => {
@@ -389,8 +391,8 @@ function wireExhibit(a: Artifact) {
       const dlg = document.getElementById('turn-dialog') as HTMLDialogElement;
       const box = dlg.querySelector<HTMLElement>('.turntable')!;
       dlg.showModal();
+      bindToggle(box);
       if (!box.dataset.mounted) {
-        bindToggle(box);
         if (autoTurn) void mountTurntable(box).then((v) => {
           if (!v) return;
           v.setSpinning(true);

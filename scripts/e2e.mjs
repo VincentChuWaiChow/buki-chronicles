@@ -190,6 +190,20 @@ try {
   await rm.goto(`${URL_}#/artifact/tachi-kamakura`);
   await rm.waitForSelector('#viewer[data-state=ready]', { timeout: 60000 });
   check('reduced motion: auto-rotate off by default', (await rm.getAttribute('[data-act=rotate]', 'aria-pressed')) === 'false');
+  // 360° dialog under reduced motion: opened, closed and reopened before Rotate, the toggle must still
+  // start and pause it (a duplicate click handler would flip it twice per click).
+  await rm.click('[data-act=turn]'); await rm.keyboard.press('Escape'); // opened twice: a duplicate handler would cancel the toggle out
+  await rm.click('[data-act=turn]');
+  await rm.click('#turn-dialog .turntable-toggle');
+  await rm.locator('#turn-dialog .turntable[data-mounted=ready]').waitFor({ timeout: 60000 });
+  const rmShot = () => rm.locator('#turn-dialog .turntable-stage').screenshot();
+  const rmA = await rmShot(); await rm.waitForTimeout(1200);
+  const rmTurns = (await rm.getAttribute('#turn-dialog .turntable-toggle', 'aria-pressed')) === 'true' && !rmA.equals(await rmShot());
+  await rm.click('#turn-dialog .turntable-toggle');
+  await rm.waitForTimeout(300);
+  const rmB = await rmShot(); await rm.waitForTimeout(1200);
+  const rmPauses = (await rm.getAttribute('#turn-dialog .turntable-toggle', 'aria-pressed')) === 'false' && rmB.equals(await rmShot());
+  check('reduced motion: reopened 360° dialog starts on Rotate and pauses on a second press', rmTurns && rmPauses, { rmTurns, rmPauses });
   // Home under reduced motion: the turntable neither loads nor turns until the visitor asks.
   const rh = await (await b2.newContext({ reducedMotion: 'reduce' })).newPage();
   await rh.addInitScript(() => sessionStorage.setItem('buki-intro-seen', '1'));

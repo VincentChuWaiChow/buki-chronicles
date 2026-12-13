@@ -1,12 +1,12 @@
 {
-  "date": "2026-12-13T02:27:57.699Z",
+  "date": "2026-12-13T06:16:33.013Z",
   "environment": "headless Chromium (Playwright) with SwiftShader software WebGL; not representative of real GPU performance",
   "metrics": {
     "homeTransferKB": 642.5,
-    "exhibitReadyMs": 1914,
+    "exhibitReadyMs": 1574,
     "transfer": [
       {
-        "name": "index-CpRxUKD3.js",
+        "name": "index-CM6x3mly.js",
         "kB": 14.2
       },
       {
@@ -43,7 +43,7 @@
       }
     ],
     "fontKB": 33.3,
-    "fpsSwiftShader": 60.3,
+    "fpsSwiftShader": 60.2,
     "pixelRatioAfterAdaptation": "unchanged",
     "heapMB": {
       "afterWarmup": 13.4,
@@ -58,7 +58,7 @@
     {
       "name": "intro is skippable with one keypress",
       "pass": true,
-      "msToDismiss": 855
+      "msToDismiss": 848
     },
     {
       "name": "home turntable starts and turns",
@@ -98,7 +98,7 @@
     {
       "name": "3D model loads (lazy three.js chunk + GLB)",
       "pass": true,
-      "readyMs": 1914
+      "readyMs": 1574
     },
     {
       "name": "annotation button highlights its marker",
@@ -158,6 +158,12 @@
       "pass": true
     },
     {
+      "name": "reduced motion: reopened 360° dialog starts on Rotate and pauses on a second press",
+      "pass": true,
+      "rmTurns": true,
+      "rmPauses": true
+    },
+    {
       "name": "reduced motion: turntable loads nothing until Rotate is pressed, then turns",
       "pass": true,
       "idle": true,
@@ -202,6 +208,6 @@
       "errors": []
     }
   ],
-  "passed": 28,
+  "passed": 29,
   "failed": 0
 }
