@@ -1,37 +1,41 @@
 {
-  "date": "2026-12-13T06:16:33.013Z",
+  "date": "2026-12-13T07:03:57.601Z",
   "environment": "headless Chromium (Playwright) with SwiftShader software WebGL; not representative of real GPU performance",
   "metrics": {
-    "homeTransferKB": 642.5,
-    "exhibitReadyMs": 1574,
+    "homeTransferKB": 865.5,
+    "exhibitReadyMs": 1399,
     "transfer": [
       {
-        "name": "index-CM6x3mly.js",
-        "kB": 14.2
+        "name": "index-CMKIL2IL.js",
+        "kB": 23.7
       },
       {
-        "name": "index-Cta5fMha.css",
-        "kB": 4.9
+        "name": "index-DYANa10_.css",
+        "kB": 5
       },
       {
-        "name": "shippori-mincho-400-subset-CQynxTWY.woff2",
-        "kB": 33.3
+        "name": "shippori-mincho-400-subset-ZhSpJzrh.woff2",
+        "kB": 39.8
       },
       {
         "name": "viewer-B3MvabS5.js",
         "kB": 3.3
       },
       {
-        "name": "three-VoY0ysJV.js",
-        "kB": 137.2
-      },
-      {
         "name": "three-addons-CQFXHAvg.js",
         "kB": 18.3
       },
       {
+        "name": "three-VoY0ysJV.js",
+        "kB": 137.2
+      },
+      {
+        "name": "katana-muromachi-schematic.glb",
+        "kB": 203.9
+      },
+      {
         "name": "tachi-kamakura-schematic.glb",
-        "kB": 386.8
+        "kB": 204.2
       },
       {
         "name": "tachi-kamakura-schematic.glb",
@@ -42,12 +46,12 @@
         "kB": 0.3
       }
     ],
-    "fontKB": 33.3,
-    "fpsSwiftShader": 60.2,
+    "fontKB": 39.8,
+    "fpsSwiftShader": 60.3,
     "pixelRatioAfterAdaptation": "unchanged",
     "heapMB": {
-      "afterWarmup": 13.4,
-      "after10MoreCycles": 13.5
+      "afterWarmup": 19.7,
+      "after10MoreCycles": 19.9
     }
   },
   "checks": [
@@ -58,7 +62,12 @@
     {
       "name": "intro is skippable with one keypress",
       "pass": true,
-      "msToDismiss": 848
+      "msToDismiss": 825
+    },
+    {
+      "name": "home shows every exhibit as a card with a turntable",
+      "pass": true,
+      "cards": 5
     },
     {
       "name": "home turntable starts and turns",
@@ -72,7 +81,7 @@
       "name": "axe WCAG 2.x A/AA: home view",
       "pass": true,
       "violations": [],
-      "passes": 23,
+      "passes": 22,
       "incomplete": 1
     },
     {
@@ -98,7 +107,7 @@
     {
       "name": "3D model loads (lazy three.js chunk + GLB)",
       "pass": true,
-      "readyMs": 1574
+      "readyMs": 1399
     },
     {
       "name": "annotation button highlights its marker",
@@ -121,7 +130,7 @@
       "turnIdle": true,
       "turnSpins": true,
       "turnPauses": true,
-      "turnDesc": 471,
+      "turnDesc": 461,
       "ratio": 4
     },
     {
@@ -132,6 +141,35 @@
       "incomplete": 0
     },
     {
+      "name": "added exhibits load their model and show a labelled AI illustration",
+      "pass": true,
+      "katana-muromachi": true,
+      "yari-edo": true,
+      "naginata-edo": true,
+      "hinawaju-edo": true
+    },
+    {
+      "name": "axe WCAG 2.x A/AA: matchlock exhibition view (with AI illustration)",
+      "pass": true,
+      "violations": [],
+      "passes": 31,
+      "incomplete": 1
+    },
+    {
+      "name": "axe WCAG 2.x A/AA: muromachi period view",
+      "pass": true,
+      "violations": [],
+      "passes": 23,
+      "incomplete": 1
+    },
+    {
+      "name": "axe WCAG 2.x A/AA: edo period view",
+      "pass": true,
+      "violations": [],
+      "passes": 24,
+      "incomplete": 1
+    },
+    {
       "name": "viewers dispose on navigation (exhibit: 1 canvas; period: only its turntable)",
       "pass": true,
       "canvases": 1,
@@ -140,8 +178,8 @@
     {
       "name": "JS heap settles across 10 period/exhibit cycles (< 1.5 MB growth)",
       "pass": true,
-      "afterWarmup": 13.4,
-      "after10MoreCycles": 13.5
+      "afterWarmup": 19.7,
+      "after10MoreCycles": 19.9
     },
     {
       "name": "WebGL contexts are released (no \"too many contexts\" warning)",
@@ -199,7 +237,7 @@
       "name": "axe WCAG 2.x A/AA: mobile home view",
       "pass": true,
       "violations": [],
-      "passes": 24,
+      "passes": 23,
       "incomplete": 1
     },
     {
@@ -208,6 +246,6 @@
       "errors": []
     }
   ],
-  "passed": 29,
+  "passed": 34,
   "failed": 0
 }

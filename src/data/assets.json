@@ -9,14 +9,70 @@
   {
     "path": "models/tachi-kamakura-schematic.glb",
     "type": "model/gltf-binary",
-    "origin": "Generated procedurally by scripts/build-tachi-glb.mjs from the parameters in src/data/artifacts.json (measurements from The Met, object 24355; other values assumed and labelled).",
+    "origin": "Generated procedurally by scripts/build-models.mjs from the parameters in src/data/artifacts.json (measurements from The Met, object 24355; other values assumed and labelled).",
     "label": "Schematic reconstruction. Not a scan or photograph of any artifact.",
     "rights": "Original work of this project, licensed with the project code (license pending owner decision). The measurements used are facts taken from The Met's collection record; no Met media is included."
   },
   {
     "path": "media/tachi-kamakura-schematic-still.png",
     "type": "image/png",
-    "origin": "Rendered by scripts/render-tachi-still.mjs: the schematic GLB shown in this project's own viewer, side view, transparent background, trimmed with ImageMagick.",
+    "origin": "Rendered by scripts/render-stills.mjs: the schematic GLB shown in this project's own viewer, side view, transparent background, trimmed with ImageMagick.",
+    "label": "Schematic reconstruction (render). Not a photograph of any artifact.",
+    "rights": "Original work of this project, licensed with the project code (license pending owner decision)."
+  },
+  {
+    "path": "models/katana-muromachi-schematic.glb",
+    "type": "model/gltf-binary",
+    "origin": "Generated procedurally by scripts/build-models.mjs from the parameters in src/data/artifacts.json (measurements from The Met, object 24337; other values assumed and labelled).",
+    "label": "Schematic reconstruction. Not a scan or photograph of any artifact.",
+    "rights": "Original work of this project, licensed with the project code (license pending owner decision). The measurements used are facts taken from The Met's collection record; no Met media is included."
+  },
+  {
+    "path": "media/katana-muromachi-schematic-still.png",
+    "type": "image/png",
+    "origin": "Rendered by scripts/render-stills.mjs: the schematic GLB shown in this project's own viewer, side view, transparent background, trimmed with ImageMagick.",
+    "label": "Schematic reconstruction (render). Not a photograph of any artifact.",
+    "rights": "Original work of this project, licensed with the project code (license pending owner decision)."
+  },
+  {
+    "path": "models/yari-edo-schematic.glb",
+    "type": "model/gltf-binary",
+    "origin": "Generated procedurally by scripts/build-models.mjs from the parameters in src/data/artifacts.json (measurements from The Met, object 24446; other values assumed and labelled).",
+    "label": "Schematic reconstruction. Not a scan or photograph of any artifact.",
+    "rights": "Original work of this project, licensed with the project code (license pending owner decision). The measurements used are facts taken from The Met's collection record; no Met media is included."
+  },
+  {
+    "path": "media/yari-edo-schematic-still.png",
+    "type": "image/png",
+    "origin": "Rendered by scripts/render-stills.mjs: the schematic GLB shown in this project's own viewer, side view, transparent background, trimmed with ImageMagick.",
+    "label": "Schematic reconstruction (render). Not a photograph of any artifact.",
+    "rights": "Original work of this project, licensed with the project code (license pending owner decision)."
+  },
+  {
+    "path": "models/naginata-edo-schematic.glb",
+    "type": "model/gltf-binary",
+    "origin": "Generated procedurally by scripts/build-models.mjs from the parameters in src/data/artifacts.json (measurements from The Met, object 24448; other values assumed and labelled).",
+    "label": "Schematic reconstruction. Not a scan or photograph of any artifact.",
+    "rights": "Original work of this project, licensed with the project code (license pending owner decision). The measurements used are facts taken from The Met's collection record; no Met media is included."
+  },
+  {
+    "path": "media/naginata-edo-schematic-still.png",
+    "type": "image/png",
+    "origin": "Rendered by scripts/render-stills.mjs: the schematic GLB shown in this project's own viewer, side view, transparent background, trimmed with ImageMagick.",
+    "label": "Schematic reconstruction (render). Not a photograph of any artifact.",
+    "rights": "Original work of this project, licensed with the project code (license pending owner decision)."
+  },
+  {
+    "path": "models/hinawaju-edo-schematic.glb",
+    "type": "model/gltf-binary",
+    "origin": "Generated procedurally by scripts/build-models.mjs from the parameters in src/data/artifacts.json (measurements from The Met, object 24486; other values assumed and labelled).",
+    "label": "Schematic reconstruction. Not a scan or photograph of any artifact.",
+    "rights": "Original work of this project, licensed with the project code (license pending owner decision). The measurements used are facts taken from The Met's collection record; no Met media is included."
+  },
+  {
+    "path": "media/hinawaju-edo-schematic-still.png",
+    "type": "image/png",
+    "origin": "Rendered by scripts/render-stills.mjs: the schematic GLB shown in this project's own viewer, side view, transparent background, trimmed with ImageMagick.",
     "label": "Schematic reconstruction (render). Not a photograph of any artifact.",
     "rights": "Original work of this project, licensed with the project code (license pending owner decision)."
   },
@@ -50,6 +106,122 @@
     "generation": {
       "derivedFrom": "media/tachi-kamakura-cinematic.mp4",
       "jobId": "2d613944-51bd-4a04-89e3-0a2750106e37"
+    }
+  },
+  {
+    "path": "media/katana-muromachi-ai-photo.webp",
+    "type": "image/webp",
+    "origin": "AI image generation from a text prompt plus a reference render of the project's schematic model. It depicts no specific surviving object.",
+    "label": "AI-generated illustration. Not a photograph of a real artifact.",
+    "rights": "Generated by the project with a paid Higgsfield account. Higgsfield's Terms of Use, section 4.4 (https://higgsfield.ai/terms-of-use-agreement, as summarised by its official help article \"Who owns my generations, and can I use them commercially?\", accessed 2026-12-12), state that Higgsfield claims no ownership of outputs and does not restrict their commercial use; Higgsfield keeps a licence to use them for training, and outputs are not guaranteed unique. Unverified: whether this output is protected by copyright at all, and therefore whether the project can license it to others. It is not covered by the code licence; media licence pending owner decision.",
+    "generation": {
+      "tool": "Higgsfield (MCP generate_image_batch)",
+      "model": "gpt_image_2_6",
+      "resolution": "4k, quality high, 21:9 (3840x1648 PNG)",
+      "jobId": "67a51b56-bef9-4a09-aefb-7aad1ba1a85e",
+      "referenceMedia": "Higgsfield upload fc7bd3f5-9700-4bc3-ae2f-97b606d4f528: media/katana-muromachi-schematic-still.png, this project's own schematic render, centred on a 2520x1080 grey canvas",
+      "prompt": "docs/prompts/katana-muromachi-photo.txt",
+      "credits": 3.25,
+      "date": "2026-12-13",
+      "postProcessing": "Cropped with ImageMagick to the full width and a 960 px band centred on the object (4:1), resized to 2400 px wide and saved as WebP, quality 82."
+    }
+  },
+  {
+    "path": "media/katana-muromachi-ai-photo-1200.webp",
+    "type": "image/webp",
+    "origin": "The same image as media/katana-muromachi-ai-photo.webp, resized to 1200 px wide (WebP, quality 80).",
+    "label": "AI-generated illustration. Not a photograph of a real artifact.",
+    "rights": "Generated by the project with a paid Higgsfield account. Higgsfield's Terms of Use, section 4.4 (https://higgsfield.ai/terms-of-use-agreement, as summarised by its official help article \"Who owns my generations, and can I use them commercially?\", accessed 2026-12-12), state that Higgsfield claims no ownership of outputs and does not restrict their commercial use; Higgsfield keeps a licence to use them for training, and outputs are not guaranteed unique. Unverified: whether this output is protected by copyright at all, and therefore whether the project can license it to others. It is not covered by the code licence; media licence pending owner decision.",
+    "generation": {
+      "derivedFrom": "media/katana-muromachi-ai-photo.webp",
+      "jobId": "67a51b56-bef9-4a09-aefb-7aad1ba1a85e"
+    }
+  },
+  {
+    "path": "media/yari-edo-ai-photo.webp",
+    "type": "image/webp",
+    "origin": "AI image generation from a text prompt plus a reference render of the project's schematic model. It depicts no specific surviving object.",
+    "label": "AI-generated illustration. Not a photograph of a real artifact.",
+    "rights": "Generated by the project with a paid Higgsfield account. Higgsfield's Terms of Use, section 4.4 (https://higgsfield.ai/terms-of-use-agreement, as summarised by its official help article \"Who owns my generations, and can I use them commercially?\", accessed 2026-12-12), state that Higgsfield claims no ownership of outputs and does not restrict their commercial use; Higgsfield keeps a licence to use them for training, and outputs are not guaranteed unique. Unverified: whether this output is protected by copyright at all, and therefore whether the project can license it to others. It is not covered by the code licence; media licence pending owner decision.",
+    "generation": {
+      "tool": "Higgsfield (MCP generate_image_batch)",
+      "model": "gpt_image_2_6",
+      "resolution": "4k, quality high, 21:9 (3840x1648 PNG)",
+      "jobId": "bed8921e-58b6-4a42-8deb-3057351acf58",
+      "referenceMedia": "Higgsfield upload 3b86a28b-92c6-4f2d-92a1-6d21e5ff192b: media/yari-edo-schematic-still.png, this project's own schematic render, centred on a 2520x1080 grey canvas",
+      "prompt": "docs/prompts/yari-edo-photo.txt",
+      "credits": 3.25,
+      "date": "2026-12-13",
+      "postProcessing": "Cropped with ImageMagick to the full width and a 960 px band centred on the object (4:1), resized to 2400 px wide and saved as WebP, quality 82."
+    }
+  },
+  {
+    "path": "media/yari-edo-ai-photo-1200.webp",
+    "type": "image/webp",
+    "origin": "The same image as media/yari-edo-ai-photo.webp, resized to 1200 px wide (WebP, quality 80).",
+    "label": "AI-generated illustration. Not a photograph of a real artifact.",
+    "rights": "Generated by the project with a paid Higgsfield account. Higgsfield's Terms of Use, section 4.4 (https://higgsfield.ai/terms-of-use-agreement, as summarised by its official help article \"Who owns my generations, and can I use them commercially?\", accessed 2026-12-12), state that Higgsfield claims no ownership of outputs and does not restrict their commercial use; Higgsfield keeps a licence to use them for training, and outputs are not guaranteed unique. Unverified: whether this output is protected by copyright at all, and therefore whether the project can license it to others. It is not covered by the code licence; media licence pending owner decision.",
+    "generation": {
+      "derivedFrom": "media/yari-edo-ai-photo.webp",
+      "jobId": "bed8921e-58b6-4a42-8deb-3057351acf58"
+    }
+  },
+  {
+    "path": "media/naginata-edo-ai-photo.webp",
+    "type": "image/webp",
+    "origin": "AI image generation from a text prompt plus a reference render of the project's schematic model. It depicts no specific surviving object.",
+    "label": "AI-generated illustration. Not a photograph of a real artifact.",
+    "rights": "Generated by the project with a paid Higgsfield account. Higgsfield's Terms of Use, section 4.4 (https://higgsfield.ai/terms-of-use-agreement, as summarised by its official help article \"Who owns my generations, and can I use them commercially?\", accessed 2026-12-12), state that Higgsfield claims no ownership of outputs and does not restrict their commercial use; Higgsfield keeps a licence to use them for training, and outputs are not guaranteed unique. Unverified: whether this output is protected by copyright at all, and therefore whether the project can license it to others. It is not covered by the code licence; media licence pending owner decision.",
+    "generation": {
+      "tool": "Higgsfield (MCP generate_image_batch)",
+      "model": "gpt_image_2_6",
+      "resolution": "4k, quality high, 21:9 (3840x1648 PNG)",
+      "jobId": "1d050779-2118-43f6-8474-4db32717c08c",
+      "referenceMedia": "Higgsfield upload 5b49dc18-4f6c-4371-84f3-fcaf366a8619: media/naginata-edo-schematic-still.png, this project's own schematic render, centred on a 2520x1080 grey canvas",
+      "prompt": "docs/prompts/naginata-edo-photo.txt",
+      "credits": 3.25,
+      "date": "2026-12-13",
+      "postProcessing": "Cropped with ImageMagick to the full width and a 960 px band centred on the object (4:1), resized to 2400 px wide and saved as WebP, quality 82."
+    }
+  },
+  {
+    "path": "media/naginata-edo-ai-photo-1200.webp",
+    "type": "image/webp",
+    "origin": "The same image as media/naginata-edo-ai-photo.webp, resized to 1200 px wide (WebP, quality 80).",
+    "label": "AI-generated illustration. Not a photograph of a real artifact.",
+    "rights": "Generated by the project with a paid Higgsfield account. Higgsfield's Terms of Use, section 4.4 (https://higgsfield.ai/terms-of-use-agreement, as summarised by its official help article \"Who owns my generations, and can I use them commercially?\", accessed 2026-12-12), state that Higgsfield claims no ownership of outputs and does not restrict their commercial use; Higgsfield keeps a licence to use them for training, and outputs are not guaranteed unique. Unverified: whether this output is protected by copyright at all, and therefore whether the project can license it to others. It is not covered by the code licence; media licence pending owner decision.",
+    "generation": {
+      "derivedFrom": "media/naginata-edo-ai-photo.webp",
+      "jobId": "1d050779-2118-43f6-8474-4db32717c08c"
+    }
+  },
+  {
+    "path": "media/hinawaju-edo-ai-photo.webp",
+    "type": "image/webp",
+    "origin": "AI image generation from a text prompt plus a reference render of the project's schematic model. It depicts no specific surviving object.",
+    "label": "AI-generated illustration. Not a photograph of a real artifact.",
+    "rights": "Generated by the project with a paid Higgsfield account. Higgsfield's Terms of Use, section 4.4 (https://higgsfield.ai/terms-of-use-agreement, as summarised by its official help article \"Who owns my generations, and can I use them commercially?\", accessed 2026-12-12), state that Higgsfield claims no ownership of outputs and does not restrict their commercial use; Higgsfield keeps a licence to use them for training, and outputs are not guaranteed unique. Unverified: whether this output is protected by copyright at all, and therefore whether the project can license it to others. It is not covered by the code licence; media licence pending owner decision.",
+    "generation": {
+      "tool": "Higgsfield (MCP generate_image_batch)",
+      "model": "gpt_image_2_6",
+      "resolution": "4k, quality high, 21:9 (3840x1648 PNG)",
+      "jobId": "a0b57cd9-843e-4f8a-af0f-e24754186731",
+      "referenceMedia": "Higgsfield upload 5d0877fe-dc41-43f8-87ff-a73d00f881b4: media/hinawaju-edo-schematic-still.png, this project's own schematic render, centred on a 2520x1080 grey canvas",
+      "prompt": "docs/prompts/hinawaju-edo-photo.txt (second wording; the first was refused by the service's safety filter)",
+      "credits": 3.25,
+      "date": "2026-12-13",
+      "postProcessing": "Cropped with ImageMagick to the full width and a 960 px band centred on the object (4:1), resized to 2400 px wide and saved as WebP, quality 82."
+    }
+  },
+  {
+    "path": "media/hinawaju-edo-ai-photo-1200.webp",
+    "type": "image/webp",
+    "origin": "The same image as media/hinawaju-edo-ai-photo.webp, resized to 1200 px wide (WebP, quality 80).",
+    "label": "AI-generated illustration. Not a photograph of a real artifact.",
+    "rights": "Generated by the project with a paid Higgsfield account. Higgsfield's Terms of Use, section 4.4 (https://higgsfield.ai/terms-of-use-agreement, as summarised by its official help article \"Who owns my generations, and can I use them commercially?\", accessed 2026-12-12), state that Higgsfield claims no ownership of outputs and does not restrict their commercial use; Higgsfield keeps a licence to use them for training, and outputs are not guaranteed unique. Unverified: whether this output is protected by copyright at all, and therefore whether the project can license it to others. It is not covered by the code licence; media licence pending owner decision.",
+    "generation": {
+      "derivedFrom": "media/hinawaju-edo-ai-photo.webp",
+      "jobId": "a0b57cd9-843e-4f8a-af0f-e24754186731"
     }
   }
 ]

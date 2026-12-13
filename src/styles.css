@@ -132,10 +132,9 @@ sup { line-height: 0; }
 /* Home */
 .home { padding-top: clamp(1.5rem, 4vw, 3rem); }
 .sub { max-width: 62ch; margin: .75rem 0 0; color: var(--ivory-dim); font-size: 1.05rem; }
-.feature { display: grid; grid-template-columns: minmax(16rem, 1fr) minmax(0, 2fr); gap: clamp(1.5rem, 3vw, 3rem); align-items: center; padding: clamp(1.25rem, 3vw, 2.5rem); border: 1px solid var(--line); background: rgb(28 27 25 / .55); }
-.feature h2 { margin: 0; font-size: clamp(1.9rem, 3vw, 2.5rem); }
-.feature-text p:not(.meta) { max-width: 46ch; }
-.feature-figure { margin: 0; }
+.collection { margin-top: clamp(1.5rem, 3vw, 2.5rem); }
+.collection h2 { display: flex; align-items: baseline; gap: 1rem; margin: 0 0 1rem; font-size: clamp(1.6rem, 2.6vw, 2.1rem); }
+.collection .count { font: 400 .85rem var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--ivory-dim); }
 .still { display: block; width: 100%; height: auto; }
 /* Turntable preview: the still is the poster; the live render fades in over it once loaded. */
 .turntable { display: grid; justify-items: end; gap: .5rem; }
@@ -149,7 +148,7 @@ sup { line-height: 0; }
 /* Above the card's stretched link (z-index 1). */
 .turntable-toggle { position: relative; z-index: 2; padding: .3rem .6rem; font-size: .78rem; }
 .turntable-toggle svg { width: 1rem; height: 1rem; }
-.feature-figure figcaption, .card-prov { display: block; margin-top: .75rem; font-size: .75rem; color: var(--ivory-dim); text-align: right; }
+.card-prov { display: block; margin-top: .75rem; font-size: .75rem; color: var(--ivory-dim); text-align: right; }
 
 /* Period */
 .period { display: grid; grid-template-columns: auto minmax(0, 2.1fr) minmax(15rem, 1fr); column-gap: clamp(1.5rem, 3vw, 3rem); padding-top: 2.25rem; }
@@ -164,7 +163,7 @@ sup { line-height: 0; }
 .developments li { padding: .9rem 0; border-bottom: 1px solid var(--line); font-size: .95rem; }
 .exhibits, .period .sources { grid-column: 1 / -1; }
 .exhibits { margin-top: 2.5rem; }
-.cards { margin: 0; padding: 0; list-style: none; }
+.cards { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
 .card { position: relative; display: grid; grid-template-columns: minmax(12rem, 1fr) 3.2fr; gap: 2rem; align-items: center; padding: 1.25rem 1.75rem; border: 1px solid var(--line); }
 .card:hover, .card:focus-within { border-color: var(--gold); }
 .card-link { color: var(--ivory); text-decoration: none; }
@@ -173,6 +172,7 @@ sup { line-height: 0; }
 .card-name { display: grid; gap: .15rem; padding-right: 1.5rem; border-right: 1px solid var(--line); }
 .card .ja { font: 400 2.3rem/1.15 var(--serif); }
 .card .en { font: italic 400 1.05rem var(--serif); }
+.card-period { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ivory-dim); }
 .card .cta { margin-top: .4rem; font-size: .85rem; color: var(--vermilion-text); }
 
 /* Exhibition */
@@ -211,6 +211,10 @@ sup { line-height: 0; }
 .artifact-title { margin: 0; font-size: 2.2rem; line-height: 1.1; }
 .artifact-title em { display: block; font-size: 1.45rem; }
 .lead { font: 400 1.12rem/1.65 var(--serif); }
+.photo { margin: 1.25rem 0 1.5rem; }
+.photo img { display: block; width: 100%; height: auto; background: #3a3a3a; border: 1px solid var(--line); }
+.photo a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.photo figcaption { margin-top: .5rem; font-size: .8rem; line-height: 1.5; color: var(--ivory-dim); }
 .annotations { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .annotations li { position: relative; border-bottom: 1px solid var(--line); }
 .ann { display: grid; grid-template-columns: 2rem 2.6rem 6.2rem minmax(0, 1fr); align-items: baseline; gap: .5rem; width: 100%; min-height: 44px; padding: .55rem .5rem .55rem .85rem; background: none; border: 0; color: var(--ivory); font: inherit; text-align: left; cursor: pointer; }
@@ -251,7 +255,7 @@ dialog.clip video { display: block; width: 100%; height: auto; background: #000;
   .info { padding-left: 0; }
   .period { grid-template-columns: auto minmax(0, 1fr); }
   .developments { grid-column: 1 / -1; margin-top: 1.5rem; padding: 1rem 0 0; border-left: 0; border-top: 1px solid var(--line); }
-  .feature, .card { grid-template-columns: 1fr; }
+  .card { grid-template-columns: 1fr; }
   .card-name { padding-right: 0; border-right: 0; }
   .sources { grid-template-columns: 1fr; }
 }

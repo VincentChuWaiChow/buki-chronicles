@@ -93,10 +93,21 @@
     "name": { "en": "Muromachi period", "ja": "室町時代", "romaji": "Muromachi jidai" },
     "dates": "1336 – 1573 CE",
     "sortYear": 1336,
-    "status": "planned",
-    "datesVerified": false,
-    "dateNote": "Columbia gives 1336–1573, after the Kemmu Restoration (1333–1336). Schemes that treat the Nanbokuchō period (1336–1392) separately start Muromachi in 1392.",
-    "sources": ["columbia-afe-timeline", "met-toah-kamakura"]
+    "status": "open",
+    "datesVerified": true,
+    "dateNote": "The start year is disputed. Columbia's Asia for Educators starts Muromachi in 1336, after the Kemmu Restoration (1333–1336). The Met treats 1336–1392 as the Nanbokuchō period, which it groups with Kamakura, and starts Muromachi in 1392. Both end it in 1573, when the last Ashikaga shōgun left office.",
+    "sources": ["columbia-afe-timeline", "met-toah-kamakura", "met-toah-muromachi", "met-toah-japan-1400-1600"],
+    "introduction": [
+      "The Muromachi period is named after the district of Kyoto where the Ashikaga shōguns had their headquarters. The Ashikaga never extended their political control as far as the Kamakura bakufu had. Rivalry between provincial warlords (daimyo) culminated in the Ōnin War (1467–77), which devastated Kyoto and plunged the country into a century of warfare known as the Sengoku, the Age of the Country at War.",
+      "Despite the upheaval, the period was economically and artistically innovative. Zen Buddhism, embraced by the military class, shaped arts from ink painting to the tea ceremony."
+    ],
+    "introductionSources": ["met-toah-muromachi", "met-toah-japan-1400-1600"],
+    "developments": [
+      { "text": "Arrows, not swords, did most of the damage. In Thomas Conlan's study of fourteenth-century wound reports, as summarised by the Samurai Museum Berlin, about 72 per cent of documented wounds were caused by arrows, about 20 per cent by swords and only a small fraction by polearms.", "sources": ["smb-naginata"] },
+      { "text": "Armies grew from a few hundred mounted archers to tens of thousands of men, most of them foot soldiers (ashigaru). From around 1500 the yari became the standard weapon of foot troops, displacing the naginata, which needed open space and long training.", "sources": ["smb-yari"] },
+      { "text": "Swords worn through the sash with the edge facing up, in an uchigatana mounting, are catalogued by The Met as katana. The exhibit below is a 15th-century blade.", "sources": ["met-24337"] },
+      { "text": "In 1543 Portuguese sailors landing on Tanegashima brought the first firearms to Japan. Matchlocks were being made in Japan by the following year and became an important feature of battles in the 1570s and 1580s.", "sources": ["met-toah-japan-1400-1600", "mlit-tanegashima", "kunitomo-pamphlet", "khan-aam-matchlock"] }
+    ]
   },
   {
     "id": "sengoku",
@@ -123,10 +134,20 @@
     "name": { "en": "Edo period", "ja": "江戸時代", "romaji": "Edo jidai" },
     "dates": "ca. 1603 – 1868",
     "sortYear": 1603,
-    "status": "planned",
-    "datesVerified": false,
-    "dateNote": "Columbia gives 1600–1867; the Japan Cultural Expo gives ca. 1603.",
-    "sources": ["columbia-afe-timeline", "jac-timeline"]
+    "status": "open",
+    "datesVerified": true,
+    "dateNote": "The start year is disputed. The Met dates the Edo period 1615–1868, Columbia's Asia for Educators 1600–1867 and the Japan Cultural Expo from ca. 1603. This site shows ca. 1603 to 1868 until it adopts a documented convention.",
+    "sources": ["met-toah-edo", "columbia-afe-timeline", "jac-timeline"],
+    "introduction": [
+      "For over 250 years Japan was governed by the descendants of Tokugawa Ieyasu (1542–1616) in a strictly controlled feudal society. By the late 1630s contact with the outside world was cut off by an official prohibition of foreigners; restricted trade with Chinese and Dutch merchants was permitted at Nagasaki.",
+      "Creativity came less from the conservative military class than from artisans and merchants, who prospered in the cities of Kyoto and Edo."
+    ],
+    "introductionSources": ["met-toah-edo"],
+    "developments": [
+      { "text": "Before the period began, Toyotomi Hideyoshi's measures of 1591 disarmed all non-samurai and bound peasants to the land they farmed.", "sources": ["met-toah-japan-1400-1600"] },
+      { "text": "With the wars over, the pair of swords (daishō), katana and wakizashi, became the primary status symbol of the warrior class. The yari lost its battlefield role: it was carried in daimyo processions and taught in martial-arts schools (sōjutsu), while the naginata was increasingly codified as a martial art for women.", "sources": ["smb-yari"] },
+      { "text": "Matchlocks were still made. Kunitomo, which at its height had some 70 gunsmiths' workshops, is the source of many surviving guns, most of them made in the middle to late Edo period. In the late Edo period short guns and repeating guns were also made there.", "sources": ["kunitomo-pamphlet"] }
+    ]
   },
   {
     "id": "meiji",

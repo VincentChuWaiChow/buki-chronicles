@@ -4,7 +4,7 @@
 
 Buki Chronicles is an open-source digital museum of the historical evolution of Japanese weaponry. It is for education only and does not instruct in weapon use.
 
-**Status: Phase 1 vertical slice.** One exhibit is open: a Kamakura-period tachi, shown as an interactive schematic 3D reconstruction with annotations, cited history, a real-time turntable and 360° turn rendered from the model, and an AI-generated cinematic labelled as such. The other 11 periods are in research.
+**Status: Phase 1.** Five exhibits in three open periods: a Kamakura tachi; a Muromachi katana; and an Edo yari, naginata and matchlock gun. Each is based on a museum record at The Met, and each is shown as an interactive schematic 3D reconstruction with annotations, cited history, and a real-time turntable and 360° turn rendered from the model. AI-generated media is labelled as such: a cinematic for the tachi, and a photorealistic illustration for each of the other four. The other 9 periods are in research.
 
 ## Run it
 
@@ -21,7 +21,8 @@ npm run dev
 | `npm run build` | Type-check and build the static site into `dist/` |
 | `npm test` | Data integrity tests (citations, provenance, schema) |
 | `npm run test:e2e` | Build first. Runs Playwright + axe against `vite preview` and writes `evidence/`. Needs Chromium; not run in CI. |
-| `npm run build:model` | Regenerate the schematic GLB from `src/data/artifacts.json` |
+| `npm run build:models` | Regenerate the schematic GLBs from `src/data/artifacts.json` (pass exhibit ids to build only those) |
+| `node scripts/render-stills.mjs` | Build first. Re-render the side-view stills from the GLBs and record their sizes |
 | `python3 scripts/subset-font.py` | Rebuild the subset serif font after adding new characters to the content (needs `pip install fonttools brotli`). `npm test` says when. |
 
 **Publishing:** `.github/workflows/pages.yml` deploys `dist/` to GitHub Pages on every push to `main`. Turn it on once in Settings → Pages → Source: GitHub Actions.
@@ -40,8 +41,8 @@ npm run dev
 When chosen, code and media will be licensed separately:
 
 - **Code** (`src/`, `scripts/`, `tests/`): licence to be decided.
-- **Project-original media** (the schematic GLB, its render and the favicon): licence to be decided.
-- **AI-generated media** (the cinematic, its poster and the design mocks; an archived AI turntable in `evidence/ai-review/archive/`): generated with Higgsfield. See the rights note in `src/data/assets.json`. Whether these outputs are protected by copyright, and therefore whether they can be licensed to others, is unverified.
+- **Project-original media** (the schematic GLBs, their renders and the favicon): licence to be decided.
+- **AI-generated media** (the cinematic, its poster, the four exhibit illustrations `public/media/*-ai-photo*.webp` and the design mocks; an archived AI turntable in `evidence/ai-review/archive/`): generated with Higgsfield. See the rights note in `src/data/assets.json`. Whether these outputs are protected by copyright, and therefore whether they can be licensed to others, is unverified.
 - **Third-party:** the Shippori Mincho font is SIL OFL-1.1 (subset, licence in `src/fonts/OFL.txt`) and three.js is MIT. Measurements cited from The Met are facts with attribution; no Met images are included.
 
 ## Security

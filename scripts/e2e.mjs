@@ -80,14 +80,20 @@ try {
   check('intro is skippable with one keypress', true, { msToDismiss: Date.now() - tSkip });
 
   // Turntable preview: starts by itself, turns, and the pause control stops it (WCAG 2.2.2).
-  await page.waitForSelector('.turntable[data-mounted=ready]', { timeout: 60000 });
-  const stageShot = () => page.locator('.feature .turntable-stage').screenshot();
+  // The home shows every exhibit as a card with its own turntable.
+  const cards = page.locator('.collection .card');
+  const first = cards.first();
+  await first.locator('.turntable[data-mounted=ready]').waitFor({ timeout: 60000 });
+  const cardCount = await cards.count();
+  check('home shows every exhibit as a card with a turntable', cardCount === 5 && (await page.locator('.collection .card .turntable').count()) === cardCount, { cards: cardCount });
+  const stageShot = () => first.locator('.turntable-stage').screenshot();
   const differs = async () => { const a = await stageShot(); await page.waitForTimeout(1200); return !a.equals(await stageShot()); };
-  const turning = (await page.getAttribute('.turntable-toggle', 'aria-pressed')) === 'true' && (await differs());
+  const toggle = first.locator('.turntable-toggle');
+  const turning = (await toggle.getAttribute('aria-pressed')) === 'true' && (await differs());
   check('home turntable starts and turns', turning);
-  await page.click('.turntable-toggle');
+  await toggle.click();
   await page.waitForTimeout(300);
-  const paused = (await page.getAttribute('.turntable-toggle', 'aria-pressed')) === 'false' && !(await differs());
+  const paused = (await toggle.getAttribute('aria-pressed')) === 'false' && !(await differs());
   check('turntable pause control stops the motion', paused);
   const homeRes = await page.evaluate(() => performance.getEntriesByType('resource').map((r) => ({ name: r.name.split('/').pop(), kB: +(r.transferSize / 1024).toFixed(1) })));
   metrics.homeTransferKB = +homeRes.reduce((s, r) => s + r.kB, 0).toFixed(1);
@@ -155,6 +161,26 @@ try {
     { turnIdle, turnSpins, turnPauses, turnDesc, ratio: +(turnBox.width / turnBox.height).toFixed(3) });
   await axe(page, 'exhibition view with 360° turn dialog');
   await page.keyboard.press('Escape');
+
+  // The exhibits added for Muromachi and Edo: each loads its model and shows its AI illustration with the label.
+  const added = ['katana-muromachi', 'yari-edo', 'naginata-edo', 'hinawaju-edo'];
+  const addedOk = {};
+  for (const id of added) {
+    await page.goto(`${URL_}#/artifact/${id}`);
+    await page.locator('#viewer[data-state=ready]').waitFor({ timeout: 60000 });
+    const img = page.locator('.photo img');
+    await img.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector('.photo img')?.complete && document.querySelector('.photo img').naturalWidth > 0, null, { timeout: 30000 });
+    addedOk[id] = /AI-generated illustration/.test(await page.locator('.photo figcaption').textContent());
+  }
+  check('added exhibits load their model and show a labelled AI illustration', Object.values(addedOk).every(Boolean), addedOk);
+  await shot(page, 'desktop-exhibit-hinawaju', { fullPage: true });
+  await axe(page, 'matchlock exhibition view (with AI illustration)');
+  for (const id of ['muromachi', 'edo']) {
+    await page.goto(`${URL_}#/period/${id}`);
+    await page.locator('.turntable[data-mounted=ready]').first().waitFor({ timeout: 60000 });
+    await axe(page, `${id} period view`);
+  }
 
   // Disposal: leave and re-enter repeatedly. Locators are used here, not waitForSelector: an ElementHandle
   // pins its element (and the whole detached view) for the life of the CDP session, which reads as a leak.
@@ -245,7 +271,7 @@ try {
   await shot(mp, 'mobile-exhibit', { fullPage: true, scale: 'css' });
   await axe(mp, 'mobile exhibition view');
   await mp.goto(URL_);
-  await mp.locator('.turntable[data-mounted=ready]').waitFor({ timeout: 60000 });
+  await mp.locator('.turntable[data-mounted=ready]').first().waitFor({ timeout: 60000 });
   const homeOverflow = await mp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
   check('mobile home: turntable ready and no horizontal page overflow', !homeOverflow);
   await shot(mp, 'mobile-home', { fullPage: true, scale: 'css' });

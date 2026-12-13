@@ -70,7 +70,7 @@ test('every artifact claim is sourced and belongs to an open period', () => {
 
 test('every referenced media file exists and has a provenance record with a label', () => {
   for (const a of artifacts) {
-    const paths = [a.model.src, a.model.still, ...a.clips.flatMap((c) => [c.src, c.poster])].filter(Boolean);
+    const paths = [a.model.src, a.model.still, ...a.clips.flatMap((c) => [c.src, c.poster]), a.photo?.src, a.photo?.srcSmall].filter(Boolean);
     for (const p of paths) {
       assert.ok(existsSync(pub(p)), `missing file public/${p}`);
       const rec = assets.find((x) => x.path === p);
@@ -90,6 +90,26 @@ test('AI-generated media is labelled as such', () => {
     assert.ok(assets.find((r) => r.path === c.src)?.generation, `${c.id}: clips are AI extras and need a generation record`);
     assert.match(c.label, /AI-generated/i, `${c.id}: the dialog title must say AI-generated`);
     assert.ok(c.description.length > 80, `${c.id}: needs a text description`);
+  }
+  for (const a of artifacts.filter((x) => x.photo)) {
+    for (const p of [a.photo.src, a.photo.srcSmall]) assert.ok(assets.find((r) => r.path === p)?.generation, `${p}: photos are AI illustrations and need a generation record`);
+    assert.ok(a.photo.alt.length > 40 && a.photo.description.length > 80, `${a.id}: photo needs alt text and a statement of where it departs from the evidence`);
+  }
+});
+
+// src/data.ts casts the JSON to Artifact[] without a compile-time check (exhibits differ in their parameter keys),
+// so the shape the UI relies on is checked here instead.
+test('artifacts have the shape the UI relies on', () => {
+  const forms = new Set(['curved-blade', 'spear-head', 'matchlock']);
+  for (const a of artifacts) {
+    assert.ok(a.featuresHeading, `${a.id} needs featuresHeading`);
+    assert.ok(forms.has(a.model.form), `${a.id}: unknown model.form ${a.model.form}`);
+    assert.ok(Array.isArray(a.clips) && Array.isArray(a.annotations) && a.annotations.length, `${a.id}: clips and annotations must be arrays`);
+    for (const [k, m] of Object.entries(a.model.parameters.measured)) {
+      assert.ok(m.label && m.source && Number.isFinite(m.value), `${a.id}: measured ${k} needs a label, a source and a number`);
+    }
+    for (const [k, m] of Object.entries(a.model.parameters.assumed)) assert.ok(Number.isFinite(m.value) && m.note, `${a.id}: assumed ${k} needs a number and a note`);
+    if (a.photo) assert.ok(a.photo.width > 0 && a.photo.height > 0, `${a.id}: photo needs its pixel size`);
   }
 });
 

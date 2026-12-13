@@ -1,7 +1,7 @@
 import './styles.css';
 import {
   periods, periodById, artifactById, artifactsForPeriod, artifacts, sources, assetByPath,
-  type Artifact, type Clip, type Period, type Param,
+  type Artifact, type Clip, type Period, type Param, type Photo,
 } from './data';
 import type { ArtifactViewer } from './viewer';
 
@@ -118,7 +118,7 @@ function onTimelineKeys(e: KeyboardEvent) {
 }
 
 const still = (a: Artifact, cls: string) =>
-  a.model.still ? `<img class="${cls}" src="${base}${esc(a.model.still)}" alt="" width="1600" height="116" loading="lazy" decoding="async" />` : '';
+  a.model.still ? `<img class="${cls}" src="${base}${esc(a.model.still)}" alt="" width="${a.model.stillSize?.width ?? 1600}" height="${a.model.stillSize?.height ?? 116}" loading="lazy" decoding="async" />` : '';
 
 /**
  * A slowly turning preview of the artifact's model. The still is the poster and the fallback; the live
@@ -187,26 +187,23 @@ async function mountTurntable(box: HTMLElement): Promise<ArtifactViewer | null> 
   return v;
 }
 
+/** One exhibit card: the name opens the exhibition; the turntable previews its model. */
+const card = (a: Artifact, withPeriod: boolean) => `<li class="card">
+    <a class="card-link" href="#/artifact/${a.id}"><span class="card-name"><span class="ja" lang="ja">${esc(a.name.ja)}</span><span class="en">${esc(cap(a.name.romaji))}, ${esc(a.name.en.toLowerCase())}</span>${withPeriod ? `<span class="card-period">${esc(periodById(a.periodId)!.name.en)}</span>` : ''}<span class="cta">Open exhibition</span></span></a>
+    <div class="card-figure">${turntable(a)}<span class="card-prov">${esc(assetByPath(a.model.still ?? '')?.label ?? a.model.label)}</span></div></li>`;
+
 // ---------- home ----------
 function homeView(): string {
-  const c = new Citations();
   const open = periods.filter((p) => p.status === 'open').length;
-  const a = artifacts[0];
-  const p = periodById(a.periodId)!;
+  const byAge = artifacts.slice().sort((a, b) => periodById(a.periodId)!.sortYear - periodById(b.periodId)!.sortYear);
   return `<article class="home" aria-labelledby="home-h">
     <h1 id="home-h" class="display">Weapons of Japan</h1>
     <p class="sub">An educational digital museum of Japanese arms, period by period. ${open} of ${periods.length} periods ${open === 1 ? 'is' : 'are'} open; the dates of the others stay provisional until checked against sources.</p>
     ${timeline(null)}
-    <section class="feature" aria-labelledby="feature-h">
-      <div class="feature-text">
-        <h2 id="feature-h">${esc(cap(a.name.romaji))} <span lang="ja">(${esc(a.name.ja)})</span></h2>
-        <p class="meta">${esc(short(p))} period exhibition</p>
-        <p>${esc(a.summary.text)}${c.cite(a.summary.sources)}</p>
-        <a class="cta-link" href="#/artifact/${a.id}">View exhibit</a>
-      </div>
-      <figure class="feature-figure">${turntable(a)}<figcaption>${esc(assetByPath(a.model.still ?? '')?.label ?? a.model.label)}</figcaption></figure>
+    <section class="collection" aria-labelledby="collection-h">
+      <h2 id="collection-h">The collection <span class="count">${artifacts.length} exhibits</span></h2>
+      <ul class="cards">${byAge.map((a) => card(a, true)).join('')}</ul>
     </section>
-    ${c.render()}
   </article>`;
 }
 
@@ -231,21 +228,24 @@ function periodView(p: Period): string {
       : ''}
     ${items.length
       ? `<section class="exhibits" aria-labelledby="ex-h"><h2 id="ex-h" class="sr-only">In this exhibition</h2><ul class="cards">${items
-          .map((a) => `<li class="card">
-            <a class="card-link" href="#/artifact/${a.id}"><span class="card-name"><span class="ja" lang="ja">${esc(a.name.ja)}</span><span class="en">${esc(cap(a.name.romaji))}, ${esc(a.name.en.toLowerCase())}</span><span class="cta">Open exhibition</span></span></a>
-            <div class="card-figure">${turntable(a)}<span class="card-prov">${esc(assetByPath(a.model.still ?? '')?.label ?? a.model.label)}</span></div></li>`)
-          .join('')}</ul></section>`
+          .map((a) => card(a, false)).join('')}</ul></section>`
       : ''}
     ${c.render()}
   </article>`;
 }
 
 // ---------- artifact exhibition ----------
-// Display names follow the museum record's own wording; notes carry the caveats.
-const PARAM_LABEL: Record<string, string> = { totalLengthCm: 'Length of blade', nagasaCm: 'Length of cutting edge', soriCm: 'Depth of curvature' };
+// Measured labels follow the museum record's own wording (they live in the data); notes carry the caveats.
+// The unit is the key's suffix: lengthCm, calibreMm, weightG.
+const UNIT = /(Cm|Mm|G)$/;
+const UNIT_TEXT: Record<string, string> = { Cm: ' cm', Mm: ' mm', G: ' g' };
 const paramRows = (rec: Record<string, Param>, c: Citations) =>
   Object.entries(rec)
-    .map(([k, p]) => `<tr><th scope="row">${esc(PARAM_LABEL[k] ?? k.replace(/Cm$/, '').replace(/([A-Z])/g, ' $1').toLowerCase())}</th><td>${p.value}${k.endsWith('Cm') ? ' cm' : ''}</td><td>${esc(p.note)}${p.source ? c.cite([p.source]) : ''}</td></tr>`)
+    .map(([k, p]) => {
+      const unit = k.match(UNIT)?.[1];
+      const label = p.label ?? k.replace(UNIT, '').replace(/([A-Z])/g, ' $1').toLowerCase();
+      return `<tr><th scope="row">${esc(label)}</th><td>${p.value.toLocaleString('en')}${unit ? UNIT_TEXT[unit] : ''}</td><td>${esc(p.note)}${p.source ? c.cite([p.source]) : ''}</td></tr>`;
+    })
     .join('');
 
 function artifactView(a: Artifact): string {
@@ -281,14 +281,15 @@ function artifactView(a: Artifact): string {
           </div>
         </header>
         <p class="lead">${esc(a.summary.text)}${c.cite(a.summary.sources)}</p>
-        <h2 class="label" id="feat-h">Features of the blade</h2>
+        ${a.photo ? photoFigure(a.photo) : ''}
+        <h2 class="label" id="feat-h">${esc(a.featuresHeading)}</h2>
         <ol class="annotations" aria-labelledby="feat-h">${a.annotations
           .map((n, i) => `<li><button type="button" class="ann${i === 0 ? ' active' : ''}" data-ann="${n.id}" aria-expanded="${i === 0}" aria-controls="ann-${n.id}">
               <span class="ann-n" aria-hidden="true">${pad(i + 1)}</span><span class="ann-ja" lang="ja">${esc(n.term.ja)}</span><span class="ann-ro">${esc(n.term.romaji)}</span><span class="ann-en">${esc(n.term.en)}</span></button>
               <p class="ann-text" id="ann-${n.id}"${i === 0 ? '' : ' hidden'}>${esc(n.text)}${c.cite(n.sources)}</p></li>`)
           .join('')}</ol>
         <h2 class="label" id="measure-h">Measurements</h2>
-        <table class="measure" aria-labelledby="measure-h"><caption>Published by the museum for the reference blade</caption><tbody>${paramRows(a.model.parameters.measured, c)}</tbody></table>
+        <table class="measure" aria-labelledby="measure-h"><caption>Published by the museum for the reference object</caption><tbody>${paramRows(a.model.parameters.measured, c)}</tbody></table>
         ${a.sections.map((s) => `<h2 class="label">${esc(s.heading)}</h2><p>${esc(s.text)}${c.cite(s.sources)}</p>`).join('')}
         <details class="params"><summary>Assumed reconstruction parameters (not published; to be verified)</summary>
           <table><tbody>${paramRows(a.model.parameters.assumed, c)}</tbody></table>
@@ -301,11 +302,24 @@ function artifactView(a: Artifact): string {
   </article>`;
 }
 
-/** Seconds per revolution in the 360° dialog: slow enough to read the blade, short enough to see it all. */
+/**
+ * A labelled AI illustration. The label comes from the provenance register, so the page and the register
+ * cannot disagree; the caption says where the picture departs from the evidence.
+ */
+function photoFigure(p: Photo): string {
+  // The register's label reads "AI-generated illustration. Not a photograph…": its first sentence is the badge.
+  const [badge, ...rest] = (assetByPath(p.src)?.label ?? 'AI-generated illustration.').split('. ');
+  return `<figure class="photo">
+    <a href="${esc(p.src)}" aria-label="Open the illustration at full size"><img src="${esc(p.srcSmall)}" srcset="${esc(p.srcSmall)} ${Math.round(p.width / 2)}w, ${esc(p.src)} ${p.width}w" sizes="(max-width: 60rem) 100vw, 45vw" width="${p.width}" height="${p.height}" alt="${esc(p.alt)}" loading="lazy" decoding="async"></a>
+    <figcaption><span class="badge warn">${esc(badge.replace(/\.$/, ''))}</span> ${esc(rest.join('. '))} ${esc(p.description)}</figcaption>
+  </figure>`;
+}
+
+/** Seconds per revolution in the 360° dialog: slow enough to read the object, short enough to see it all. */
 const TURN_DIALOG_S = 12;
 
 /**
- * A live render of the exhibit's own model, turning edge-down about its vertical axis. Unlike an AI clip it
+ * A live render of the exhibit's own model, turning about its vertical axis. Unlike an AI clip it
  * shows nothing the model does not contain and loops without a seam. Rendered only while the dialog is open.
  */
 function turnDialog(a: Artifact, label: string): string {
@@ -313,7 +327,7 @@ function turnDialog(a: Artifact, label: string): string {
     <h2 id="turn-dialog-h">360° turn of the 3D model</h2>
     <p><span class="badge warn">${esc(label)}</span></p>
     ${turntable(a, TURN_DIALOG_S)}
-    <p id="turn-dialog-desc">A live render of the schematic model shown above, turning edge-down about its vertical axis: one full turn every ${TURN_DIALOG_S} seconds, repeating without a break. It shows only what the model contains. ${esc(a.model.alt.replace(/^Interactive 3D model of/, 'The model is'))}</p>
+    <p id="turn-dialog-desc">A live render of the schematic model shown above, turning about its vertical axis: one full turn every ${TURN_DIALOG_S} seconds, repeating without a break. It shows only what the model contains. ${esc(a.model.alt.replace(/^Interactive 3D model of/, 'The model is'))}</p>
     <form method="dialog"><button class="tool">Close</button></form>
   </dialog>`;
 }
