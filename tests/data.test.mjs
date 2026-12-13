@@ -70,7 +70,7 @@ test('every artifact claim is sourced and belongs to an open period', () => {
 
 test('every referenced media file exists and has a provenance record with a label', () => {
   for (const a of artifacts) {
-    const paths = [a.model.src, a.model.still, ...a.clips.flatMap((c) => [c.src, c.poster]), a.photo?.src, a.photo?.srcSmall].filter(Boolean);
+    const paths = [a.model.src, a.model.still, ...a.clips.flatMap((c) => [c.src, c.poster]), a.photo?.src, a.photo?.srcSmall, a.museumPhoto?.src, a.museumPhoto?.srcSmall].filter(Boolean);
     for (const p of paths) {
       assert.ok(existsSync(pub(p)), `missing file public/${p}`);
       const rec = assets.find((x) => x.path === p);
@@ -97,6 +97,34 @@ test('AI-generated media is labelled as such', () => {
   }
 });
 
+// evidence/met-photos.json is written by scripts/met-photos.mjs from The Met's Collection API.
+test('museum photographs are Open Access, credited, and only stand in where the reference object has none', () => {
+  const evidence = read('evidence/met-photos.json');
+  for (const a of artifacts) {
+    const refs = Object.values(evidence.objects).filter((o) => o.exhibit === a.id && o.role === 'reference');
+    assert.ok(refs.length, `${a.id}: its reference object is missing from evidence/met-photos.json`);
+    // Captions say The Met publishes no open-access photograph of the reference object; if it ever does, show that one.
+    const refWithPhoto = refs.find((o) => o.isPublicDomain && o.primaryImage);
+    assert.equal(refWithPhoto, undefined, `${a.id}: Met ${refWithPhoto?.objectID} is the reference object and is Open Access; show it`);
+    if (!a.museumPhoto) continue;
+    const m = a.museumPhoto.museum;
+    assert.match(a.museumPhoto.description, /not the one the model is measured from/, `${a.id}: say the photograph shows another object`);
+    const o = evidence.objects[m.objectId];
+    assert.ok(o?.role === 'photo' && o.isPublicDomain && o.primaryImage, `Met ${m.objectId} must be Open Access with an image`);
+    assert.equal(m.accession, o.accession, `${a.id}: accession must match The Met`);
+    assert.equal(m.credit, o.credit, `${a.id}: credit line must match The Met`);
+    assert.equal(m.url, o.url, `${a.id}: object URL must match The Met`);
+    for (const p of [a.museumPhoto.src, a.museumPhoto.srcSmall]) {
+      const rec = assets.find((r) => r.path === p);
+      assert.ok(rec?.museum && !rec.generation, `${p}: a museum photograph needs a museum record and no generation record`);
+      assert.match(rec.label, /^Museum photograph\./, `${p}: label must start "Museum photograph."`);
+      assert.match(rec.rights, /CC0/, `${p}: rights must name CC0`);
+    }
+    assert.equal(assets.find((r) => r.path === a.museumPhoto.src).museum.image, o.primaryImage, `${a.id}: cut from a different image than The Met's primary image`);
+    assert.ok(a.museumPhoto.alt.length > 40, `${a.id}: museum photograph needs alt text`);
+  }
+});
+
 // src/data.ts casts the JSON to Artifact[] without a compile-time check (exhibits differ in their parameter keys),
 // so the shape the UI relies on is checked here instead.
 test('artifacts have the shape the UI relies on', () => {
@@ -109,7 +137,7 @@ test('artifacts have the shape the UI relies on', () => {
       assert.ok(m.label && m.source && Number.isFinite(m.value), `${a.id}: measured ${k} needs a label, a source and a number`);
     }
     for (const [k, m] of Object.entries(a.model.parameters.assumed)) assert.ok(Number.isFinite(m.value) && m.note, `${a.id}: assumed ${k} needs a number and a note`);
-    if (a.photo) assert.ok(a.photo.width > 0 && a.photo.height > 0, `${a.id}: photo needs its pixel size`);
+    for (const p of [a.photo, a.museumPhoto].filter(Boolean)) assert.ok(p.width > 0 && p.height > 0, `${a.id}: photo needs its pixel size`);
   }
 });
 

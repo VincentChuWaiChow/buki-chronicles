@@ -128,14 +128,22 @@ Each decision records the alternative considered and why it lost.
 **D19. AI illustrations are labelled figures beside the facts, never the model.**
 - Every exhibit carries a photorealistic AI illustration (`artifact.photo`; the tachi's was added after the other four): GPT Image 2.6 at 4K, prompted with the museum's measurements and guided by a render of our own schematic model.
 - It sits under the summary, never in place of the 3D model. The badge and label come from the provenance register, and the caption states what the image model invented and what it deliberately left out (for example the inscriptions, rather than invent characters).
-- Why not real photographs: The Met lists none of the four reference objects as Open Access (`isPublicDomain: false`, no image URL in the API, checked 2026-12-13).
+- Why not real photographs of the reference objects: The Met lists none of the five as Open Access (`isPublicDomain: false`, no image URL in the API, rechecked 2026-12-13 in `evidence/met-photos.json`). Where a comparable object is Open Access, its photograph is shown too (D20).
 - Rejected: AI image-to-3D or a photo used as a texture on the model. Both would put invented detail inside the object we present as schematic and measured (D1).
+
+**D20. Museum photographs of comparable objects, shown first and labelled as other objects.**
+- Four exhibits carry `artifact.museumPhoto`: an Open Access (CC0) photograph from The Met of the same type of weapon, from a different object than the one the model is measured from. The naginata has none; no Open Access Met naginata with an image was found.
+- On the exhibition page it comes before the AI illustration; on cards it replaces the illustration, because a real object teaches more than an invented one. Its badge is plain, not the AI warning colour.
+- The caption gives The Met's title, date, accession number and credit line, linked to the object record, and says how the object differs from the exhibit (the tachi's blade is 16th century, later than Kamakura).
+- `scripts/met-photos.mjs` rechecks every photo object and every reference object against the API; a test fails if a reference object becomes Open Access (then show it instead) or a photo object stops being so.
+- Image processing is limited to rotating to level, cropping, extending a plain background (the tachi only), resizing and WebP encoding; each asset record says which.
+- Rejected: using a museum photograph as the model's texture, or saying the photograph shows the exhibit's object. Both would misstate what the visitor is looking at (D1).
 
 ## Known limitations
 
 - The performance figures come from software WebGL. Real-GPU and real-device measurements are outstanding (P4).
 - axe is automated and partial. Manual screen-reader testing is outstanding (A6).
 - On mobile, two markers (2 yokote, 6 sori) are hidden at the default zoom by D9. They appear when zoomed in.
-- The home's five turntables bring it to about 890 KB once all are scrolled into view (the five card illustrations add about 25 KB); three curved-blade GLBs of about 204 KB each are most of it. Vertex quantisation is the next lever. On a metered connection without Save-Data set, they still load.
+- The home's five turntables bring it to about 905 KB once all are scrolled into view (the five card pictures add about 40 KB); three curved-blade GLBs of about 204 KB each are most of it. Vertex quantisation is the next lever. On a metered connection without Save-Data set, they still load.
 - The AI illustrations show surface detail (tempered-band patterns, grain, patina, the shapes of the lock and butt) that no source supports. Each caption says so.
 - The cinematic is a 480p draft. Finalising at 1080p (about 128 credits) awaits the owner's decision.

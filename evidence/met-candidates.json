@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-13T17:43:34.469Z",
+  "checked": "2026-12-13T18:05:36.277Z",
   "source": {
     "search": "https://collectionapi.metmuseum.org/public/collection/v1.1/search",
     "objects": "https://collectionapi.metmuseum.org/public/collection/v1/objects"
@@ -155,6 +155,38 @@
       "openAccessWithImage": 0,
       "unchecked": [],
       "objects": []
+    },
+    "bronze-ceremonial-spear": {
+      "query": "ceremonial spearhead",
+      "totalHits": 11,
+      "searched": 11,
+      "matches": 2,
+      "openAccessWithImage": 2,
+      "unchecked": [],
+      "objects": [
+        {
+          "objectID": 27612,
+          "title": "Ceremonial Spearhead (<i>Hoko</i>)",
+          "date": "probably 1st–2nd century CE",
+          "period": "",
+          "department": "Arms and Armor",
+          "dimensions": "L. 27 3/4 in. (70.5 cm); W. 3 5/8 in. (9.2 cm); Wt. 3 lb. 6.7 oz. (1550.7 g)",
+          "isPublicDomain": true,
+          "hasImage": true,
+          "url": "https://www.metmuseum.org/art/collection/search/27612"
+        },
+        {
+          "objectID": 22094,
+          "title": "Ceremonial Spearhead (<i>Tsukushi Boko</i>)",
+          "date": "probably 1st–2nd century CE",
+          "period": "",
+          "department": "Arms and Armor",
+          "dimensions": "L. 33 1/2 in. (85.1 cm); W. 5 1/4 in. (13.3 cm); Wt. 5 lb. 12.8 oz. (2648 g)",
+          "isPublicDomain": true,
+          "hasImage": true,
+          "url": "https://www.metmuseum.org/art/collection/search/22094"
+        }
+      ]
     },
     "kofun-sword": {
       "query": "Kofun sword",

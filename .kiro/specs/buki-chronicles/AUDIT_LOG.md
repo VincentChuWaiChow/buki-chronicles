@@ -219,6 +219,28 @@ An earlier working note said "mocks about 12, storyboard about 2". That was wron
 
 **Verification:** `npm test`: 13 of 13.
 
+## 2026-12-13: Real museum photographs (D20)
+
+**Request.** "Go ahead for the real photos."
+
+**Spec.** Show a real photograph wherever one may be reused, without implying it shows the object the model is measured from. Reuse only images The Met marks public domain (Open Access, CC0), and record the object, the image file and every change made to it.
+
+**Search.** The five reference objects are not Open Access (`isPublicDomain: false`, no image; rechecked). Met searches for Open Access objects of the same types gave: tachi 22123 and 24370 (no Kamakura-period tachi is Open Access; 26571 and 23064 are Kamakura-era but a tantō and a ken), katana 27614 and 24978, yari 24447 (30843 rejected: its photograph shows a hooked side blade), matchlock 22492, naginata none with an image. Chosen: 22123 (in its mounting and laid edge down, the way a tachi was slung; its blade is 16th century, said in the caption), 27614 (late 15th–early 16th century, the closest in date to the katana exhibit), 24447 and 22492.
+
+**Processing.** Each crop was cut from the object's primary image as the API returns it (checksums match for three; the yari file differs only in metadata, pixel RMSE 0 against a fresh download). Katana and yari turned 90° to level; all cropped to 4:1; the tachi cropped to the sword without its scabbard and extended top and bottom with the photograph's own background grey. 2400 px and 1200 px WebP, quality 82; 4.9 to 46 KB each. Each asset record states the steps.
+
+**Implementation.** `artifact.museumPhoto` (src, sizes, alt, description, and The Met's title, date, accession, credit and URL). The exhibition page shows it before the AI illustration, with a plain "Museum photograph" badge and a link to the object record; cards show it instead of the illustration and say it is a comparable object. `scripts/met-photos.mjs` writes `evidence/met-photos.json`; `scripts/met-api.mjs` now holds the API helper both research scripts share.
+
+**Tests.** A data test checks, against the evidence, that each photo object is Open Access with the image we cut from, that accession, credit and URL match The Met, that the caption says it is another object, and that no reference object has become Open Access (then it should be shown). A mutation run caught a reference object flipped to Open Access, first only for exhibits with a photo; the test was widened to every exhibit, and the naginata mutation was then caught. The e2e checks count museum and AI badges on the cards against the data, and require the museum photograph first, linked to The Met, on each exhibition page.
+
+**Also fixed.** On the matchlock page the romaji "hinawabasami" ran into "match holder": the annotation grid had fixed column widths. The two name columns now grow to fit, with minimums that keep the current terms aligned.
+
+**Gap note.** The Met's bronze ceremonial spearheads 27612 and 22094 ("probably 1st–2nd century CE", Open Access) were missed by the first search, which filtered on the word Yayoi; The Met names no period for them. Added as a Yayoi candidate, ranked second, with the period attribution marked as our inference to be confirmed.
+
+**Verification:** `npx tsc --noEmit` clean; `npm test` 14/14; `npm run build` (index 107.55 kB, 26.58 kB gzip); `npm run test:e2e` 35/35 on two consecutive runs (home 905.1 KB, 4 museum-labelled cards, 1 AI-labelled card, every exhibition view axe-clean). One earlier e2e run failed: on an iPhone 13 the longer card caption put the first card's turntable at 871 px, past the lazy-mount margin (664 + 200 px), so it never mounted. That is the designed lazy loading; the mobile-home check now scrolls to the turntable before waiting, as the desktop checks do. Screenshots checked by eye.
+
+**Not verified:** the photographs' own claims beyond The Met's record, for example 27614's maker, which The Met gives only as "probably Gassan Mitsunaga". The shaft in the yari photograph is not described in The Met's record; the caption says only that it is visible.
+
 ## Open items requiring the owner
 
 - Code licence and media licence (`package.json` is `UNLICENSED` until decided).

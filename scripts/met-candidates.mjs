@@ -4,16 +4,16 @@
 // Output: evidence/met-candidates.json. Re-run with `node scripts/met-candidates.mjs`.
 // The API is public and needs no key (https://metmuseum.github.io/).
 import { writeFileSync } from 'node:fs';
+import { API, SEARCH, getJSON, sleep } from './met-api.mjs';
 
-const API = 'https://collectionapi.metmuseum.org/public/collection/v1';
-// v1/search was retired on 2026-10-01; v1.1/search is paginated with offset and limit.
-const SEARCH = 'https://collectionapi.metmuseum.org/public/collection/v1.1/search';
 const MAX_PER_TYPE = 40; // objects fetched per search; enough to find a few matches without hammering the API
 
 // id → search query and a pattern the object's title or name must match (search alone is loose).
 const TYPES = [
   { id: 'jomon-arrowhead', q: 'Jomon arrowhead', match: /arrowhead/i, period: /j[oō]mon/i },
   { id: 'yayoi-bronze-blade', q: 'Yayoi bronze', match: /sword|spear|halberd|dagger|blade/i, period: /yayoi/i },
+  // The Met dates its bronze ceremonial spearheads by century, not by period name, so no period filter here.
+  { id: 'bronze-ceremonial-spear', q: 'ceremonial spearhead', match: /\bhoko\b|\bboko\b/i },
   { id: 'kofun-sword', q: 'Kofun sword', match: /sword|blade|pommel/i, period: /kofun/i },
   { id: 'chokuto', q: 'straight sword Japan', match: /straight|chokut|ken\b|tsurugi/i },
   { id: 'tanto', q: 'tanto', match: /tant[oō]/i },
@@ -28,17 +28,6 @@ const TYPES = [
   { id: 'capture-polearms', q: 'sodegarami sasumata tsukubo', match: /sodegarami|sasumata|tsukub[oō]|capture/i },
   { id: 'kama-yari', q: 'jumonji yari', match: /j[uū]monji|kama|cross-?blade/i },
 ];
-
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-async function getJSON(url) {
-  for (let attempt = 0; attempt < 5; attempt++) {
-    const res = await fetch(url);
-    if (res.ok) return res.json();
-    if (res.status === 404) return null;
-    await sleep(500 * 2 ** attempt); // the API rate-limits bursts
-  }
-  return undefined; // still failing after backoff: the caller records it as unchecked
-}
 
 const out = { checked: new Date().toISOString(), source: { search: SEARCH, objects: `${API}/objects` }, types: {} };
 for (const t of TYPES) {

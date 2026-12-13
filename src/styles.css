@@ -220,7 +220,7 @@ sup { line-height: 0; }
 .photo figcaption { margin-top: .5rem; font-size: .8rem; line-height: 1.5; color: var(--ivory-dim); }
 .annotations { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .annotations li { position: relative; border-bottom: 1px solid var(--line); }
-.ann { display: grid; grid-template-columns: 2rem 2.6rem 6.2rem minmax(0, 1fr); align-items: baseline; gap: .5rem; width: 100%; min-height: 44px; padding: .55rem .5rem .55rem .85rem; background: none; border: 0; color: var(--ivory); font: inherit; text-align: left; cursor: pointer; }
+.ann { display: grid; grid-template-columns: 2rem minmax(4.8rem, max-content) minmax(7.6rem, max-content) minmax(0, 1fr); align-items: baseline; gap: .5rem; width: 100%; min-height: 44px; padding: .55rem .5rem .55rem .85rem; background: none; border: 0; color: var(--ivory); font: inherit; text-align: left; cursor: pointer; }
 .ann:hover .ann-ro { color: var(--gold); }
 .ann-n { font-size: .78rem; color: var(--ivory-dim); font-variant-numeric: tabular-nums; }
 .ann-ja { font: 400 1.15rem var(--serif); }

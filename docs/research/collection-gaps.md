@@ -21,7 +21,7 @@ These five cover 3 of the 12 periods on the timeline: Kamakura, Muromachi and Ed
 | Period | Missing type | Evidence | Reusable photo |
 |---|---|---|---|
 | Jōmon | Stone arrowhead (sekizoku) | Museum: The Met holds 12 Final Jōmon arrowheads, ca. 1000–300 BCE | Yes: The Met, Open Access |
-| Yayoi | Bronze sword (dōken), spearhead (dōhoko), halberd (dōka) | Museum: TNM lists a bronze sword J-22931, spearhead J-9142-1 and halberd J-7282. TNM says they grew larger and flatter as they shifted to ritual use; the Kyoto National Museum says nothing like them was made in the following Kofun period | Possibly: ColBase allows reuse with credit. These three TNM objects have not been checked for ColBase images |
+| Yayoi | Bronze sword (dōken), spearhead (dōhoko), halberd (dōka) | Museum: TNM lists a bronze sword J-22931, spearhead J-9142-1 and halberd J-7282. TNM says they grew larger and flatter as they shifted to ritual use; the Kyoto National Museum says nothing like them was made in the following Kofun period. The Met holds two bronze ceremonial spearheads, Met 27612 (hoko, 70.5 cm) and Met 22094 (tsukushi boko, 85.1 cm), dated "probably 1st–2nd century CE". The Met names no period for them; placing them in Yayoi is our inference from that date and from TNM's spearhead | Spearheads: Met 27612 OA, Met 22094 OA. TNM objects: possibly, as ColBase allows reuse with credit, but not yet checked for ColBase images |
 | Kofun | Iron straight sword; double-edged sword (ken) | Museum: Met 22090, ken blade, 5th century. The Izumo museum holds Kofun great swords | Yes: Met 22090 OA |
 | Asuka / Nara | Straight single-edged sword (chokutō) | Museum: Met 22714 (7th century or earlier) and Met 22088 (ca. 7th century). The Shōsōin chokutō is secondary only here | Yes: Met 22714 OA, Met 22088 OA |
 | Heian | Early curved sword (kenukigata tachi, warabitetō) | Secondary only (encyclopaedia) | Not found |
@@ -40,21 +40,22 @@ These five cover 3 of the 12 periods on the timeline: Kamakura, Muromachi and Ed
 Rank by three things: whether a museum record gives measurements, whether a real photo can be reused, and whether it opens an empty period.
 
 1. **Chokutō (Met 22714)**: opens Asuka/Nara (or late Kofun, depending on the date), comes with a real photo, and is a straight blade our builder can already make.
-2. **Tantō (Met 24948)**: a Kamakura dagger dated ca. 1315–16, with a real photo. It sits next to the tachi already shown.
-3. **Wakizashi (Met 21909)**: completes the Edo daishō with the katana.
-4. **Jōmon arrowhead (Met 62273)**: opens the first period. A small object, so it needs a different model form.
-5. **Yayoi bronze sword and halberd (TNM)**: open Yayoi, if ColBase holds images of these objects.
-6. **Ken (Met 22090)**: opens Kofun.
+2. **Bronze ceremonial spearhead (Met 22094 or Met 27612)**: opens Yayoi with a real photo and published length, width and weight; our spear-head builder fits the shape. First confirm the Yayoi attribution from a museum source that names the period.
+3. **Tantō (Met 24948)**: a Kamakura dagger dated ca. 1315–16, with a real photo. It sits next to the tachi already shown.
+4. **Wakizashi (Met 21909)**: completes the Edo daishō with the katana.
+5. **Jōmon arrowhead (Met 62273)**: opens the first period. A small object, so it needs a different model form.
+6. **Yayoi bronze sword and halberd (TNM)**: if ColBase holds images of these objects.
+7. **Ken (Met 22090)**: opens Kofun.
 
 Not yet: the Heian sword, the ōdachi and the nagamaki have no museum source in this check. The bow has a museum record but no reusable photo.
 
 ## Real photos for the existing five
 
-The Met objects behind the current five exhibits are not Open Access (checked on 2026-12-13 when they were added). This check found Open Access tantō, wakizashi and chokutō. It did not look for Open Access tachi, katana, yari, naginata or matchlock objects that could replace the AI illustrations. That is the next search.
+The Met objects the five models are measured from are not Open Access: the API returns `isPublicDomain: false` and no image for each (rechecked 2026-12-13 by `scripts/met-photos.mjs`, saved in `evidence/met-photos.json`). Four exhibits now show an Open Access photograph of a comparable Met object instead, labelled as another object: tachi Met 22123 (blade 16th century, so later than Kamakura), katana Met 27614, yari Met 24447 and matchlock Met 22492. No Open Access naginata with an image was found at The Met, so the naginata keeps only its AI illustration. A Kamakura-period tachi with an Open Access photograph, at The Met or ColBase, would be a better match than Met 22123.
 
 ## Sources
 
-- Met Collection API, objects endpoint and v1.1 search (the v1 search endpoint was retired on 2026-10-01): https://metmuseum.github.io/. Results: `evidence/met-candidates.json`.
+- Met Collection API, objects endpoint and v1.1 search (the v1 search endpoint was retired on 2026-10-01): https://metmuseum.github.io/. Results: `evidence/met-candidates.json` and `evidence/met-photos.json`.
 - Tokyo National Museum, "Bronze Ritual Implements of the Yayoi Period": https://www.tnm.jp/modules/r_exhibition/index.php?controller=item&id=6093&lang=en
 - Kyoto National Museum, "Bronzes of the Yayoi Period": https://www.kyohaku.go.jp/old/eng/theme/floor3_2/past/kouko_20170617.html
 - Shimane Museum of Ancient Izumo, "The World of Bronze Implements and Great Swords": https://www.izm.ed.jp/english/seidoki.html

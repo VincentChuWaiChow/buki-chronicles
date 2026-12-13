@@ -247,6 +247,22 @@
       }
     ],
     "featuresHeading": "Features of the blade",
+    "museumPhoto": {
+      "src": "media/tachi-kamakura-met-photo.webp",
+      "srcSmall": "media/tachi-kamakura-met-photo-1200.webp",
+      "width": 2400,
+      "height": 600,
+      "alt": "Black-and-white photograph of a mounted Japanese tachi lying edge down: a cord-wrapped hilt, a small round guard and a deeply curved blade with a carved design near its base.",
+      "description": "A comparable object, not the one the model is measured from: The Met publishes no open-access photograph of that one. This blade is 16th century and its mounting mid 19th century, so both are later than the Kamakura period. It shows a tachi in its mounting, laid edge down, the way a tachi was slung. The project cropped the photograph to the sword, leaving out its scabbard, and extended the plain background above and below.",
+      "museum": {
+        "objectId": 22123,
+        "title": "Blade and Mounting for a Slung Sword (Tachi)",
+        "date": "blade, 16th century; mounting mid 19th century",
+        "accession": "10.187.26a, b",
+        "credit": "Gift of Dr. George M. Lefferts, 1910",
+        "url": "https://www.metmuseum.org/art/collection/search/22123"
+      }
+    },
     "photo": {
       "src": "media/tachi-kamakura-ai-photo.webp",
       "srcSmall": "media/tachi-kamakura-ai-photo-1200.webp",
@@ -469,6 +485,22 @@
         ]
       }
     ],
+    "museumPhoto": {
+      "src": "media/katana-muromachi-met-photo.webp",
+      "srcSmall": "media/katana-muromachi-met-photo-1200.webp",
+      "width": 2400,
+      "height": 600,
+      "alt": "Photograph of a bare Japanese sword blade on black, edge up, with its tang and peg holes at the left.",
+      "description": "A comparable object, not the one the model is measured from: The Met publishes no open-access photograph of that one. The Met dates this blade late 15th to early 16th century and attributes it, probably, to Gassan Mitsunaga. It is shown bare, without its mounting. The project turned the photograph from upright to level and cropped it.",
+      "museum": {
+        "objectId": 27614,
+        "title": "Blade for a Sword (Katana)",
+        "date": "late 15th–early 16th century",
+        "accession": "2018.833.21a–e",
+        "credit": "Gift of Etsuko O. Morris and John H. Morris Jr., 2018",
+        "url": "https://www.metmuseum.org/art/collection/search/27614"
+      }
+    },
     "photo": {
       "src": "media/katana-muromachi-ai-photo.webp",
       "srcSmall": "media/katana-muromachi-ai-photo-1200.webp",
@@ -636,6 +668,22 @@
         ]
       }
     ],
+    "museumPhoto": {
+      "src": "media/yari-edo-met-photo.webp",
+      "srcSmall": "media/yari-edo-met-photo-1200.webp",
+      "width": 2400,
+      "height": 600,
+      "alt": "Photograph of a straight, double-edged Japanese spearhead on grey, its collar set into a wrapped wooden shaft at the left.",
+      "description": "A comparable object, not the one the model is measured from: The Met publishes no open-access photograph of that one. The Met dates this spearhead about 1615 to 1868. The photograph also shows part of a wrapped shaft. The project turned the photograph from upright to level and cropped it.",
+      "museum": {
+        "objectId": 24447,
+        "title": "Spearhead with Cover",
+        "date": "ca. 1615–1868",
+        "accession": "36.25.2025a, b",
+        "credit": "Bequest of George C. Stone, 1935",
+        "url": "https://www.metmuseum.org/art/collection/search/24447"
+      }
+    },
     "photo": {
       "src": "media/yari-edo-ai-photo.webp",
       "srcSmall": "media/yari-edo-ai-photo-1200.webp",
@@ -1072,6 +1120,22 @@
         ]
       }
     ],
+    "museumPhoto": {
+      "src": "media/hinawaju-edo-met-photo.webp",
+      "srcSmall": "media/hinawaju-edo-met-photo-1200.webp",
+      "width": 2400,
+      "height": 600,
+      "alt": "Photograph of a Japanese matchlock gun on grey, side view: a wooden stock, brass-coloured fittings at the lock and a long barrel with inlaid decoration.",
+      "description": "A comparable object, not the one the model is measured from: The Met publishes no open-access photograph of that one. The Met dates this gun late 16th to early 17th century, a little earlier than the reference gun of 1640; its title names Horio Yoshiharu. The project cropped the photograph.",
+      "museum": {
+        "objectId": 22492,
+        "title": "Matchlock Gun of Horio Yoshiharu",
+        "date": "late 16th–early 17th century",
+        "accession": "14.100.101",
+        "credit": "Gift of Bashford Dean, 1914",
+        "url": "https://www.metmuseum.org/art/collection/search/22492"
+      }
+    },
     "photo": {
       "src": "media/hinawaju-edo-ai-photo.webp",
       "srcSmall": "media/hinawaju-edo-ai-photo-1200.webp",

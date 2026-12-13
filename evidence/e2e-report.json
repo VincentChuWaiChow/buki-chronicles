@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-13T14:49:09.336Z",
+  "date": "2026-12-13T18:19:53.204Z",
   "environment": "headless Chromium (Playwright) with SwiftShader software WebGL; not representative of real GPU performance",
   "metrics": {
-    "homeTransferKB": 890.4,
-    "exhibitReadyMs": 1672,
+    "homeTransferKB": 905.1,
+    "exhibitReadyMs": 1684,
     "transfer": [
       {
-        "name": "index-wTYf321k.js",
-        "kB": 24.1
+        "name": "index-IMSESARl.js",
+        "kB": 26.1
       },
       {
-        "name": "index-CS4vJHDY.css",
+        "name": "index-cKPpNR4F.css",
         "kB": 5
       },
       {
@@ -22,12 +22,12 @@
         "kB": 3.3
       },
       {
-        "name": "three-addons-CQFXHAvg.js",
-        "kB": 18.3
-      },
-      {
         "name": "three-VoY0ysJV.js",
         "kB": 137.2
+      },
+      {
+        "name": "three-addons-CQFXHAvg.js",
+        "kB": 18.3
       },
       {
         "name": "tachi-kamakura-schematic.glb",
@@ -58,8 +58,8 @@
     "fpsSwiftShader": 60.3,
     "pixelRatioAfterAdaptation": "unchanged",
     "heapMB": {
-      "afterWarmup": 19.7,
-      "after10MoreCycles": 19.9
+      "afterWarmup": 19.8,
+      "after10MoreCycles": 20
     }
   },
   "checks": [
@@ -70,7 +70,7 @@
     {
       "name": "intro is skippable with one keypress",
       "pass": true,
-      "msToDismiss": 850
+      "msToDismiss": 837
     },
     {
       "name": "home shows every exhibit as a card with a turntable",
@@ -86,9 +86,10 @@
       "pass": true
     },
     {
-      "name": "every home card shows a loaded, labelled AI illustration",
+      "name": "every home card shows a loaded, labelled picture: museum photograph where there is one, else AI illustration",
       "pass": true,
-      "photos": 5
+      "museumCards": 4,
+      "aiCards": 1
     },
     {
       "name": "axe WCAG 2.x A/AA: home view",
@@ -120,7 +121,7 @@
     {
       "name": "3D model loads (lazy three.js chunk + GLB)",
       "pass": true,
-      "readyMs": 1672
+      "readyMs": 1684
     },
     {
       "name": "annotation button highlights its marker",
@@ -154,7 +155,7 @@
       "incomplete": 0
     },
     {
-      "name": "every exhibition loads its model and shows a labelled AI illustration",
+      "name": "every exhibition loads its model and shows its labelled pictures (museum photograph first where there is one)",
       "pass": true,
       "tachi-kamakura": true,
       "katana-muromachi": true,
@@ -163,7 +164,7 @@
       "hinawaju-edo": true
     },
     {
-      "name": "axe WCAG 2.x A/AA: matchlock exhibition view (with AI illustration)",
+      "name": "axe WCAG 2.x A/AA: matchlock exhibition view (with museum photograph and AI illustration)",
       "pass": true,
       "violations": [],
       "passes": 31,
@@ -192,8 +193,8 @@
     {
       "name": "JS heap settles across 10 period/exhibit cycles (< 1.5 MB growth)",
       "pass": true,
-      "afterWarmup": 19.7,
-      "after10MoreCycles": 19.9
+      "afterWarmup": 19.8,
+      "after10MoreCycles": 20
     },
     {
       "name": "WebGL contexts are released (no \"too many contexts\" warning)",

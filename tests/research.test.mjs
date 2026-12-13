@@ -28,6 +28,10 @@ test('every Met object the gap note marks OA is Open Access with an image in the
 });
 
 test('every Met object the gap note cites is in the evidence', () => {
-  const byId = new Set(Object.values(evidence.types).flatMap((t) => t.objects).map((o) => o.objectID));
+  const photos = JSON.parse(file('evidence/met-photos.json'));
+  const byId = new Set([
+    ...Object.values(evidence.types).flatMap((t) => t.objects).map((o) => o.objectID),
+    ...Object.values(photos.objects).map((o) => o.objectID),
+  ]);
   for (const m of doc.matchAll(/Met (\d{4,6})\b/g)) assert.ok(byId.has(Number(m[1])), `Met ${m[1]} is cited but not in the evidence`);
 });

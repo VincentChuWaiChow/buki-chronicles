@@ -1,0 +1,114 @@
+{
+  "checked": "2026-12-13T17:57:44.504Z",
+  "source": "https://collectionapi.metmuseum.org/public/collection/v1/objects",
+  "objects": {
+    "22123": {
+      "objectID": 22123,
+      "title": "Blade and Mounting for a Slung Sword (Tachi)",
+      "date": "blade, 16th century; mounting mid 19th century",
+      "accession": "10.187.26a, b",
+      "credit": "Gift of Dr. George M. Lefferts, 1910",
+      "isPublicDomain": true,
+      "primaryImage": "https://images.metmuseum.org/CRDImages/aa/original/26613.jpg",
+      "url": "https://www.metmuseum.org/art/collection/search/22123",
+      "exhibit": "tachi-kamakura",
+      "role": "photo"
+    },
+    "22492": {
+      "objectID": 22492,
+      "title": "Matchlock Gun of Horio Yoshiharu",
+      "date": "late 16th–early 17th century",
+      "accession": "14.100.101",
+      "credit": "Gift of Bashford Dean, 1914",
+      "isPublicDomain": true,
+      "primaryImage": "https://images.metmuseum.org/CRDImages/aa/original/LC-14_100_101-013.jpg",
+      "url": "https://www.metmuseum.org/art/collection/search/22492",
+      "exhibit": "hinawaju-edo",
+      "role": "photo"
+    },
+    "24337": {
+      "objectID": 24337,
+      "title": "Blade for a Sword (Katana)",
+      "date": "15th century",
+      "accession": "36.25.1660a–d",
+      "credit": "Bequest of George C. Stone, 1935",
+      "isPublicDomain": false,
+      "primaryImage": "",
+      "url": "https://www.metmuseum.org/art/collection/search/24337",
+      "exhibit": "katana-muromachi",
+      "role": "reference"
+    },
+    "24355": {
+      "objectID": 24355,
+      "title": "Blade for a Slung Sword (Tachi)",
+      "date": "late 12th–early 13th century",
+      "accession": "36.25.1679a–c",
+      "credit": "Bequest of George C. Stone, 1935",
+      "isPublicDomain": false,
+      "primaryImage": "",
+      "url": "https://www.metmuseum.org/art/collection/search/24355",
+      "exhibit": "tachi-kamakura",
+      "role": "reference"
+    },
+    "24446": {
+      "objectID": 24446,
+      "title": "Spearhead with Sheath (Yari Shirasaya)",
+      "date": "18th century",
+      "accession": "36.25.2024a–d",
+      "credit": "Bequest of George C. Stone, 1935",
+      "isPublicDomain": false,
+      "primaryImage": "",
+      "url": "https://www.metmuseum.org/art/collection/search/24446",
+      "exhibit": "yari-edo",
+      "role": "reference"
+    },
+    "24447": {
+      "objectID": 24447,
+      "title": "Spearhead with Cover",
+      "date": "ca. 1615–1868",
+      "accession": "36.25.2025a, b",
+      "credit": "Bequest of George C. Stone, 1935",
+      "isPublicDomain": true,
+      "primaryImage": "https://images.metmuseum.org/CRDImages/aa/original/36.25.2025_002jan2015.jpg",
+      "url": "https://www.metmuseum.org/art/collection/search/24447",
+      "exhibit": "yari-edo",
+      "role": "photo"
+    },
+    "24448": {
+      "objectID": 24448,
+      "title": "Blade (Naginata) with Sheath",
+      "date": "ca. 1660",
+      "accession": "36.25.2026a, b",
+      "credit": "Bequest of George C. Stone, 1935",
+      "isPublicDomain": false,
+      "primaryImage": "",
+      "url": "https://www.metmuseum.org/art/collection/search/24448",
+      "exhibit": "naginata-edo",
+      "role": "reference"
+    },
+    "24486": {
+      "objectID": 24486,
+      "title": "Matchlock Gun",
+      "date": "barrel dated 1640",
+      "accession": "36.25.2196",
+      "credit": "Bequest of George C. Stone, 1935",
+      "isPublicDomain": false,
+      "primaryImage": "",
+      "url": "https://www.metmuseum.org/art/collection/search/24486",
+      "exhibit": "hinawaju-edo",
+      "role": "reference"
+    },
+    "27614": {
+      "objectID": 27614,
+      "title": "Blade for a Sword (<i>Katana</i>)",
+      "date": "late 15th–early 16th century",
+      "accession": "2018.833.21a–e",
+      "credit": "Gift of Etsuko O. Morris and John H. Morris Jr., 2018",
+      "isPublicDomain": true,
+      "primaryImage": "https://images.metmuseum.org/CRDImages/aa/original/LC-L_2004_41_33a_c-012.jpg",
+      "url": "https://www.metmuseum.org/art/collection/search/27614",
+      "exhibit": "katana-muromachi",
+      "role": "photo"
+    }
+  }
+}

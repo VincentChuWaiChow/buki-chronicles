@@ -27,6 +27,7 @@ const checks = [];
 const check = (name, pass, detail = {}) => { checks.push({ name, pass: !!pass, ...detail }); console.log(`${pass ? 'PASS' : 'FAIL'} ${name}`, Object.keys(detail).length ? JSON.stringify(detail) : ''); };
 const metrics = {};
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+const artifactsData = JSON.parse(readFileSync(new URL('../src/data/artifacts.json', import.meta.url), 'utf8'));
 const GL_NOISE = /GL Driver Message|GPU stall|WebGL-0x|swiftshader/i;
 
 async function waitForServer() {
@@ -97,13 +98,17 @@ try {
   check('turntable pause control stops the motion', paused);
   const homeRes = await page.evaluate(() => performance.getEntriesByType('resource').map((r) => ({ name: r.name.split('/').pop(), kB: +(r.transferSize / 1024).toFixed(1) })));
   metrics.homeTransferKB = +homeRes.reduce((s, r) => s + r.kB, 0).toFixed(1);
-  // Every card also shows the exhibit's AI illustration, labelled as such on the card itself.
+  // Every card also shows a labelled picture: The Met's photograph where the exhibit has one, else the AI illustration.
   // Checked after the transfer metric: scrolling the cards mounts every turntable and loads every model.
   const cardPhotos = page.locator('.collection .card-photo');
   for (let i = 0; i < await cardPhotos.count(); i++) await cardPhotos.nth(i).scrollIntoViewIfNeeded();
   await page.waitForFunction(() => [...document.querySelectorAll('.collection .card-photo img')].every((i) => i.complete && i.naturalWidth > 0), null, { timeout: 30000 });
   const photoLabels = await cardPhotos.locator('figcaption').allTextContents();
-  check('every home card shows a loaded, labelled AI illustration', (await cardPhotos.count()) === cardCount && photoLabels.every((t) => /AI-generated illustration/.test(t)), { photos: await cardPhotos.count() });
+  const museumCards = photoLabels.filter((t) => /^Museum photograph The Metropolitan Museum of Art.*not the one the model is measured from/.test(t)).length;
+  const aiCards = photoLabels.filter((t) => /^AI-generated illustration/.test(t)).length;
+  const withMuseum = artifactsData.filter((a) => a.museumPhoto).length;
+  check('every home card shows a loaded, labelled picture: museum photograph where there is one, else AI illustration',
+    (await cardPhotos.count()) === cardCount && museumCards === withMuseum && aiCards === cardCount - withMuseum, { museumCards, aiCards });
   await shot(page, 'desktop-home', { fullPage: true });
   await axe(page, 'home view');
   // Keyboard navigation of the timeline (focus starts on the open period after the intro)
@@ -169,20 +174,24 @@ try {
   await axe(page, 'exhibition view with 360° turn dialog');
   await page.keyboard.press('Escape');
 
-  // Every exhibition loads its model and shows its AI illustration with the label.
-  const added = ['tachi-kamakura', 'katana-muromachi', 'yari-edo', 'naginata-edo', 'hinawaju-edo'];
+  // Every exhibition loads its model and shows its pictures, each labelled: The Met's photograph (linked to the
+  // object record) where there is one, then the AI illustration.
   const addedOk = {};
-  for (const id of added) {
-    await page.goto(`${URL_}#/artifact/${id}`);
+  for (const a of artifactsData) {
+    await page.goto(`${URL_}#/artifact/${a.id}`);
     await page.locator('#viewer[data-state=ready]').waitFor({ timeout: 60000 });
-    const img = page.locator('.photo img');
-    await img.scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => document.querySelector('.photo img')?.complete && document.querySelector('.photo img').naturalWidth > 0, null, { timeout: 30000 });
-    addedOk[id] = /AI-generated illustration/.test(await page.locator('.photo figcaption').textContent());
+    const figs = page.locator('figure.photo');
+    await figs.last().scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => [...document.querySelectorAll('figure.photo img')].every((i) => i.complete && i.naturalWidth > 0), null, { timeout: 30000 });
+    const caps = await figs.locator('figcaption').allTextContents();
+    const link = a.museumPhoto ? await figs.first().locator('figcaption a').getAttribute('href') : null;
+    addedOk[a.id] = caps.length === (a.museumPhoto ? 2 : 1)
+      && (!a.museumPhoto || (/^Museum photograph/.test(caps[0]) && link === a.museumPhoto.museum.url))
+      && /^AI-generated illustration/.test(caps.at(-1));
   }
-  check('every exhibition loads its model and shows a labelled AI illustration', Object.values(addedOk).every(Boolean), addedOk);
+  check('every exhibition loads its model and shows its labelled pictures (museum photograph first where there is one)', Object.values(addedOk).every(Boolean), addedOk);
   await shot(page, 'desktop-exhibit-hinawaju', { fullPage: true });
-  await axe(page, 'matchlock exhibition view (with AI illustration)');
+  await axe(page, 'matchlock exhibition view (with museum photograph and AI illustration)');
   for (const id of ['muromachi', 'edo']) {
     await page.goto(`${URL_}#/period/${id}`);
     await page.locator('.turntable').first().scrollIntoViewIfNeeded(); // turntables mount near the viewport
@@ -281,6 +290,8 @@ try {
   await shot(mp, 'mobile-exhibit', { fullPage: true, scale: 'css' });
   await axe(mp, 'mobile exhibition view');
   await mp.goto(URL_);
+  // Card turntables mount lazily (200px margin); on a phone the first one sits below the fold, so scroll to it as a reader would.
+  await mp.locator('.collection .card .turntable').first().scrollIntoViewIfNeeded();
   await mp.locator('.turntable[data-mounted=ready]').first().waitFor({ timeout: 60000 });
   const homeOverflow = await mp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
   check('mobile home: turntable ready and no horizontal page overflow', !homeOverflow);

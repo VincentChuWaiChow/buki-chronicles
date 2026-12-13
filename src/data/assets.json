@@ -256,5 +256,101 @@
       "derivedFrom": "media/hinawaju-edo-ai-photo.webp",
       "jobId": "a0b57cd9-843e-4f8a-af0f-e24754186731"
     }
+  },
+  {
+    "path": "media/tachi-kamakura-met-photo.webp",
+    "type": "image/webp",
+    "origin": "Photograph of The Met object 22123, \"Blade and Mounting for a Slung Sword (Tachi)\" (blade, 16th century; mounting mid 19th century), accession 10.187.26a, b, Gift of Dr. George M. Lefferts, 1910. A comparable object, not the reference object the model is measured from.",
+    "label": "Museum photograph. The Metropolitan Museum of Art, Open Access (public domain, CC0).",
+    "rights": "Photograph by The Metropolitan Museum of Art. The Collection API returns isPublicDomain: true for object 22123 (evidence/met-photos.json). The Met's Open Access policy (https://www.metmuseum.org/policies/image-resources, accessed 2026-12-13) makes images of artworks it believes to be in the public domain available for unrestricted use under Creative Commons Zero (CC0) and the website's Terms and Conditions. CC0 asks for no attribution; the project credits The Met anyway. Not covered by the code licence.",
+    "museum": {
+      "objectId": 22123,
+      "image": "https://images.metmuseum.org/CRDImages/aa/original/26613.jpg",
+      "checked": "2026-12-13",
+      "postProcessing": "Cropped with ImageMagick to the sword (3760x836 px from the 4000x3204 original), leaving out the scabbard, then extended to 4:1 with the photograph's own background grey; resized to 2400 px wide and saved as WebP, quality 82."
+    }
+  },
+  {
+    "path": "media/tachi-kamakura-met-photo-1200.webp",
+    "type": "image/webp",
+    "origin": "Photograph of The Met object 22123, \"Blade and Mounting for a Slung Sword (Tachi)\" (blade, 16th century; mounting mid 19th century), accession 10.187.26a, b, Gift of Dr. George M. Lefferts, 1910. A comparable object, not the reference object the model is measured from.",
+    "label": "Museum photograph. The Metropolitan Museum of Art, Open Access (public domain, CC0).",
+    "rights": "Photograph by The Metropolitan Museum of Art. The Collection API returns isPublicDomain: true for object 22123 (evidence/met-photos.json). The Met's Open Access policy (https://www.metmuseum.org/policies/image-resources, accessed 2026-12-13) makes images of artworks it believes to be in the public domain available for unrestricted use under Creative Commons Zero (CC0) and the website's Terms and Conditions. CC0 asks for no attribution; the project credits The Met anyway. Not covered by the code licence.",
+    "museum": {
+      "derivedFrom": "media/tachi-kamakura-met-photo.webp",
+      "postProcessing": "Resized to 1200 px wide and saved as WebP, quality 82."
+    }
+  },
+  {
+    "path": "media/katana-muromachi-met-photo.webp",
+    "type": "image/webp",
+    "origin": "Photograph of The Met object 27614, \"Blade for a Sword (Katana)\" (late 15th–early 16th century), accession 2018.833.21a–e, Gift of Etsuko O. Morris and John H. Morris Jr., 2018. A comparable object, not the reference object the model is measured from.",
+    "label": "Museum photograph. The Metropolitan Museum of Art, Open Access (public domain, CC0).",
+    "rights": "Photograph by The Metropolitan Museum of Art. The Collection API returns isPublicDomain: true for object 27614 (evidence/met-photos.json). The Met's Open Access policy (https://www.metmuseum.org/policies/image-resources, accessed 2026-12-13) makes images of artworks it believes to be in the public domain available for unrestricted use under Creative Commons Zero (CC0) and the website's Terms and Conditions. CC0 asks for no attribution; the project credits The Met anyway. Not covered by the code licence.",
+    "museum": {
+      "objectId": 27614,
+      "image": "https://images.metmuseum.org/CRDImages/aa/original/LC-L_2004_41_33a_c-012.jpg",
+      "checked": "2026-12-13",
+      "postProcessing": "Turned 90° clockwise from upright to level, cropped with ImageMagick to 3800x950 px (4:1) around the blade, resized to 2400 px wide and saved as WebP, quality 82."
+    }
+  },
+  {
+    "path": "media/katana-muromachi-met-photo-1200.webp",
+    "type": "image/webp",
+    "origin": "Photograph of The Met object 27614, \"Blade for a Sword (Katana)\" (late 15th–early 16th century), accession 2018.833.21a–e, Gift of Etsuko O. Morris and John H. Morris Jr., 2018. A comparable object, not the reference object the model is measured from.",
+    "label": "Museum photograph. The Metropolitan Museum of Art, Open Access (public domain, CC0).",
+    "rights": "Photograph by The Metropolitan Museum of Art. The Collection API returns isPublicDomain: true for object 27614 (evidence/met-photos.json). The Met's Open Access policy (https://www.metmuseum.org/policies/image-resources, accessed 2026-12-13) makes images of artworks it believes to be in the public domain available for unrestricted use under Creative Commons Zero (CC0) and the website's Terms and Conditions. CC0 asks for no attribution; the project credits The Met anyway. Not covered by the code licence.",
+    "museum": {
+      "derivedFrom": "media/katana-muromachi-met-photo.webp",
+      "postProcessing": "Resized to 1200 px wide and saved as WebP, quality 82."
+    }
+  },
+  {
+    "path": "media/yari-edo-met-photo.webp",
+    "type": "image/webp",
+    "origin": "Photograph of The Met object 24447, \"Spearhead with Cover\" (ca. 1615–1868), accession 36.25.2025a, b, Bequest of George C. Stone, 1935. A comparable object, not the reference object the model is measured from.",
+    "label": "Museum photograph. The Metropolitan Museum of Art, Open Access (public domain, CC0).",
+    "rights": "Photograph by The Metropolitan Museum of Art. The Collection API returns isPublicDomain: true for object 24447 (evidence/met-photos.json). The Met's Open Access policy (https://www.metmuseum.org/policies/image-resources, accessed 2026-12-13) makes images of artworks it believes to be in the public domain available for unrestricted use under Creative Commons Zero (CC0) and the website's Terms and Conditions. CC0 asks for no attribution; the project credits The Met anyway. Not covered by the code licence.",
+    "museum": {
+      "objectId": 24447,
+      "image": "https://images.metmuseum.org/CRDImages/aa/original/36.25.2025_002jan2015.jpg",
+      "checked": "2026-12-13",
+      "postProcessing": "Turned 90° clockwise from upright to level, cropped with ImageMagick to 3760x940 px (4:1) around the spearhead, resized to 2400 px wide and saved as WebP, quality 82."
+    }
+  },
+  {
+    "path": "media/yari-edo-met-photo-1200.webp",
+    "type": "image/webp",
+    "origin": "Photograph of The Met object 24447, \"Spearhead with Cover\" (ca. 1615–1868), accession 36.25.2025a, b, Bequest of George C. Stone, 1935. A comparable object, not the reference object the model is measured from.",
+    "label": "Museum photograph. The Metropolitan Museum of Art, Open Access (public domain, CC0).",
+    "rights": "Photograph by The Metropolitan Museum of Art. The Collection API returns isPublicDomain: true for object 24447 (evidence/met-photos.json). The Met's Open Access policy (https://www.metmuseum.org/policies/image-resources, accessed 2026-12-13) makes images of artworks it believes to be in the public domain available for unrestricted use under Creative Commons Zero (CC0) and the website's Terms and Conditions. CC0 asks for no attribution; the project credits The Met anyway. Not covered by the code licence.",
+    "museum": {
+      "derivedFrom": "media/yari-edo-met-photo.webp",
+      "postProcessing": "Resized to 1200 px wide and saved as WebP, quality 82."
+    }
+  },
+  {
+    "path": "media/hinawaju-edo-met-photo.webp",
+    "type": "image/webp",
+    "origin": "Photograph of The Met object 22492, \"Matchlock Gun of Horio Yoshiharu\" (late 16th–early 17th century), accession 14.100.101, Gift of Bashford Dean, 1914. A comparable object, not the reference object the model is measured from.",
+    "label": "Museum photograph. The Metropolitan Museum of Art, Open Access (public domain, CC0).",
+    "rights": "Photograph by The Metropolitan Museum of Art. The Collection API returns isPublicDomain: true for object 22492 (evidence/met-photos.json). The Met's Open Access policy (https://www.metmuseum.org/policies/image-resources, accessed 2026-12-13) makes images of artworks it believes to be in the public domain available for unrestricted use under Creative Commons Zero (CC0) and the website's Terms and Conditions. CC0 asks for no attribution; the project credits The Met anyway. Not covered by the code licence.",
+    "museum": {
+      "objectId": 22492,
+      "image": "https://images.metmuseum.org/CRDImages/aa/original/LC-14_100_101-013.jpg",
+      "checked": "2026-12-13",
+      "postProcessing": "Cropped with ImageMagick to 3760x940 px (4:1) around the gun, resized to 2400 px wide and saved as WebP, quality 82."
+    }
+  },
+  {
+    "path": "media/hinawaju-edo-met-photo-1200.webp",
+    "type": "image/webp",
+    "origin": "Photograph of The Met object 22492, \"Matchlock Gun of Horio Yoshiharu\" (late 16th–early 17th century), accession 14.100.101, Gift of Bashford Dean, 1914. A comparable object, not the reference object the model is measured from.",
+    "label": "Museum photograph. The Metropolitan Museum of Art, Open Access (public domain, CC0).",
+    "rights": "Photograph by The Metropolitan Museum of Art. The Collection API returns isPublicDomain: true for object 22492 (evidence/met-photos.json). The Met's Open Access policy (https://www.metmuseum.org/policies/image-resources, accessed 2026-12-13) makes images of artworks it believes to be in the public domain available for unrestricted use under Creative Commons Zero (CC0) and the website's Terms and Conditions. CC0 asks for no attribution; the project credits The Met anyway. Not covered by the code licence.",
+    "museum": {
+      "derivedFrom": "media/hinawaju-edo-met-photo.webp",
+      "postProcessing": "Resized to 1200 px wide and saved as WebP, quality 82."
+    }
   }
 ]
