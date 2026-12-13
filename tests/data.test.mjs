@@ -103,3 +103,13 @@ test('every annotation anchor exists in the GLB', () => {
 test('models stay within the per-asset size budget (1 MiB)', () => {
   for (const a of artifacts) assert.ok(readFileSync(pub(a.model.src)).length < 1024 * 1024, `${a.model.src} too large`);
 });
+
+test('the subset serif font covers every character the content uses, within its size budget', () => {
+  const root = new URL('../', import.meta.url);
+  const covered = new Set(readFileSync(new URL('src/fonts/shippori-mincho-400-chars.txt', root), 'utf8').trim());
+  const files = ['index.html', 'src/main.ts', ...['periods', 'artifacts', 'sources', 'assets'].map((f) => `src/data/${f}.json`)];
+  const text = files.map((f) => readFileSync(new URL(f, root), 'utf8')).join('');
+  const missing = [...new Set(text)].filter((c) => c.codePointAt(0) > 0x7e && !/\s/.test(c) && !covered.has(c));
+  assert.deepEqual(missing, [], `run scripts/subset-font.py: the font lacks ${missing.join('')}`);
+  assert.ok(readFileSync(new URL('src/fonts/shippori-mincho-400-subset.woff2', root)).length < 60 * 1024, 'subset font over 60 KiB');
+});

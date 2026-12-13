@@ -22,6 +22,9 @@ npm run dev
 | `npm test` | Data integrity tests (citations, provenance, schema) |
 | `npm run test:e2e` | Build first. Runs Playwright + axe against `vite preview` and writes `evidence/`. Needs Chromium; not run in CI. |
 | `npm run build:model` | Regenerate the schematic GLB from `src/data/artifacts.json` |
+| `python3 scripts/subset-font.py` | Rebuild the subset serif font after adding new characters to the content (needs `pip install fonttools brotli`). `npm test` says when. |
+
+**Publishing:** `.github/workflows/pages.yml` deploys `dist/` to GitHub Pages on every push to `main`. Turn it on once in Settings → Pages → Source: GitHub Actions.
 
 ## How the content works
 
@@ -39,7 +42,7 @@ When chosen, code and media will be licensed separately:
 - **Code** (`src/`, `scripts/`, `tests/`): licence to be decided.
 - **Project-original media** (the schematic GLB, its render and the favicon): licence to be decided.
 - **AI-generated media** (the cinematic, its poster and the design mocks; an archived AI turntable in `evidence/ai-review/archive/`): generated with Higgsfield. See the rights note in `src/data/assets.json`. Whether these outputs are protected by copyright, and therefore whether they can be licensed to others, is unverified.
-- **Third-party:** the Shippori Mincho font is SIL OFL-1.1 and three.js is MIT. Measurements cited from The Met are facts with attribution; no Met images are included.
+- **Third-party:** the Shippori Mincho font is SIL OFL-1.1 (subset, licence in `src/fonts/OFL.txt`) and three.js is MIT. Measurements cited from The Met are facts with attribution; no Met images are included.
 
 ## Security
 

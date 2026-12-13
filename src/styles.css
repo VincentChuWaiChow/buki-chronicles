@@ -1,5 +1,14 @@
 /* Buki Chronicles visual language: see docs/STYLE_GUIDE.md. Restraint (shibui), space (ma), quiet texture (wabi-sabi).
    Layout follows the AI-generated mock-ups in docs/design/mocks (layout and mood only; no content was taken from them). */
+/* Shippori Mincho (SIL OFL 1.1, see src/fonts/OFL.txt), subset to the characters the site uses by
+   scripts/subset-font.py: one 33 KiB file instead of ~120 slices. Swap: text shows in the fallback until it loads. */
+@font-face {
+  font-family: 'Shippori Mincho';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/shippori-mincho-400-subset.woff2') format('woff2');
+}
 :root {
   --obsidian: #0c0b0a;
   --charcoal: #1c1b19;

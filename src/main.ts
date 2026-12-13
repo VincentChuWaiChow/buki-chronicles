@@ -1,7 +1,4 @@
 import './styles.css';
-// The Mincho face loads as its own stylesheet so its many unicode-range rules never block first paint;
-// text renders in the fallback serif until it arrives (font-display: swap).
-void import('@fontsource/shippori-mincho/400.css');
 import {
   periods, periodById, artifactById, artifactsForPeriod, artifacts, sources, assetByPath,
   type Artifact, type Clip, type Period, type Param,

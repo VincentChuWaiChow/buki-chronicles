@@ -44,10 +44,18 @@ Each decision records the alternative considered and why it lost.
 **D6. Hash router.** It works on any static host with no rewrite rules. A history-API router would need server configuration on GitHub Pages and similar hosts. On every navigation the router resets the scroll position and moves focus to the new view (I5).
 
 **D7. Fonts.**
-- Shippori Mincho (OFL-1.1, via `@fontsource`), weight 400 only, loaded by a dynamic `import()` so its CSS does not block rendering.
-- The CSS holds about 120 unicode-range slices, and the browser fetches only the slices for characters actually on the page. That measured about 452 KB on the exhibit page.
+- Shippori Mincho (OFL-1.1, no Reserved Font Name), weight 400 only, as one WOFF2 subset to the characters the site uses (`src/fonts/`, built by `scripts/subset-font.py` from the Google Fonts TTF, pinned by sha256). 33 KiB, 268 characters, `font-display: swap`.
+- It replaced `@fontsource`, whose stylesheet alone was 56 KB (132 KB raw) and which fetched about 400 KB of unicode-range slices to draw some 50 kanji. Measured on the home page: font transfer went from 452 KB to 33 KB.
+- The trade-off: a new character in the content needs the script re-run. `npm test` fails until it is, and until then the character draws in the fallback serif rather than failing.
+- Kept in the subset: Latin-1, macron vowels, typographic punctuation, the content's kanji and kana, and the vertical-writing features (`vert`, `vrt2`) for the vertical period titles. The copyright and licence name records stay in the file, and `OFL.txt` ships beside it.
 - Fallbacks are Hiragino Mincho and Yu Mincho, then the generic serif.
-- Open item: subset the font to the glyphs used (P5).
+
+**D7a. Build output for static hosting (GitHub Pages).**
+- `vite.config.ts` splits three.js into its own chunks with Rolldown `codeSplitting` groups: `three` (core, 572 KB, 137 KB gzipped) and `three-addons` (loaders and controls, 68 KB, 18 KB gzipped). The app's `viewer` chunk is 8 KB. All three sit behind the lazy `import('./viewer')`.
+- Why split if the bytes are the same: three.js changes only on an upgrade, so a site update re-downloads only the small app chunks. GitHub Pages sends `Cache-Control: max-age=600` and cannot be configured, so the saving after ten minutes is a 304 revalidation rather than a cache hit. That still avoids the 137 KB body.
+- The core cannot go smaller by splitting: it is one module (the renderer and shader library). The chunk-size warning sits at 600 KB, just above it.
+- `assetsInlineLimit: 0` keeps the font, model and media as files rather than base64 inside JS or CSS.
+- Deployment: `.github/workflows/pages.yml` builds, tests and publishes `dist/` on pushes to `main` only. The relative base (`./`) and hash router (D6) mean no path or rewrite configuration.
 
 **D8. Viewer framing.**
 - The home pose is a slightly elevated three-quarter view. The camera distance is found by projecting the model's bounding-box corners and iterating until the widest corner sits at 0.86 of half the viewport.
@@ -115,5 +123,5 @@ Each decision records the alternative considered and why it lost.
 - The performance figures come from software WebGL. Real-GPU and real-device measurements are outstanding (P4).
 - axe is automated and partial. Manual screen-reader testing is outstanding (A6).
 - On mobile, two markers (2 yokote, 6 sori) are hidden at the default zoom by D9. They appear when zoomed in.
-- The turntable adds about 970 KB (uncompressed) to the home page once it scrolls into view. On a metered connection without Save-Data set, it still loads.
+- The turntable adds about 546 KB to the home page once it scrolls into view: 387 KB of that is the uncompressed GLB, the next lever (vertex quantisation). On a metered connection without Save-Data set, it still loads.
 - The cinematic is a 480p draft. Finalising at 1080p (about 128 credits) awaits the owner's decision.

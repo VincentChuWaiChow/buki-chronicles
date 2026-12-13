@@ -157,6 +157,26 @@ An earlier working note said "mocks about 12, storyboard about 2". That was wron
 - `npm test`: 8 of 8.
 - `npm run test:e2e`: 28 of 28. The new check: the dialog adds no canvas until opened; once open it turns, Rotate pauses it, and the stage measures 4.000:1. axe finds 0 violations with it open.
 
+## 2026-12-13: Small chunks for GitHub Pages
+
+**Request.** "For the GitHub publishing, make sure that it is optimised for the vite config with small chunks."
+
+**Measured before:** home page 970 KB transferred. Of that, 452 KB was font (a 56 KB stylesheet plus about 25 unicode-range slices), 157 KB the single three.js viewer chunk (648 KB raw), and 387 KB the GLB.
+
+**Changes:**
+- Font: one 33 KiB subset of Shippori Mincho holding the 268 characters the site uses, built by `scripts/subset-font.py` from the sha256-pinned Google Fonts TTF. OFL 1.1 with no Reserved Font Name, so it keeps its name; `OFL.txt` ships with it. `@fontsource` removed. A new unit test fails if content uses a character the subset lacks; it caught 鍔 when one was injected, and the file was restored.
+- Vite 8 (Rolldown) `codeSplitting` groups: `three` 572 KB (137 KB gzipped), `three-addons` 68 KB (18 KB), app `viewer` 8 KB. The first attempt put the addons first and Rolldown pulled the core into the addons chunk (it captures dependencies), so the core group now has the higher priority.
+- `assetsInlineLimit: 0`; chunk warning at 600 KB, just above the core, which is one module and cannot split.
+- `.github/workflows/pages.yml`: test, build and publish `dist/` from `main` only. `dist/` went from 234 files (10 MB) to 6 assets plus public media (1.7 MB).
+
+**Measured after:** home 642 KB; before first paint 52 KB (JS 14, CSS 5, font 33). exhibitReadyMs was 1914 against 1680 before. It is one SwiftShader run each, so I do not read that as a regression or as no change.
+
+**Not done, and why:**
+- The GLB (387 KB, now the largest item) is not a Vite chunk. Quantising it is a listed task.
+- GitHub Pages' `max-age=600` cannot be changed, so vendor caching is revalidation, not long-term.
+
+**Verification:** `npx tsc --noEmit` passes. `npm test`: 9 of 9. `npm run build`: no warnings. `npm run test:e2e`: 28 of 28. The workflow has not run: it fires only on `main`.
+
 ## Open items requiring the owner
 
 - Code licence and media licence (`package.json` is `UNLICENSED` until decided).
