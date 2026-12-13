@@ -177,6 +177,22 @@ An earlier working note said "mocks about 12, storyboard about 2". That was wron
 
 **Verification:** `npx tsc --noEmit` passes. `npm test`: 9 of 9. `npm run build`: no warnings. `npm run test:e2e`: 28 of 28. The workflow has not run: it fires only on `main`.
 
+## 2026-12-13: Four more exhibits, a home collection and AI illustrations
+
+**Requests.** "There is only one weapon rotating" (answered: a mix of weapon types), then "use Higgsfield for the photos, high resolution … highly realistic".
+
+**Reference objects** (all at The Met, records scraped 2026-12-13): katana blade 24337 (15th century), yari head 24446 (18th century, signed Minamoto Kunishige), naginata blade 24448 (ca. 1660), matchlock gun 24486 (barrel inscribed Kan'ei 17 = 1640; the API's date fields read 1641, and the page says 1640).
+
+**Periods opened.** Muromachi, 1336–1573: Columbia uses 1336 and The Met 1392 (it groups the Nanbokuchō years with Kamakura); both are shown. Edo, ca. 1603–1868: The Met has 1615–1868, Columbia 1600–1867, JAC ca. 1603; all three are shown.
+
+**Models.** `scripts/build-models.mjs` replaces `build-tachi-glb.mjs` (D18). A refactor check at 600 stations: the tachi's accessor counts, bounds and anchors were identical; only userData differed. At 300 stations: 684 of about 187k pixels differ by more than 2% in the still. The first yari rendered as a smooth cone because the two omote faces shared ridge vertices; separate strips fixed it.
+
+**AI illustrations** (D19). Eight 4K images (gpt_image_2_6, quality high, 21:9; 3.25 credits each), one with and one without a reference render of our model per weapon. The referenced images matched the measurements better, judged by eye and by measuring pixels on the images: yari blade 54% of overall length (Met 54%); naginata tip about 4.8 cm against the 4.8 cm published; the unreferenced naginata was about 5.6 cm wide, and the unreferenced katana was nearly straight. The service's safety filter refused the gun twice. A reworded prompt ("antique historical artifact", no bore or trigger) passed: barrel about 75% of overall length against the Met's 74%. The same prompt on nano_banana_flash gave a European-style lock with a trigger guard and was rejected. Used: 4 images; credits for the images: 10 × 3.25 = 32.5 at most (the two refusals may not have been charged; not checked).
+
+**Not verified:** whether the Met naginata has grooves and whether the Met gun is decorated (the images show neither, and the captions say so); the copyright status of AI outputs (as for the cinematic).
+
+**Verification:** `npx tsc --noEmit` passes. `npm test`: 10 of 10, including a new shape test for what `src/data.ts` casts without checking, and a check that every photo has a generation record, alt text and a departures statement. `npm run build`: no warnings; the app chunk is 90 KB (24 KB gzipped) because the data JSON is bundled. `npm run test:e2e`: 34 of 34, with axe on the matchlock exhibit, both new periods, and the five-card home. All five home turntables were confirmed mounted and turning after scrolling.
+
 ## Open items requiring the owner
 
 - Code licence and media licence (`package.json` is `UNLICENSED` until decided).

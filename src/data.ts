@@ -22,18 +22,25 @@ export interface Period {
 }
 
 export interface Annotation { id: string; anchor: string; term: Names; text: string; sources: string[] }
-export interface Param { value: number; note: string; source?: string }
+/** A model parameter. Measured ones carry a source and the museum's own label; the key's suffix gives the unit. */
+export interface Param { value: number; note: string; source?: string; label?: string }
 
 export interface Artifact {
   id: string;
   periodId: string;
   name: Names;
   dating: string;
+  /** Heading over the annotated features, e.g. 'Features of the blade' or 'Parts of the gun'. */
+  featuresHeading: string;
   summary: Sourced;
   sections: (Sourced & { heading: string })[];
   model: {
+    /** Which builder in scripts/build-models.mjs makes the schematic GLB. */
+    form: 'curved-blade' | 'spear-head' | 'matchlock';
     src: string;
     still?: string;
+    /** Pixel size of the still, written by scripts/render-stills.mjs. */
+    stillSize?: { width: number; height: number };
     kind: string;
     label: string;
     description: string;
@@ -42,7 +49,20 @@ export interface Artifact {
   };
   /** AI-generated video extras, each shown in a labelled dialog. Empty when there are none. */
   clips: Clip[];
+  /** An AI-generated, photorealistic illustration of the type of object, shown labelled beside the facts. */
+  photo?: Photo;
   annotations: Annotation[];
+}
+
+export interface Photo {
+  /** Large WebP; `srcSmall` is the same image at half the width for narrow screens. */
+  src: string;
+  srcSmall: string;
+  width: number;
+  height: number;
+  alt: string;
+  /** Where the image departs from the evidence: what was generated rather than taken from a record. */
+  description: string;
 }
 
 export interface Clip {
@@ -68,7 +88,9 @@ export interface Asset {
 }
 
 export const periods = (periodsJson as Period[]).slice().sort((a, b) => a.sortYear - b.sortYear);
-export const artifacts = artifactsJson as Artifact[];
+// Exhibits differ in their parameter keys, so the JSON literal type is a union TypeScript cannot compare
+// with Artifact directly; tests/data.test.mjs checks the shape instead.
+export const artifacts = artifactsJson as unknown as Artifact[];
 export const sources = sourcesJson as Record<string, Source>;
 export const assets = assetsJson as Asset[];
 

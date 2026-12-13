@@ -68,5 +68,103 @@
     "url": "https://journal.caa-international.org/articles/10.5334/jcaa.171",
     "kind": "peer-reviewed journal article (secondary report of the AMS dating debate)",
     "accessed": "2026-12-12"
+  },
+  "met-24337": {
+    "title": "Blade for a Sword (Katana), 15th century, accession 36.25.1660a–d",
+    "publisher": "The Metropolitan Museum of Art, Department of Arms and Armor",
+    "url": "https://www.metmuseum.org/art/collection/search/24337",
+    "kind": "museum collection record (primary institutional data, via Met Collection API)",
+    "accessed": "2026-12-13"
+  },
+  "met-24446": {
+    "title": "Spearhead with Sheath (Yari Shirasaya), 18th century, accession 36.25.2024a–d",
+    "publisher": "The Metropolitan Museum of Art, Department of Arms and Armor",
+    "url": "https://www.metmuseum.org/art/collection/search/24446",
+    "kind": "museum collection record (primary institutional data, via Met Collection API)",
+    "accessed": "2026-12-13"
+  },
+  "met-24448": {
+    "title": "Blade (Naginata) with Sheath, ca. 1660, accession 36.25.2026a, b",
+    "publisher": "The Metropolitan Museum of Art, Department of Arms and Armor",
+    "url": "https://www.metmuseum.org/art/collection/search/24448",
+    "kind": "museum collection record (primary institutional data, via Met Collection API)",
+    "accessed": "2026-12-13"
+  },
+  "met-24486": {
+    "title": "Matchlock Gun, barrel dated 1640, accession 36.25.2196",
+    "publisher": "The Metropolitan Museum of Art, Department of Arms and Armor",
+    "url": "https://www.metmuseum.org/art/collection/search/24486",
+    "kind": "museum collection record (primary institutional data, via Met Collection API)",
+    "accessed": "2026-12-13"
+  },
+  "met-toah-muromachi": {
+    "title": "Muromachi Period (1392–1573)",
+    "publisher": "Department of Asian Art, The Metropolitan Museum of Art. Heilbrunn Timeline of Art History, October 2002",
+    "url": "https://www.metmuseum.org/essays/muromachi-period-1392-1573",
+    "kind": "museum essay (secondary)",
+    "accessed": "2026-12-13"
+  },
+  "met-toah-japan-1400-1600": {
+    "title": "Japan, 1400–1600 A.D. (chronology)",
+    "publisher": "The Metropolitan Museum of Art. Heilbrunn Timeline of Art History, October 2002",
+    "url": "https://82nd-and-fifth.metmuseum.org/toah/ht/08/eaj.html",
+    "kind": "museum chronology (secondary)",
+    "accessed": "2026-12-13"
+  },
+  "met-toah-edo": {
+    "title": "Art of the Edo Period (1615–1868)",
+    "publisher": "Department of Asian Art, The Metropolitan Museum of Art. Heilbrunn Timeline of Art History, October 2003",
+    "url": "https://www.metmuseum.org/essays/art-of-the-edo-period-1615-1868",
+    "kind": "museum essay (secondary)",
+    "accessed": "2026-12-13"
+  },
+  "smb-yari": {
+    "title": "The Yari: The True Spear of the Samurai",
+    "publisher": "Samurai Museum Berlin, 20 April 2026",
+    "url": "https://samuraimuseum.de/en/learn/yari-the-true-spear-of-the-samurai/",
+    "kind": "museum educational article (secondary; cites Turnbull, Friday and others). A private museum; claims used here are general and not contested in the other sources",
+    "accessed": "2026-12-13"
+  },
+  "smb-naginata": {
+    "title": "Naginata: The Polearm of the Samurai",
+    "publisher": "Samurai Museum Berlin, 22 April 2026",
+    "url": "https://samuraimuseum.de/en/learn/naginata-the-polearm-of-the-samurai/",
+    "kind": "museum educational article (secondary; summarises Conlan 2003, Friday 2004 and others). A private museum",
+    "accessed": "2026-12-13"
+  },
+  "khan-aam-matchlock": {
+    "title": "Matchlock gun and pistol",
+    "publisher": "Asian Art Museum of San Francisco, published by Khan Academy",
+    "url": "https://www.khanacademy.org/humanities/art-asia/art-japan/edo-period/a/matchlock-gun-and-pistol",
+    "kind": "museum educational article (secondary)",
+    "accessed": "2026-12-13"
+  },
+  "kunitomo-pamphlet": {
+    "title": "火縄銃のできるまで (How a matchlock is made), visitor pamphlet",
+    "publisher": "Kunitomo Teppō Museum (国友鉄砲ミュージアム), Nagahama, Shiga",
+    "url": "https://kunitomo-teppo.jp/download/pamphlet.pdf",
+    "kind": "museum publication in Japanese (secondary); romanised readings of part names are this project's, not the pamphlet's",
+    "accessed": "2026-12-13"
+  },
+  "gifu-matchlock": {
+    "title": "火縄銃 (Matchlock gun), digital exhibition room",
+    "publisher": "Gifu Prefectural Museum (岐阜県博物館)",
+    "url": "https://www.gifu-kenpaku.jp/information/ouchi/digital/detail/073.html",
+    "kind": "museum object description in Japanese (secondary)",
+    "accessed": "2026-12-13"
+  },
+  "mlit-tanegashima": {
+    "title": "Introduction of Firearms",
+    "publisher": "Kyushu Regional Development Bureau, Ministry of Land, Infrastructure, Transport and Tourism (Japan)",
+    "url": "https://www.qsr.mlit.go.jp/suishin/story2019/english/03_8.html",
+    "kind": "government regional-heritage page (secondary); cited only for the 1543 landing on Tanegashima",
+    "accessed": "2026-12-13"
+  },
+  "wikipedia-ja-hinawaju": {
+    "title": "火縄銃 (Matchlock gun)",
+    "publisher": "Wikipedia (Japanese)",
+    "url": "https://ja.wikipedia.org/wiki/%E7%81%AB%E7%B8%84%E9%8A%83",
+    "kind": "encyclopedia (tertiary); cited only for the firing sequence (match onto the pan, pan priming to the charge). Verification against a museum source is outstanding",
+    "accessed": "2026-12-13"
   }
 }

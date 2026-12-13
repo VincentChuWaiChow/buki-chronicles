@@ -19,6 +19,9 @@
 - [x] AI turntable: four drafts compared by measured rigidity, C finalised at 1080p, cropped, labelled and shipped (I8, M7, D16)
 - [x] Rigidity tooling for future clips: `scripts/ai-turntable/`
 - [x] Font subset to the glyphs used: 452 KB to 33 KB (P5, D7)
+- [x] Four more exhibits from Met records: katana (Muromachi), yari, naginata and matchlock gun (Edo); Muromachi and Edo opened with sourced dates (C2, C9, D18)
+- [x] One model builder for three forms, and a home collection of every exhibit with its own turntable (D18)
+- [x] Labelled AI illustrations for the four new exhibits, with provenance and departures from the evidence (M3, M4, D19)
 - [x] three.js in its own cacheable chunks; GitHub Pages deploy workflow from `main` (P6, S2, D7a)
 - [x] 360° turn rendered live with three.js replaces the AI turntable clip, which is archived as evidence (I9, D17)
 - [!] Choose the code licence and the media licence (M6)
@@ -34,5 +37,6 @@
 - [ ] Verify the dates of the 11 remaining periods against at least two credible sources each (C2)
 - [ ] Choose the next exhibit and research its reference object (C9)
 - [ ] Optionally add the peg hole (mekugi-ana) to the GLB, or keep it omitted and disclosed (D1)
-- [ ] Comparison view, once two exhibits exist (I6)
-- [ ] Quantise the GLB's vertices (KHR_mesh_quantization, no decoder needed): it is 387 KB, 60% of the home page with the turntable
+- [ ] Comparison view, now that five exhibits exist (I6)
+- [ ] Quantise the GLBs' vertices (KHR_mesh_quantization, no decoder needed): the home transfers about 866 KB with all five turntables, mostly GLB
+- [ ] Check whether the Met naginata (24448) has grooves and whether the Met gun (24486) is decorated; the AI illustrations show neither

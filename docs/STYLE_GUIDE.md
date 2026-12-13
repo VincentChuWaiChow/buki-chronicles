@@ -55,6 +55,7 @@ Every visual shows one of these labels next to it, using the text from `src/data
 - **Replica:** a modern copy of a known object.
 - **Schematic reconstruction:** our parametric model or a render of it.
 - **AI-generated interpretation:** any Higgsfield output. Never call it footage, a photograph or a scan.
+- **AI-generated illustration:** a Higgsfield still made to look like a catalogue photograph. Its caption must say what the image model invented and what it left out, and it never replaces the 3D model. It looks like a photograph, so the label must sit directly under it.
 
 ## Prompt template for Higgsfield media
 
