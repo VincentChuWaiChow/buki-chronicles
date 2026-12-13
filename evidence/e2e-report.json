@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-13T07:03:57.601Z",
+  "date": "2026-12-13T14:49:09.336Z",
   "environment": "headless Chromium (Playwright) with SwiftShader software WebGL; not representative of real GPU performance",
   "metrics": {
-    "homeTransferKB": 865.5,
-    "exhibitReadyMs": 1399,
+    "homeTransferKB": 890.4,
+    "exhibitReadyMs": 1672,
     "transfer": [
       {
-        "name": "index-CMKIL2IL.js",
-        "kB": 23.7
+        "name": "index-wTYf321k.js",
+        "kB": 24.1
       },
       {
-        "name": "index-DYANa10_.css",
+        "name": "index-CS4vJHDY.css",
         "kB": 5
       },
       {
@@ -30,16 +30,24 @@
         "kB": 137.2
       },
       {
-        "name": "katana-muromachi-schematic.glb",
-        "kB": 203.9
-      },
-      {
         "name": "tachi-kamakura-schematic.glb",
         "kB": 204.2
       },
       {
-        "name": "tachi-kamakura-schematic.glb",
-        "kB": 0.3
+        "name": "katana-muromachi-schematic.glb",
+        "kB": 203.9
+      },
+      {
+        "name": "yari-edo-schematic.glb",
+        "kB": 28.9
+      },
+      {
+        "name": "naginata-edo-schematic.glb",
+        "kB": 203.7
+      },
+      {
+        "name": "hinawaju-edo-schematic.glb",
+        "kB": 138.2
       },
       {
         "name": "tachi-kamakura-schematic.glb",
@@ -62,7 +70,7 @@
     {
       "name": "intro is skippable with one keypress",
       "pass": true,
-      "msToDismiss": 825
+      "msToDismiss": 850
     },
     {
       "name": "home shows every exhibit as a card with a turntable",
@@ -76,6 +84,11 @@
     {
       "name": "turntable pause control stops the motion",
       "pass": true
+    },
+    {
+      "name": "every home card shows a loaded, labelled AI illustration",
+      "pass": true,
+      "photos": 5
     },
     {
       "name": "axe WCAG 2.x A/AA: home view",
@@ -97,7 +110,7 @@
       "name": "axe WCAG 2.x A/AA: Kamakura period view",
       "pass": true,
       "violations": [],
-      "passes": 23,
+      "passes": 24,
       "incomplete": 1
     },
     {
@@ -107,7 +120,7 @@
     {
       "name": "3D model loads (lazy three.js chunk + GLB)",
       "pass": true,
-      "readyMs": 1399
+      "readyMs": 1672
     },
     {
       "name": "annotation button highlights its marker",
@@ -121,7 +134,7 @@
       "name": "axe WCAG 2.x A/AA: exhibition view",
       "pass": true,
       "violations": [],
-      "passes": 30,
+      "passes": 31,
       "incomplete": 1
     },
     {
@@ -141,8 +154,9 @@
       "incomplete": 0
     },
     {
-      "name": "added exhibits load their model and show a labelled AI illustration",
+      "name": "every exhibition loads its model and shows a labelled AI illustration",
       "pass": true,
+      "tachi-kamakura": true,
       "katana-muromachi": true,
       "yari-edo": true,
       "naginata-edo": true,
@@ -159,7 +173,7 @@
       "name": "axe WCAG 2.x A/AA: muromachi period view",
       "pass": true,
       "violations": [],
-      "passes": 23,
+      "passes": 24,
       "incomplete": 1
     },
     {
@@ -226,7 +240,7 @@
       "name": "axe WCAG 2.x A/AA: mobile exhibition view",
       "pass": true,
       "violations": [],
-      "passes": 30,
+      "passes": 31,
       "incomplete": 1
     },
     {
@@ -246,6 +260,6 @@
       "errors": []
     }
   ],
-  "passed": 34,
+  "passed": 35,
   "failed": 0
 }

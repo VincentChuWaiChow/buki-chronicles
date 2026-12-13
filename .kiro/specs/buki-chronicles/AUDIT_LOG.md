@@ -193,6 +193,18 @@ An earlier working note said "mocks about 12, storyboard about 2". That was wron
 
 **Verification:** `npx tsc --noEmit` passes. `npm test`: 10 of 10, including a new shape test for what `src/data.ts` casts without checking, and a check that every photo has a generation record, alt text and a departures statement. `npm run build`: no warnings; the app chunk is 90 KB (24 KB gzipped) because the data JSON is bundled. `npm run test:e2e`: 34 of 34, with axe on the matchlock exhibit, both new periods, and the five-card home. All five home turntables were confirmed mounted and turning after scrolling.
 
+## 2026-12-13: A photo for the tachi, and photos on every card
+
+**Request.** "The other photos are missing, like katanas … to make this a learning exhibition." Read as: the Kamakura tachi (a sword a visitor would call a katana) was the only exhibit with no illustration, and the home and period cards showed only the plain schematic model, so a visitor saw no realistic image until opening an exhibition.
+
+**Tachi illustration** (D19). Two 4K images (gpt_image_2_6, quality high, 21:9; 3.25 credits each), one with and one without a reference render of our model. Used: the referenced one (job 8cbc3f94…). Measured on the image, the cutting blade is about 78% of the overall length, against 64.3 of 83 cm (77.5%) in The Met's record, and the blade tapers towards a small point as prompted. The unreferenced image's blade is wide and barely tapers. Departure, stated in the caption: the curve runs fairly evenly along the blade instead of being deepest near the hilt (koshi-zori), as the model assumes.
+
+**Cards.** Each card now shows the exhibit's 1200 px illustration (about 5 KB each) above its turntable, with the same "AI-generated illustration" badge and label from the register. The full caption, with what the image invents, stays on the exhibition page. The home's transfer with every turntable loaded went from about 866 KB to 890 KB.
+
+**Test changes.** The photo is taller than the gap it replaced, so on the period pages the first turntable now sits below the lazy-mount margin; the e2e script scrolls to it before waiting, as a visitor would. The new card-photo check runs after the home transfer is measured, because scrolling the cards mounts every turntable.
+
+**Verification:** `npx tsc --noEmit` passes. `npm test`: 10 of 10. `npm run build`: no warnings. `npm run test:e2e`: 35 of 35, including a new check that all five home cards show a loaded, labelled illustration and that all five exhibitions (the tachi included) show theirs.
+
 ## Open items requiring the owner
 
 - Code licence and media licence (`package.json` is `UNLICENSED` until decided).

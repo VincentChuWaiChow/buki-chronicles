@@ -97,6 +97,13 @@ try {
   check('turntable pause control stops the motion', paused);
   const homeRes = await page.evaluate(() => performance.getEntriesByType('resource').map((r) => ({ name: r.name.split('/').pop(), kB: +(r.transferSize / 1024).toFixed(1) })));
   metrics.homeTransferKB = +homeRes.reduce((s, r) => s + r.kB, 0).toFixed(1);
+  // Every card also shows the exhibit's AI illustration, labelled as such on the card itself.
+  // Checked after the transfer metric: scrolling the cards mounts every turntable and loads every model.
+  const cardPhotos = page.locator('.collection .card-photo');
+  for (let i = 0; i < await cardPhotos.count(); i++) await cardPhotos.nth(i).scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => [...document.querySelectorAll('.collection .card-photo img')].every((i) => i.complete && i.naturalWidth > 0), null, { timeout: 30000 });
+  const photoLabels = await cardPhotos.locator('figcaption').allTextContents();
+  check('every home card shows a loaded, labelled AI illustration', (await cardPhotos.count()) === cardCount && photoLabels.every((t) => /AI-generated illustration/.test(t)), { photos: await cardPhotos.count() });
   await shot(page, 'desktop-home', { fullPage: true });
   await axe(page, 'home view');
   // Keyboard navigation of the timeline (focus starts on the open period after the intro)
@@ -162,8 +169,8 @@ try {
   await axe(page, 'exhibition view with 360° turn dialog');
   await page.keyboard.press('Escape');
 
-  // The exhibits added for Muromachi and Edo: each loads its model and shows its AI illustration with the label.
-  const added = ['katana-muromachi', 'yari-edo', 'naginata-edo', 'hinawaju-edo'];
+  // Every exhibition loads its model and shows its AI illustration with the label.
+  const added = ['tachi-kamakura', 'katana-muromachi', 'yari-edo', 'naginata-edo', 'hinawaju-edo'];
   const addedOk = {};
   for (const id of added) {
     await page.goto(`${URL_}#/artifact/${id}`);
@@ -173,11 +180,12 @@ try {
     await page.waitForFunction(() => document.querySelector('.photo img')?.complete && document.querySelector('.photo img').naturalWidth > 0, null, { timeout: 30000 });
     addedOk[id] = /AI-generated illustration/.test(await page.locator('.photo figcaption').textContent());
   }
-  check('added exhibits load their model and show a labelled AI illustration', Object.values(addedOk).every(Boolean), addedOk);
+  check('every exhibition loads its model and shows a labelled AI illustration', Object.values(addedOk).every(Boolean), addedOk);
   await shot(page, 'desktop-exhibit-hinawaju', { fullPage: true });
   await axe(page, 'matchlock exhibition view (with AI illustration)');
   for (const id of ['muromachi', 'edo']) {
     await page.goto(`${URL_}#/period/${id}`);
+    await page.locator('.turntable').first().scrollIntoViewIfNeeded(); // turntables mount near the viewport
     await page.locator('.turntable[data-mounted=ready]').first().waitFor({ timeout: 60000 });
     await axe(page, `${id} period view`);
   }
@@ -189,6 +197,7 @@ try {
   page.on('console', (m) => /Too many active WebGL contexts/.test(m.text()) && glWarnings.push(m.text()));
   const visit = async () => {
     await page.goto(`${URL_}#/period/kamakura`);
+    await page.locator('.turntable').scrollIntoViewIfNeeded();
     await page.locator('.turntable[data-mounted=ready]').waitFor({ timeout: 60000 });
     await page.goto(`${URL_}#/artifact/tachi-kamakura`);
     await page.locator('#viewer[data-state=ready]').waitFor({ timeout: 60000 });
@@ -199,6 +208,7 @@ try {
   const canvases = await page.evaluate(() => document.querySelectorAll('canvas').length);
   const heapAfter = await heapMB();
   await page.goto(`${URL_}#/period/kamakura`);
+  await page.locator('.turntable').scrollIntoViewIfNeeded();
   await page.locator('.turntable[data-mounted=ready]').waitFor({ timeout: 60000 });
   const canvasesAfterLeave = await page.evaluate(() => document.querySelectorAll('canvas').length);
   metrics.heapMB = { afterWarmup: heapBefore, after10MoreCycles: heapAfter };

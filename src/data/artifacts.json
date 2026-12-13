@@ -246,7 +246,15 @@
         ]
       }
     ],
-    "featuresHeading": "Features of the blade"
+    "featuresHeading": "Features of the blade",
+    "photo": {
+      "src": "media/tachi-kamakura-ai-photo.webp",
+      "srcSmall": "media/tachi-kamakura-ai-photo-1200.webp",
+      "width": 2400,
+      "height": 600,
+      "alt": "Photorealistic AI illustration of a bare, unmounted tachi blade lying horizontally on charcoal grey, point to the right: a slender, curved polished steel blade that narrows towards a small point, with a pale, wavy tempered band along the lower cutting edge, and a long dark rust-brown tang with one peg hole at the left.",
+      "description": "Made from a text prompt that gave The Met's published lengths and curvature, with a render of this project's schematic model as a guide to shape. The curve in the picture runs fairly evenly along the blade, whereas the prompt asked for the deepest bend near the hilt (koshi-zori), as the model assumes. The tempered-band pattern, steel grain, point and tang shape and patina were invented by the image model, and the image depicts no specific surviving sword."
+    }
   },
   {
     "id": "katana-muromachi",

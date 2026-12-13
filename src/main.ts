@@ -187,10 +187,16 @@ async function mountTurntable(box: HTMLElement): Promise<ArtifactViewer | null> 
   return v;
 }
 
+/** The exhibit's AI illustration on its card, small and labelled; the exhibition page carries the full caption. */
+function cardPhoto(p: Photo): string {
+  const [badge, rest] = photoLabel(p);
+  return `<figure class="card-photo"><img src="${esc(p.srcSmall)}" width="${Math.round(p.width / 2)}" height="${Math.round(p.height / 2)}" alt="${esc(p.alt)}" loading="lazy" decoding="async"><figcaption><span class="badge warn">${esc(badge)}</span> ${esc(rest)}</figcaption></figure>`;
+}
+
 /** One exhibit card: the name opens the exhibition; the turntable previews its model. */
 const card = (a: Artifact, withPeriod: boolean) => `<li class="card">
     <a class="card-link" href="#/artifact/${a.id}"><span class="card-name"><span class="ja" lang="ja">${esc(a.name.ja)}</span><span class="en">${esc(cap(a.name.romaji))}, ${esc(a.name.en.toLowerCase())}</span>${withPeriod ? `<span class="card-period">${esc(periodById(a.periodId)!.name.en)}</span>` : ''}<span class="cta">Open exhibition</span></span></a>
-    <div class="card-figure">${turntable(a)}<span class="card-prov">${esc(assetByPath(a.model.still ?? '')?.label ?? a.model.label)}</span></div></li>`;
+    <div class="card-figure">${a.photo ? cardPhoto(a.photo) : ''}${turntable(a)}<span class="card-prov">${esc(assetByPath(a.model.still ?? '')?.label ?? a.model.label)}</span></div></li>`;
 
 // ---------- home ----------
 function homeView(): string {
@@ -302,16 +308,21 @@ function artifactView(a: Artifact): string {
   </article>`;
 }
 
+/** The register's label reads "AI-generated illustration. Not a photograph…": its first sentence is the badge. */
+function photoLabel(p: Photo): [string, string] {
+  const [badge, ...rest] = (assetByPath(p.src)?.label ?? 'AI-generated illustration.').split('. ');
+  return [badge.replace(/\.$/, ''), rest.join('. ')];
+}
+
 /**
  * A labelled AI illustration. The label comes from the provenance register, so the page and the register
  * cannot disagree; the caption says where the picture departs from the evidence.
  */
 function photoFigure(p: Photo): string {
-  // The register's label reads "AI-generated illustration. Not a photograph…": its first sentence is the badge.
-  const [badge, ...rest] = (assetByPath(p.src)?.label ?? 'AI-generated illustration.').split('. ');
+  const [badge, rest] = photoLabel(p);
   return `<figure class="photo">
     <a href="${esc(p.src)}" aria-label="Open the illustration at full size"><img src="${esc(p.srcSmall)}" srcset="${esc(p.srcSmall)} ${Math.round(p.width / 2)}w, ${esc(p.src)} ${p.width}w" sizes="(max-width: 60rem) 100vw, 45vw" width="${p.width}" height="${p.height}" alt="${esc(p.alt)}" loading="lazy" decoding="async"></a>
-    <figcaption><span class="badge warn">${esc(badge.replace(/\.$/, ''))}</span> ${esc(rest.join('. '))} ${esc(p.description)}</figcaption>
+    <figcaption><span class="badge warn">${esc(badge)}</span> ${esc(rest)} ${esc(p.description)}</figcaption>
   </figure>`;
 }
 
