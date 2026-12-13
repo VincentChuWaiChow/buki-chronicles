@@ -359,7 +359,7 @@ function clipDialog(c: Clip): string {
   return `<dialog class="clip" id="${id}" aria-labelledby="${id}-h">
     <h2 id="${id}-h">${esc(c.label)}</h2>
     <p><span class="badge warn">${esc(asset?.label ?? 'AI-generated')}</span></p>
-    <video controls playsinline preload="none" width="${c.width}" height="${c.height}" poster="${base}${esc(c.poster)}" data-src="${base}${esc(c.src)}" aria-describedby="${id}-desc"></video>
+    <video controls playsinline${c.loop ? ' loop' : ''} preload="none" width="${c.width}" height="${c.height}" poster="${base}${esc(c.poster)}" data-src="${base}${esc(c.src)}" aria-describedby="${id}-desc"></video>
     <details open><summary>Text description of the video (it has no audio)</summary><p id="${id}-desc">${esc(c.description)}</p></details>
     <form method="dialog"><button class="tool">Close</button></form>
   </dialog>`;

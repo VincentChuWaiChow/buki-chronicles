@@ -1,13 +1,13 @@
 {
-  "date": "2026-12-13T18:19:53.204Z",
+  "date": "2026-12-13T18:41:46.154Z",
   "environment": "headless Chromium (Playwright) with SwiftShader software WebGL; not representative of real GPU performance",
   "metrics": {
-    "homeTransferKB": 905.1,
-    "exhibitReadyMs": 1684,
+    "homeTransferKB": 906.5,
+    "exhibitReadyMs": 1756,
     "transfer": [
       {
-        "name": "index-IMSESARl.js",
-        "kB": 26.1
+        "name": "index-BMQxhzuf.js",
+        "kB": 27.5
       },
       {
         "name": "index-cKPpNR4F.css",
@@ -58,8 +58,8 @@
     "fpsSwiftShader": 60.3,
     "pixelRatioAfterAdaptation": "unchanged",
     "heapMB": {
-      "afterWarmup": 19.8,
-      "after10MoreCycles": 20
+      "afterWarmup": 21.8,
+      "after10MoreCycles": 21.9
     }
   },
   "checks": [
@@ -70,7 +70,7 @@
     {
       "name": "intro is skippable with one keypress",
       "pass": true,
-      "msToDismiss": 837
+      "msToDismiss": 848
     },
     {
       "name": "home shows every exhibit as a card with a turntable",
@@ -121,7 +121,7 @@
     {
       "name": "3D model loads (lazy three.js chunk + GLB)",
       "pass": true,
-      "readyMs": 1684
+      "readyMs": 1756
     },
     {
       "name": "annotation button highlights its marker",
@@ -171,6 +171,24 @@
       "incomplete": 1
     },
     {
+      "name": "axe WCAG 2.x A/AA: photoreal turn dialog",
+      "pass": true,
+      "violations": [],
+      "passes": 16,
+      "incomplete": 1
+    },
+    {
+      "name": "photoreal turn: labelled AI-generated, repeats, described; plays where the browser decodes H.264; none on the yari",
+      "pass": true,
+      "badge": "AI-generated restyle of a render of the 3D model. Not footage of a real artifact.",
+      "loop": true,
+      "src": "./media/katana-muromachi-cgi-turn.mp4",
+      "playable": true,
+      "advanced": true,
+      "descriptionChars": 852,
+      "yariClips": 0
+    },
+    {
       "name": "axe WCAG 2.x A/AA: muromachi period view",
       "pass": true,
       "violations": [],
@@ -193,8 +211,8 @@
     {
       "name": "JS heap settles across 10 period/exhibit cycles (< 1.5 MB growth)",
       "pass": true,
-      "afterWarmup": 19.8,
-      "after10MoreCycles": 20
+      "afterWarmup": 21.8,
+      "after10MoreCycles": 21.9
     },
     {
       "name": "WebGL contexts are released (no \"too many contexts\" warning)",
@@ -261,6 +279,6 @@
       "errors": []
     }
   ],
-  "passed": 35,
+  "passed": 37,
   "failed": 0
 }

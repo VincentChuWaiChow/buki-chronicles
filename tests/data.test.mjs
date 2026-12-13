@@ -91,6 +91,15 @@ test('AI-generated media is labelled as such', () => {
     assert.match(c.label, /AI-generated/i, `${c.id}: the dialog title must say AI-generated`);
     assert.ok(c.description.length > 80, `${c.id}: needs a text description`);
   }
+  // A looping 360° turn (D21) must be an AI edit of our own model render that passed the acceptance gate.
+  for (const a of artifacts) for (const c of a.clips.filter((c) => c.loop)) {
+    const g = assets.find((r) => r.path === c.src).generation;
+    assert.equal(g.mode, 'video_edit', `${a.id}/${c.id}: a turn clip must restyle our own render, not generate a new shape`);
+    assert.match(g.referenceMedia, new RegExp(`models/${a.id}-schematic\\.glb`), `${a.id}/${c.id}: the reference must be this exhibit's model render`);
+    const s = g.acceptance;
+    assert.ok(s && s.minIoU >= 0.5 && s.framesBelow05 === 0 && s.seamIoU >= 0.85, `${a.id}/${c.id}: acceptance scores missing or failing`);
+    assert.match(c.description, /departs from the evidence/, `${a.id}/${c.id}: the description must list where the clip departs from the evidence`);
+  }
   for (const a of artifacts.filter((x) => x.photo)) {
     for (const p of [a.photo.src, a.photo.srcSmall]) assert.ok(assets.find((r) => r.path === p)?.generation, `${p}: photos are AI illustrations and need a generation record`);
     assert.ok(a.photo.alt.length > 40 && a.photo.description.length > 80, `${a.id}: photo needs alt text and a statement of where it departs from the evidence`);

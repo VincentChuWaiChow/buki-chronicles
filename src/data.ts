@@ -81,6 +81,8 @@ export interface Clip {
   width: number;
   height: number;
   durationS: number;
+  /** Set for a seamless 360° turn, so the video repeats instead of stopping. */
+  loop?: boolean;
   label: string;
   description: string;
 }

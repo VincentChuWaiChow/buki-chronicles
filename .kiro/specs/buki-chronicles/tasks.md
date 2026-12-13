@@ -31,6 +31,9 @@
 
 ## Next
 
+- [x] Photoreal 360° turns as AI surface edits of our own render, measured against it (D21): tachi, katana, naginata, matchlock
+- [ ] Owner decision: finalise the four photoreal turns from 480p to 1080p (credits)
+- [ ] Yari photoreal turn: re-render the source with fill light so no face is near-black, then one more draft (D21)
 - [ ] Real-device performance measurement on a mid-range Android phone and an integrated-GPU laptop; set budgets (P4)
 - [ ] Manual screen-reader pass with VoiceOver and NVDA (A6)
 - [ ] Primary-source check of the "textbooks name no single Kamakura start year" claim (C3)

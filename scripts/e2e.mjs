@@ -192,6 +192,28 @@ try {
   check('every exhibition loads its model and shows its labelled pictures (museum photograph first where there is one)', Object.values(addedOk).every(Boolean), addedOk);
   await shot(page, 'desktop-exhibit-hinawaju', { fullPage: true });
   await axe(page, 'matchlock exhibition view (with museum photograph and AI illustration)');
+  // D21: the photoreal turn is an extra clip, labelled AI-generated, that repeats; the yari has none (both drafts rejected).
+  await page.goto(`${URL_}#/artifact/katana-muromachi`);
+  await page.locator('#viewer[data-state=ready]').waitFor({ timeout: 60000 });
+  await page.click('[data-act=clip][data-clip=cgi-turn]');
+  const cg = page.locator('#clip-cgi-turn[open]');
+  await cg.waitFor();
+  const cgBadge = await cg.locator('.badge').textContent();
+  const cgVideo = await cg.locator('video').evaluate(async (v) => {
+    const playable = v.canPlayType('video/mp4; codecs="avc1.64001E"') !== '';
+    let advanced = null;
+    if (playable && v.src) { v.muted = true; await v.play().catch(() => {}); const t0 = v.currentTime; await new Promise((r) => setTimeout(r, 1200)); advanced = v.currentTime > t0; }
+    return { loop: v.loop, src: v.getAttribute('src') ?? '', playable, advanced };
+  });
+  const cgDesc = (await cg.locator('details p').textContent()).length;
+  await axe(page, 'photoreal turn dialog');
+  await page.keyboard.press('Escape');
+  await page.goto(`${URL_}#/artifact/yari-edo`);
+  await page.locator('#viewer[data-state=ready]').waitFor({ timeout: 60000 });
+  const yariClips = await page.locator('[data-act=clip][data-clip=cgi-turn]').count();
+  check('photoreal turn: labelled AI-generated, repeats, described; plays where the browser decodes H.264; none on the yari',
+    /^AI-generated/.test(cgBadge) && cgVideo.loop && /katana-muromachi-cgi-turn\.mp4$/.test(cgVideo.src) && cgDesc > 200 && (!cgVideo.playable || cgVideo.advanced) && yariClips === 0,
+    { badge: cgBadge, ...cgVideo, descriptionChars: cgDesc, yariClips });
   for (const id of ['muromachi', 'edo']) {
     await page.goto(`${URL_}#/period/${id}`);
     await page.locator('.turntable').first().scrollIntoViewIfNeeded(); // turntables mount near the viewport

@@ -139,6 +139,15 @@ Each decision records the alternative considered and why it lost.
 - Image processing is limited to rotating to level, cropping, extending a plain background (the tachi only), resizing and WebP encoding; each asset record says which.
 - Rejected: using a museum photograph as the model's texture, or saying the photograph shows the exhibit's object. Both would misstate what the visitor is looking at (D1).
 
+**D21. Photoreal 360° turns are AI surface edits of our own render, gated by measurement.**
+- The live turn (D17) stays the primary 360° view. Four exhibits add a clip, "Photoreal turn" (`clips[]` with `loop: true`, D16), for visitors who want to see the object as polished steel, rusted iron and wood rather than flat schematic colours.
+- Method: render a true 360° loop of the exhibit's own GLB (`scripts/ai-turntable/render.html`, 192 frames, 8 s), then ask Seedance 2.5 `video_edit` to change only the surfaces. Shape, curvature and motion therefore come from the model; only materials and light are AI. This replaces the withdrawn text-to-video turntable, which covered about 310°, could not loop and invented detail.
+- Gate, recorded in each asset's `generation.acceptance` and enforced by a unit test: `scripts/ai-turntable/edit-score.py` matches every frame's silhouette to the source turn (best within ±16 frames); no frame may fall below IoU 0.5 and the loop seam must stay at or above 0.85. Then an eye check for added parts, on the end-on poses at full size.
+- Each clip's text description ends with where it departs from the evidence (invented hamon and textures, a faint stray shadow at end-on poses).
+- The yari has no clip: both drafts invented a feature (first a hollow socket, which would make the head socketed rather than tanged; then a round knob on the tang). See `docs/prompts/yari-edo-cgi-turn-rejected.md`.
+- The clips are 480p drafts (854×480), like the cinematic. Finalising to 1080p costs credits and waits for the owner.
+- Rejected: shipping the first yari draft because its silhouette score passed with a dark-face-aware mask. The score measures outline, not history; a socket is a historical error.
+
 ## Known limitations
 
 - The performance figures come from software WebGL. Real-GPU and real-device measurements are outstanding (P4).

@@ -241,6 +241,33 @@ An earlier working note said "mocks about 12, storyboard about 2". That was wron
 
 **Not verified:** the photographs' own claims beyond The Met's record, for example 27614's maker, which The Met gives only as "probably Gassan Mitsunaga". The shaft in the yari photograph is not described in The Met's record; the caption says only that it is visible.
 
+## 2026-12-13: Photoreal 360° turns (D21)
+
+**Request:** "higgsfield mcp for the 3d rotation and cgi realistic for learning history of Japan."
+
+**Spec:** a realistic CGI 360° view per exhibit that keeps the measured shape. It must loop, be labelled AI-generated, and not replace the live turn.
+
+**Method:** a true 360° render of each GLB (192 frames, 24 fps), uploaded to Higgsfield and restyled with `seedance_2_5` `video_edit` at 480p, with no audio. The prompt keeps geometry, camera and rotation and changes only surfaces; it forbids added handles, guards, shafts, decoration and text. A tachi pilot came first (28 credits), and the others ran only after it passed.
+
+**Scoring:** `scripts/ai-turntable/edit-score.py` reports best-match silhouette IoU against the source turn. The first scorer used a background-subtracted mask on both sides and under-scored the yari and naginata, whose renders have faces lit almost black. The source mask now counts anything above our flat background.
+
+| Exhibit | Job | Mean IoU | Min IoU | Loop seam | Eye check | Result |
+|---|---|---|---|---|---|---|
+| tachi | 9244215b | 0.95 | 0.85 | 0.89 | faint stray shadow end-on; hamon invented | shipped |
+| katana | f0991215 | 0.94 | 0.81 | 0.92 | as tachi | shipped |
+| naginata | 66b5c1ae | 0.95 | 0.85 | 0.94 | schematic hamon became a cloudy band; stray shadow | shipped |
+| matchlock | be331e8b | 0.91 | 0.80 | 0.91 | plain, no added decoration; muzzle bore visible | shipped |
+| yari 1 | a4d6b4a9 | 0.77 | 0.48 | 0.92 | tang turned into a hollow socket (historically wrong) | rejected |
+| yari 2 | b9eacc65 | 0.76 | 0.60 | 0.81 | round knob added to the tang end | rejected |
+
+All six clips run about 3.6% faster than the source (185 frames instead of 192) yet complete the turn: the last frame matches source frame 190 or 191. Credits: 6 × 28 = 168.
+
+**Implementation:** `Clip.loop` renders a `loop` attribute. Four clips and eight asset records (video and poster) were added, plus the prompts in `docs/prompts/*-cgi-turn.txt`. A unit test requires a looping clip to be a `video_edit` of this exhibit's model render with passing acceptance scores and a "departs from the evidence" description. Mutation runs (min IoU 0.41; mode `omni_reference`) were both caught.
+
+**Verification:** `npx tsc --noEmit` clean; `npm test` 14/14; build (index 121.36 kB, 28.16 kB gzip; up from 107.55 kB because the clip descriptions are bundled); `npm run test:e2e` 37/37. The new e2e check opens the katana clip: AI-generated badge, `loop` set, 852-character description, axe-clean dialog. It also confirms the clip plays and advances in this Chromium, and that the yari has no clip. Home transfer is 906.5 KB, since videos load only when their dialog opens.
+
+**Not verified:** how the clips look on a real phone; whether 480p is sharp enough for the blade surfaces (1080p finalisation is pending the owner); the copyright status of AI outputs.
+
 ## Open items requiring the owner
 
 - Code licence and media licence (`package.json` is `UNLICENSED` until decided).
