@@ -148,6 +148,9 @@ sup { line-height: 0; }
 /* Above the card's stretched link (z-index 1). */
 .turntable-toggle { position: relative; z-index: 2; padding: .3rem .6rem; font-size: .78rem; }
 .turntable-toggle svg { width: 1rem; height: 1rem; }
+.card-photo { margin: 0 0 .75rem; }
+.card-photo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 1; background: #3a3a3a; }
+.card-photo figcaption { margin-top: .35rem; font-size: .75rem; color: var(--ivory-dim); }
 .card-prov { display: block; margin-top: .75rem; font-size: .75rem; color: var(--ivory-dim); text-align: right; }
 
 /* Period */
@@ -217,7 +220,7 @@ sup { line-height: 0; }
 .photo figcaption { margin-top: .5rem; font-size: .8rem; line-height: 1.5; color: var(--ivory-dim); }
 .annotations { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .annotations li { position: relative; border-bottom: 1px solid var(--line); }
-.ann { display: grid; grid-template-columns: 2rem 2.6rem 6.2rem minmax(0, 1fr); align-items: baseline; gap: .5rem; width: 100%; min-height: 44px; padding: .55rem .5rem .55rem .85rem; background: none; border: 0; color: var(--ivory); font: inherit; text-align: left; cursor: pointer; }
+.ann { display: grid; grid-template-columns: 2rem minmax(4.8rem, max-content) minmax(7.6rem, max-content) minmax(0, 1fr); align-items: baseline; gap: .5rem; width: 100%; min-height: 44px; padding: .55rem .5rem .55rem .85rem; background: none; border: 0; color: var(--ivory); font: inherit; text-align: left; cursor: pointer; }
 .ann:hover .ann-ro { color: var(--gold); }
 .ann-n { font-size: .78rem; color: var(--ivory-dim); font-variant-numeric: tabular-nums; }
 .ann-ja { font: 400 1.15rem var(--serif); }
@@ -248,9 +251,10 @@ dialog.clip video { display: block; width: 100%; height: auto; background: #000;
   .viewer { flex: none; height: min(58vh, 28rem); }
   .stage-bar { flex-direction: column; align-items: stretch; }
   .stage-bar .badge { align-self: flex-end; }
-  .toolbar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; }
+  /* Wraps onto a second row when an exhibit has extra clip buttons, instead of widening the page. */
+  .toolbar { display: flex; flex-wrap: wrap; gap: 0; padding: 0 1px 1px 0; }
+  .toolbar .tool { flex: 1 1 4.2rem; margin: 0 -1px -1px 0; }
   .toolbar .tool { flex-direction: column; justify-content: center; gap: .35rem; padding: .6rem .25rem; font: 400 .68rem var(--sans); letter-spacing: .12em; text-transform: uppercase; }
-  .toolbar .tool + .tool { border-left: 0; }
   .toolbar .tool svg { width: 22px; height: 22px; }
   .info { padding-left: 0; }
   .period { grid-template-columns: auto minmax(0, 1fr); }
@@ -258,6 +262,11 @@ dialog.clip video { display: block; width: 100%; height: auto; background: #000;
   .card { grid-template-columns: 1fr; }
   .card-name { padding-right: 0; border-right: 0; }
   .sources { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  /* Four columns leave the English label too little room on small phones; give it its own line. */
+  .ann { grid-template-columns: 2rem max-content minmax(0, 1fr); row-gap: .1rem; }
+  .ann-en { grid-column: 2 / -1; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

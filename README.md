@@ -4,7 +4,7 @@
 
 Buki Chronicles is an open-source digital museum of the historical evolution of Japanese weaponry. It is for education only and does not instruct in weapon use.
 
-**Status: Phase 1.** Five exhibits in three open periods: a Kamakura tachi; a Muromachi katana; and an Edo yari, naginata and matchlock gun. Each is based on a museum record at The Met, and each is shown as an interactive schematic 3D reconstruction with annotations, cited history, and a real-time turntable and 360° turn rendered from the model. AI-generated media is labelled as such: a cinematic for the tachi, and a photorealistic illustration for each of the other four. The other 9 periods are in research.
+**Status: Phase 1.** Five exhibits in three open periods: a Kamakura tachi; a Muromachi katana; and an Edo yari, naginata and matchlock gun. Each is based on a museum record at The Met, and each is shown as an interactive schematic 3D reconstruction with annotations, cited history, and a real-time turntable and 360° turn rendered from the model. Four exhibits also show an Open Access photograph of a comparable object from The Met, labelled as a different object from the one the model is measured from. AI-generated media is labelled as such: a cinematic for the tachi, a photorealistic illustration for every exhibit, and, for four exhibits, a photoreal 360° turn made by restyling a render of the model itself, so its shape and motion stay measured (1080p for three, a 480p draft for the matchlock). The other 9 periods are in research.
 
 ## Run it
 
@@ -42,8 +42,9 @@ When chosen, code and media will be licensed separately:
 
 - **Code** (`src/`, `scripts/`, `tests/`): licence to be decided.
 - **Project-original media** (the schematic GLBs, their renders and the favicon): licence to be decided.
-- **AI-generated media** (the cinematic, its poster, the four exhibit illustrations `public/media/*-ai-photo*.webp` and the design mocks; an archived AI turntable in `evidence/ai-review/archive/`): generated with Higgsfield. See the rights note in `src/data/assets.json`. Whether these outputs are protected by copyright, and therefore whether they can be licensed to others, is unverified.
-- **Third-party:** the Shippori Mincho font is SIL OFL-1.1 (subset, licence in `src/fonts/OFL.txt`) and three.js is MIT. Measurements cited from The Met are facts with attribution; no Met images are included.
+- **AI-generated media** (the cinematic, its poster, the five exhibit illustrations `public/media/*-ai-photo*.webp`, the four photoreal turns `public/media/*-cgi-turn*` and the design mocks; an archived AI turntable in `evidence/ai-review/archive/`): generated with Higgsfield. See the rights note in `src/data/assets.json`. Whether these outputs are protected by copyright, and therefore whether they can be licensed to others, is unverified.
+- **Third-party:** the Shippori Mincho font is SIL OFL-1.1 (subset, licence in `src/fonts/OFL.txt`) and three.js is MIT. Measurements cited from The Met are facts with attribution.
+- **Museum photographs** (`public/media/*-met-photo*.webp`): four images from The Met's Open Access programme, which releases them under CC0 (public domain). The project cropped them and credits The Met; each object, image file and change is recorded in `src/data/assets.json`, and `evidence/met-photos.json` records the API's public-domain status.
 
 ## Security
 

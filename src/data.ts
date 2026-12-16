@@ -49,6 +49,8 @@ export interface Artifact {
   };
   /** AI-generated video extras, each shown in a labelled dialog. Empty when there are none. */
   clips: Clip[];
+  /** A museum's own photograph of a comparable object, shown first where one may be reused. */
+  museumPhoto?: MuseumPhoto;
   /** An AI-generated, photorealistic illustration of the type of object, shown labelled beside the facts. */
   photo?: Photo;
   annotations: Annotation[];
@@ -65,6 +67,11 @@ export interface Photo {
   description: string;
 }
 
+/** A photograph from a museum's open-access collection: `description` says how the object relates to the exhibit. */
+export interface MuseumPhoto extends Photo {
+  museum: { objectId: number; title: string; date: string; accession: string; credit: string; url: string };
+}
+
 export interface Clip {
   id: string;
   /** Visible text of the toolbar button that opens the clip. */
@@ -74,6 +81,8 @@ export interface Clip {
   width: number;
   height: number;
   durationS: number;
+  /** Set for a seamless 360° turn, so the video repeats instead of stopping. */
+  loop?: boolean;
   label: string;
   description: string;
 }
@@ -85,6 +94,8 @@ export interface Asset {
   label: string;
   rights: string;
   generation?: Record<string, unknown>;
+  /** For museum photographs: the object, the image file it was cut from, and what the project changed. */
+  museum?: Record<string, unknown>;
 }
 
 export const periods = (periodsJson as Period[]).slice().sort((a, b) => a.sortYear - b.sortYear);

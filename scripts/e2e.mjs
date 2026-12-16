@@ -27,6 +27,7 @@ const checks = [];
 const check = (name, pass, detail = {}) => { checks.push({ name, pass: !!pass, ...detail }); console.log(`${pass ? 'PASS' : 'FAIL'} ${name}`, Object.keys(detail).length ? JSON.stringify(detail) : ''); };
 const metrics = {};
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+const artifactsData = JSON.parse(readFileSync(new URL('../src/data/artifacts.json', import.meta.url), 'utf8'));
 const GL_NOISE = /GL Driver Message|GPU stall|WebGL-0x|swiftshader/i;
 
 async function waitForServer() {
@@ -97,6 +98,17 @@ try {
   check('turntable pause control stops the motion', paused);
   const homeRes = await page.evaluate(() => performance.getEntriesByType('resource').map((r) => ({ name: r.name.split('/').pop(), kB: +(r.transferSize / 1024).toFixed(1) })));
   metrics.homeTransferKB = +homeRes.reduce((s, r) => s + r.kB, 0).toFixed(1);
+  // Every card also shows a labelled picture: The Met's photograph where the exhibit has one, else the AI illustration.
+  // Checked after the transfer metric: scrolling the cards mounts every turntable and loads every model.
+  const cardPhotos = page.locator('.collection .card-photo');
+  for (let i = 0; i < await cardPhotos.count(); i++) await cardPhotos.nth(i).scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => [...document.querySelectorAll('.collection .card-photo img')].every((i) => i.complete && i.naturalWidth > 0), null, { timeout: 30000 });
+  const photoLabels = await cardPhotos.locator('figcaption').allTextContents();
+  const museumCards = photoLabels.filter((t) => /^Museum photograph The Metropolitan Museum of Art.*not the one the model is measured from/.test(t)).length;
+  const aiCards = photoLabels.filter((t) => /^AI-generated illustration/.test(t)).length;
+  const withMuseum = artifactsData.filter((a) => a.museumPhoto).length;
+  check('every home card shows a loaded, labelled picture: museum photograph where there is one, else AI illustration',
+    (await cardPhotos.count()) === cardCount && museumCards === withMuseum && aiCards === cardCount - withMuseum, { museumCards, aiCards });
   await shot(page, 'desktop-home', { fullPage: true });
   await axe(page, 'home view');
   // Keyboard navigation of the timeline (focus starts on the open period after the intro)
@@ -162,22 +174,49 @@ try {
   await axe(page, 'exhibition view with 360° turn dialog');
   await page.keyboard.press('Escape');
 
-  // The exhibits added for Muromachi and Edo: each loads its model and shows its AI illustration with the label.
-  const added = ['katana-muromachi', 'yari-edo', 'naginata-edo', 'hinawaju-edo'];
+  // Every exhibition loads its model and shows its pictures, each labelled: The Met's photograph (linked to the
+  // object record) where there is one, then the AI illustration.
   const addedOk = {};
-  for (const id of added) {
-    await page.goto(`${URL_}#/artifact/${id}`);
+  for (const a of artifactsData) {
+    await page.goto(`${URL_}#/artifact/${a.id}`);
     await page.locator('#viewer[data-state=ready]').waitFor({ timeout: 60000 });
-    const img = page.locator('.photo img');
-    await img.scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => document.querySelector('.photo img')?.complete && document.querySelector('.photo img').naturalWidth > 0, null, { timeout: 30000 });
-    addedOk[id] = /AI-generated illustration/.test(await page.locator('.photo figcaption').textContent());
+    const figs = page.locator('figure.photo');
+    await figs.last().scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => [...document.querySelectorAll('figure.photo img')].every((i) => i.complete && i.naturalWidth > 0), null, { timeout: 30000 });
+    const caps = await figs.locator('figcaption').allTextContents();
+    const link = a.museumPhoto ? await figs.first().locator('figcaption a').getAttribute('href') : null;
+    addedOk[a.id] = caps.length === (a.museumPhoto ? 2 : 1)
+      && (!a.museumPhoto || (/^Museum photograph/.test(caps[0]) && link === a.museumPhoto.museum.url))
+      && /^AI-generated illustration/.test(caps.at(-1));
   }
-  check('added exhibits load their model and show a labelled AI illustration', Object.values(addedOk).every(Boolean), addedOk);
+  check('every exhibition loads its model and shows its labelled pictures (museum photograph first where there is one)', Object.values(addedOk).every(Boolean), addedOk);
   await shot(page, 'desktop-exhibit-hinawaju', { fullPage: true });
-  await axe(page, 'matchlock exhibition view (with AI illustration)');
+  await axe(page, 'matchlock exhibition view (with museum photograph and AI illustration)');
+  // D21: the photoreal turn is an extra clip, labelled AI-generated, that repeats; the yari has none (both drafts rejected).
+  await page.goto(`${URL_}#/artifact/katana-muromachi`);
+  await page.locator('#viewer[data-state=ready]').waitFor({ timeout: 60000 });
+  await page.click('[data-act=clip][data-clip=cgi-turn]');
+  const cg = page.locator('#clip-cgi-turn[open]');
+  await cg.waitFor();
+  const cgBadge = await cg.locator('.badge').textContent();
+  const cgVideo = await cg.locator('video').evaluate(async (v) => {
+    const playable = v.canPlayType('video/mp4; codecs="avc1.640028"') !== '';
+    let advanced = null;
+    if (playable && v.src) { v.muted = true; await v.play().catch(() => {}); const t0 = v.currentTime; await new Promise((r) => setTimeout(r, 1200)); advanced = v.currentTime > t0; }
+    return { loop: v.loop, src: v.getAttribute('src') ?? '', playable, advanced };
+  });
+  const cgDesc = (await cg.locator('details p').textContent()).length;
+  await axe(page, 'photoreal turn dialog');
+  await page.keyboard.press('Escape');
+  await page.goto(`${URL_}#/artifact/yari-edo`);
+  await page.locator('#viewer[data-state=ready]').waitFor({ timeout: 60000 });
+  const yariClips = await page.locator('[data-act=clip][data-clip=cgi-turn]').count();
+  check('photoreal turn: labelled AI-generated, repeats, described; plays where the browser decodes H.264; none on the yari',
+    /^AI-generated/.test(cgBadge) && cgVideo.loop && /katana-muromachi-cgi-turn\.mp4$/.test(cgVideo.src) && cgDesc > 200 && (!cgVideo.playable || cgVideo.advanced) && yariClips === 0,
+    { badge: cgBadge, ...cgVideo, descriptionChars: cgDesc, yariClips });
   for (const id of ['muromachi', 'edo']) {
     await page.goto(`${URL_}#/period/${id}`);
+    await page.locator('.turntable').first().scrollIntoViewIfNeeded(); // turntables mount near the viewport
     await page.locator('.turntable[data-mounted=ready]').first().waitFor({ timeout: 60000 });
     await axe(page, `${id} period view`);
   }
@@ -189,6 +228,7 @@ try {
   page.on('console', (m) => /Too many active WebGL contexts/.test(m.text()) && glWarnings.push(m.text()));
   const visit = async () => {
     await page.goto(`${URL_}#/period/kamakura`);
+    await page.locator('.turntable').scrollIntoViewIfNeeded();
     await page.locator('.turntable[data-mounted=ready]').waitFor({ timeout: 60000 });
     await page.goto(`${URL_}#/artifact/tachi-kamakura`);
     await page.locator('#viewer[data-state=ready]').waitFor({ timeout: 60000 });
@@ -199,6 +239,7 @@ try {
   const canvases = await page.evaluate(() => document.querySelectorAll('canvas').length);
   const heapAfter = await heapMB();
   await page.goto(`${URL_}#/period/kamakura`);
+  await page.locator('.turntable').scrollIntoViewIfNeeded();
   await page.locator('.turntable[data-mounted=ready]').waitFor({ timeout: 60000 });
   const canvasesAfterLeave = await page.evaluate(() => document.querySelectorAll('canvas').length);
   metrics.heapMB = { afterWarmup: heapBefore, after10MoreCycles: heapAfter };
@@ -266,16 +307,33 @@ try {
   await mp.addInitScript(() => sessionStorage.setItem('buki-intro-seen', '1'));
   await mp.goto(`${URL_}#/artifact/tachi-kamakura`);
   await mp.waitForSelector('#viewer[data-state=ready]', { timeout: 60000 });
-  const overflow = await mp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+  const overflow = await mp.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
   check('mobile: model ready and no horizontal page overflow', !overflow);
   await shot(mp, 'mobile-exhibit', { fullPage: true, scale: 'css' });
   await axe(mp, 'mobile exhibition view');
   await mp.goto(URL_);
+  // Card turntables mount lazily (200px margin); on a phone the first one sits below the fold, so scroll to it as a reader would.
+  await mp.locator('.collection .card .turntable').first().scrollIntoViewIfNeeded();
   await mp.locator('.turntable[data-mounted=ready]').first().waitFor({ timeout: 60000 });
-  const homeOverflow = await mp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+  const homeOverflow = await mp.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
   check('mobile home: turntable ready and no horizontal page overflow', !homeOverflow);
   await shot(mp, 'mobile-home', { fullPage: true, scale: 'css' });
   await axe(mp, 'mobile home view');
+  // Smallest common phone width: no exhibit may scroll sideways, and no annotation or toolbar label may be clipped.
+  const sctx = await b4.newContext({ ...devices['iPhone SE'], viewport: { width: 320, height: 568 } });
+  const sp = await sctx.newPage();
+  await sp.addInitScript(() => sessionStorage.setItem('buki-intro-seen', '1'));
+  const narrow = {};
+  for (const a of artifactsData) {
+    await sp.goto(`${URL_}#/artifact/${a.id}`);
+    await sp.waitForSelector('#viewer[data-state=ready]', { timeout: 60000 });
+    narrow[a.id] = await sp.evaluate(() => ({
+      overflowPx: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      clippedLabels: [...document.querySelectorAll('.ann > span, .toolbar .tool span')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent),
+    }));
+  }
+  check('320px: no exhibition scrolls sideways or clips an annotation or toolbar label', Object.values(narrow).every((r) => r.overflowPx <= 1 && !r.clippedLabels.length), narrow);
+  await sctx.close();
   check('no console errors (mobile)', mErrors.length === 0, { errors: mErrors });
   await b4.close();
 } catch (e) {

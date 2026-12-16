@@ -1,7 +1,7 @@
 import './styles.css';
 import {
   periods, periodById, artifactById, artifactsForPeriod, artifacts, sources, assetByPath,
-  type Artifact, type Clip, type Period, type Param, type Photo,
+  type Artifact, type Clip, type Period, type Param, type Photo, type MuseumPhoto,
 } from './data';
 import type { ArtifactViewer } from './viewer';
 
@@ -187,10 +187,16 @@ async function mountTurntable(box: HTMLElement): Promise<ArtifactViewer | null> 
   return v;
 }
 
+/** The exhibit's picture on its card, small and labelled: the museum photograph where there is one, else the AI illustration. */
+function cardPhoto(p: Photo | MuseumPhoto): string {
+  const [badge, rest] = photoLabel(p);
+  return `<figure class="card-photo"><img src="${esc(p.srcSmall)}" width="${Math.round(p.width / 2)}" height="${Math.round(p.height / 2)}" alt="${esc(p.alt)}" loading="lazy" decoding="async"><figcaption><span class="${badgeClass(p)}">${esc(badge)}</span> ${esc(rest)}${isMuseum(p) ? ' A comparable object, not the one the model is measured from.' : ''}</figcaption></figure>`;
+}
+
 /** One exhibit card: the name opens the exhibition; the turntable previews its model. */
 const card = (a: Artifact, withPeriod: boolean) => `<li class="card">
     <a class="card-link" href="#/artifact/${a.id}"><span class="card-name"><span class="ja" lang="ja">${esc(a.name.ja)}</span><span class="en">${esc(cap(a.name.romaji))}, ${esc(a.name.en.toLowerCase())}</span>${withPeriod ? `<span class="card-period">${esc(periodById(a.periodId)!.name.en)}</span>` : ''}<span class="cta">Open exhibition</span></span></a>
-    <div class="card-figure">${turntable(a)}<span class="card-prov">${esc(assetByPath(a.model.still ?? '')?.label ?? a.model.label)}</span></div></li>`;
+    <div class="card-figure">${a.museumPhoto ?? a.photo ? cardPhoto((a.museumPhoto ?? a.photo)!) : ''}${turntable(a)}<span class="card-prov">${esc(assetByPath(a.model.still ?? '')?.label ?? a.model.label)}</span></div></li>`;
 
 // ---------- home ----------
 function homeView(): string {
@@ -281,6 +287,7 @@ function artifactView(a: Artifact): string {
           </div>
         </header>
         <p class="lead">${esc(a.summary.text)}${c.cite(a.summary.sources)}</p>
+        ${a.museumPhoto ? photoFigure(a.museumPhoto) : ''}
         ${a.photo ? photoFigure(a.photo) : ''}
         <h2 class="label" id="feat-h">${esc(a.featuresHeading)}</h2>
         <ol class="annotations" aria-labelledby="feat-h">${a.annotations
@@ -302,16 +309,30 @@ function artifactView(a: Artifact): string {
   </article>`;
 }
 
-/**
- * A labelled AI illustration. The label comes from the provenance register, so the page and the register
- * cannot disagree; the caption says where the picture departs from the evidence.
- */
-function photoFigure(p: Photo): string {
-  // The register's label reads "AI-generated illustration. Not a photograph…": its first sentence is the badge.
+const isMuseum = (p: Photo | MuseumPhoto): p is MuseumPhoto => 'museum' in p;
+/** Only AI pictures carry the warning colour; a museum photograph is evidence, with its own caveat in the caption. */
+const badgeClass = (p: Photo | MuseumPhoto) => (isMuseum(p) ? 'badge' : 'badge warn');
+
+/** The register's label, e.g. "AI-generated illustration. Not a photograph…": its first sentence is the badge. */
+function photoLabel(p: Photo | MuseumPhoto): [string, string] {
   const [badge, ...rest] = (assetByPath(p.src)?.label ?? 'AI-generated illustration.').split('. ');
+  return [badge.replace(/\.$/, ''), rest.join('. ')];
+}
+
+/**
+ * A labelled picture: a museum photograph, with its object record linked, or an AI illustration. The label comes
+ * from the provenance register, so the page and the register cannot disagree; the caption says how the picture
+ * relates to the exhibit.
+ */
+function photoFigure(p: Photo | MuseumPhoto): string {
+  const [badge, rest] = photoLabel(p);
+  const m = isMuseum(p) ? p.museum : null;
+  const record = m
+    ? ` <a href="${esc(m.url)}" rel="noopener">The Met, ${esc(m.title)}</a>, ${esc(m.date)}, accession ${esc(m.accession)}, ${esc(m.credit)}.`
+    : '';
   return `<figure class="photo">
-    <a href="${esc(p.src)}" aria-label="Open the illustration at full size"><img src="${esc(p.srcSmall)}" srcset="${esc(p.srcSmall)} ${Math.round(p.width / 2)}w, ${esc(p.src)} ${p.width}w" sizes="(max-width: 60rem) 100vw, 45vw" width="${p.width}" height="${p.height}" alt="${esc(p.alt)}" loading="lazy" decoding="async"></a>
-    <figcaption><span class="badge warn">${esc(badge.replace(/\.$/, ''))}</span> ${esc(rest.join('. '))} ${esc(p.description)}</figcaption>
+    <a href="${esc(p.src)}" aria-label="Open the ${m ? 'photograph' : 'illustration'} at full size"><img src="${esc(p.srcSmall)}" srcset="${esc(p.srcSmall)} ${Math.round(p.width / 2)}w, ${esc(p.src)} ${p.width}w" sizes="(max-width: 60rem) 100vw, 45vw" width="${p.width}" height="${p.height}" alt="${esc(p.alt)}" loading="lazy" decoding="async"></a>
+    <figcaption><span class="${badgeClass(p)}">${esc(badge)}</span> ${esc(rest)}${record} ${esc(p.description)}</figcaption>
   </figure>`;
 }
 
@@ -338,7 +359,7 @@ function clipDialog(c: Clip): string {
   return `<dialog class="clip" id="${id}" aria-labelledby="${id}-h">
     <h2 id="${id}-h">${esc(c.label)}</h2>
     <p><span class="badge warn">${esc(asset?.label ?? 'AI-generated')}</span></p>
-    <video controls playsinline preload="none" width="${c.width}" height="${c.height}" poster="${base}${esc(c.poster)}" data-src="${base}${esc(c.src)}" aria-describedby="${id}-desc"></video>
+    <video controls playsinline${c.loop ? ' loop' : ''} preload="none" width="${c.width}" height="${c.height}" poster="${base}${esc(c.poster)}" data-src="${base}${esc(c.src)}" aria-describedby="${id}-desc"></video>
     <details open><summary>Text description of the video (it has no audio)</summary><p id="${id}-desc">${esc(c.description)}</p></details>
     <form method="dialog"><button class="tool">Close</button></form>
   </dialog>`;

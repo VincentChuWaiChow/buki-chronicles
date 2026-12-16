@@ -193,6 +193,114 @@ An earlier working note said "mocks about 12, storyboard about 2". That was wron
 
 **Verification:** `npx tsc --noEmit` passes. `npm test`: 10 of 10, including a new shape test for what `src/data.ts` casts without checking, and a check that every photo has a generation record, alt text and a departures statement. `npm run build`: no warnings; the app chunk is 90 KB (24 KB gzipped) because the data JSON is bundled. `npm run test:e2e`: 34 of 34, with axe on the matchlock exhibit, both new periods, and the five-card home. All five home turntables were confirmed mounted and turning after scrolling.
 
+## 2026-12-13: A photo for the tachi, and photos on every card
+
+**Request.** "The other photos are missing, like katanas … to make this a learning exhibition." Read as: the Kamakura tachi (a sword a visitor would call a katana) was the only exhibit with no illustration, and the home and period cards showed only the plain schematic model, so a visitor saw no realistic image until opening an exhibition.
+
+**Tachi illustration** (D19). Two 4K images (gpt_image_2_6, quality high, 21:9; 3.25 credits each), one with and one without a reference render of our model. Used: the referenced one (job 8cbc3f94…). Measured on the image, the cutting blade is about 78% of the overall length, against 64.3 of 83 cm (77.5%) in The Met's record, and the blade tapers towards a small point as prompted. The unreferenced image's blade is wide and barely tapers. Departure, stated in the caption: the curve runs fairly evenly along the blade instead of being deepest near the hilt (koshi-zori), as the model assumes.
+
+**Cards.** Each card now shows the exhibit's 1200 px illustration (about 5 KB each) above its turntable, with the same "AI-generated illustration" badge and label from the register. The full caption, with what the image invents, stays on the exhibition page. The home's transfer with every turntable loaded went from about 866 KB to 890 KB.
+
+**Test changes.** The photo is taller than the gap it replaced, so on the period pages the first turntable now sits below the lazy-mount margin; the e2e script scrolls to it before waiting, as a visitor would. The new card-photo check runs after the home transfer is measured, because scrolling the cards mounts every turntable.
+
+**Verification:** `npx tsc --noEmit` passes. `npm test`: 10 of 10. `npm run build`: no warnings. `npm run test:e2e`: 35 of 35, including a new check that all five home cards show a loaded, labelled illustration and that all five exhibitions (the tachi included) show theirs.
+
+## 2026-12-13: Which weapons are missing (research)
+
+**Request.** "What historical Japanese weapons did we not produce and are missing? Look this up with the ULTRACODE workflow."
+
+**Spec.** Hand-held and projectile weapons, Jōmon to Edo, named by museum records or essays. Armour, fittings, practice weapons, Meiji and "ninja" weapons are out of scope (stated in the note).
+
+**Implementation.** `scripts/met-candidates.mjs` searches The Met's Collection API for 15 weapon types and records, per object, the date, dimensions and Open Access status (`evidence/met-candidates.json`). The API's v1 search endpoint was retired on 2026-10-01 (HTTP 410); the script uses v1.1. Results were read by hand: the bow, ōdachi, nagamaki and capture-tool searches returned prints, a 1972 bowl and other false hits, which the note does not count. Museum pages read: TNM (Yayoi bronzes), Kyoto National Museum, Shimane Museum of Ancient Izumo, Meiji University Museum, and the ColBase terms of use (free reuse, commercial included, with source citation; compatible with CC BY 4.0).
+
+**Findings.** The five exhibits cover 3 of 12 periods. The missing types are tabled by period, each with an evidence level; Sengoku and Azuchi-Momoyama have no exhibit because our yari and matchlock are Edo objects. 10 Met objects are Open Access with an image (chokutō, ken, tantō, wakizashi, Jōmon arrowhead, yanone, jūmonji-yari, hand cannon, war fan). The Met's long bows are not Open Access. The Heian sword, ōdachi, nagamaki and the Edo arrest tools have only secondary sources so far.
+
+**Test.** `tests/research.test.mjs` checks that the note's "in the collection" list matches the data and that every Met object it cites is in the evidence, and every one it marks OA is Open Access with an image. The test caught the note's own example "Met 12345 OA" on its first run.
+
+**Verification:** `npm test`: 13 of 13.
+
+## 2026-12-13: Real museum photographs (D20)
+
+**Request.** "Go ahead for the real photos."
+
+**Spec.** Show a real photograph wherever one may be reused, without implying it shows the object the model is measured from. Reuse only images The Met marks public domain (Open Access, CC0), and record the object, the image file and every change made to it.
+
+**Search.** The five reference objects are not Open Access (`isPublicDomain: false`, no image; rechecked). Met searches for Open Access objects of the same types gave: tachi 22123 and 24370 (no Kamakura-period tachi is Open Access; 26571 and 23064 are Kamakura-era but a tantō and a ken), katana 27614 and 24978, yari 24447 (30843 rejected: its photograph shows a hooked side blade), matchlock 22492, naginata none with an image. Chosen: 22123 (in its mounting and laid edge down, the way a tachi was slung; its blade is 16th century, said in the caption), 27614 (late 15th–early 16th century, the closest in date to the katana exhibit), 24447 and 22492.
+
+**Processing.** Each crop was cut from the object's primary image as the API returns it (checksums match for three; the yari file differs only in metadata, pixel RMSE 0 against a fresh download). Katana and yari turned 90° to level; all cropped to 4:1; the tachi cropped to the sword without its scabbard and extended top and bottom with the photograph's own background grey. 2400 px and 1200 px WebP, quality 82; 4.9 to 46 KB each. Each asset record states the steps.
+
+**Implementation.** `artifact.museumPhoto` (src, sizes, alt, description, and The Met's title, date, accession, credit and URL). The exhibition page shows it before the AI illustration, with a plain "Museum photograph" badge and a link to the object record; cards show it instead of the illustration and say it is a comparable object. `scripts/met-photos.mjs` writes `evidence/met-photos.json`; `scripts/met-api.mjs` now holds the API helper both research scripts share.
+
+**Tests.** A data test checks, against the evidence, that each photo object is Open Access with the image we cut from, that accession, credit and URL match The Met, that the caption says it is another object, and that no reference object has become Open Access (then it should be shown). A mutation run caught a reference object flipped to Open Access, first only for exhibits with a photo; the test was widened to every exhibit, and the naginata mutation was then caught. The e2e checks count museum and AI badges on the cards against the data, and require the museum photograph first, linked to The Met, on each exhibition page.
+
+**Also fixed.** On the matchlock page the romaji "hinawabasami" ran into "match holder": the annotation grid had fixed column widths. The two name columns now grow to fit, with minimums that keep the current terms aligned.
+
+**Gap note.** The Met's bronze ceremonial spearheads 27612 and 22094 ("probably 1st–2nd century CE", Open Access) were missed by the first search, which filtered on the word Yayoi; The Met names no period for them. Added as a Yayoi candidate, ranked second, with the period attribution marked as our inference to be confirmed.
+
+**Verification:** `npx tsc --noEmit` clean; `npm test` 14/14; `npm run build` (index 107.55 kB, 26.58 kB gzip); `npm run test:e2e` 35/35 on two consecutive runs (home 905.1 KB, 4 museum-labelled cards, 1 AI-labelled card, every exhibition view axe-clean). One earlier e2e run failed: on an iPhone 13 the longer card caption put the first card's turntable at 871 px, past the lazy-mount margin (664 + 200 px), so it never mounted. That is the designed lazy loading; the mobile-home check now scrolls to the turntable before waiting, as the desktop checks do. Screenshots checked by eye.
+
+**Not verified:** the photographs' own claims beyond The Met's record, for example 27614's maker, which The Met gives only as "probably Gassan Mitsunaga". The shaft in the yari photograph is not described in The Met's record; the caption says only that it is visible.
+
+## 2026-12-13: Photoreal 360° turns (D21)
+
+**Request:** "higgsfield mcp for the 3d rotation and cgi realistic for learning history of Japan."
+
+**Spec:** a realistic CGI 360° view per exhibit that keeps the measured shape. It must loop, be labelled AI-generated, and not replace the live turn.
+
+**Method:** a true 360° render of each GLB (192 frames, 24 fps), uploaded to Higgsfield and restyled with `seedance_2_5` `video_edit` at 480p, with no audio. The prompt keeps geometry, camera and rotation and changes only surfaces; it forbids added handles, guards, shafts, decoration and text. A tachi pilot came first (28 credits), and the others ran only after it passed.
+
+**Scoring:** `scripts/ai-turntable/edit-score.py` reports best-match silhouette IoU against the source turn. The first scorer used a background-subtracted mask on both sides and under-scored the yari and naginata, whose renders have faces lit almost black. The source mask now counts anything above our flat background.
+
+| Exhibit | Job | Mean IoU | Min IoU | Loop seam | Eye check | Result |
+|---|---|---|---|---|---|---|
+| tachi | 9244215b | 0.95 | 0.85 | 0.89 | faint stray shadow end-on; hamon invented | shipped |
+| katana | f0991215 | 0.94 | 0.81 | 0.92 | as tachi | shipped |
+| naginata | 66b5c1ae | 0.95 | 0.85 | 0.94 | schematic hamon became a cloudy band; stray shadow | shipped |
+| matchlock | be331e8b | 0.91 | 0.80 | 0.91 | plain, no added decoration; muzzle bore visible | shipped |
+| yari 1 | a4d6b4a9 | 0.77 | 0.48 | 0.92 | tang turned into a hollow socket (historically wrong) | rejected |
+| yari 2 | b9eacc65 | 0.76 | 0.60 | 0.81 | round knob added to the tang end | rejected |
+
+All six clips run about 3.6% faster than the source (185 frames instead of 192) yet complete the turn: the last frame matches source frame 190 or 191. Credits: 6 × 28 = 168.
+
+**Implementation:** `Clip.loop` renders a `loop` attribute. Four clips and eight asset records (video and poster) were added, plus the prompts in `docs/prompts/*-cgi-turn.txt`. A unit test requires a looping clip to be a `video_edit` of this exhibit's model render with passing acceptance scores and a "departs from the evidence" description. Mutation runs (min IoU 0.41; mode `omni_reference`) were both caught.
+
+**Verification:** `npx tsc --noEmit` clean; `npm test` 14/14; build (index 121.36 kB, 28.16 kB gzip; up from 107.55 kB because the clip descriptions are bundled); `npm run test:e2e` 37/37. The new e2e check opens the katana clip: AI-generated badge, `loop` set, 852-character description, axe-clean dialog. It also confirms the clip plays and advances in this Chromium, and that the yari has no clip. Home transfer is 906.5 KB, since videos load only when their dialog opens.
+
+**Not verified:** how the clips look on a real phone; whether 480p is sharp enough for the blade surfaces (1080p finalisation is pending the owner); the copyright status of AI outputs.
+
+## 2026-12-13: Review fixes on PR #3 (automated review, two P2 findings)
+
+**1. A failed Met search was recorded as "no candidates".** `getJSON` returns `undefined` after exhausted retries, and `met-candidates.mjs` treated that as an empty result, so an outage could overwrite `evidence/met-candidates.json` with false negatives. Now the script exits 1 before writing. Verified with a simulated outage (every request HTTP 503): exit 1, evidence checksum unchanged. `met-photos.mjs` already threw on a failed read.
+
+**2. Mobile layout.** The finding (annotation labels squeezed at 320 px) was right, and checking it exposed a worse problem of my own. The mobile toolbar was a single non-wrapping grid row, so the photoreal-turn button from D21 pushed the tachi page 39 px past an iPhone 13's screen and every exhibit with a clip past 320 px. The yari also overflowed 12 px at 320 px before this session. The e2e overflow check had passed because it compared `scrollWidth` with `innerWidth`, which under mobile emulation grows with the content, so it could never fail.
+- Fix: the mobile toolbar wraps (flex items, base width 4.2rem, overlapping 1 px borders). Below 480 px the English annotation label takes its own line.
+- Test: the overflow checks compare with `clientWidth`, and a new check loads every exhibit at 320 px for page overflow and clipped labels. A mutation run with the old CSS failed both the 390 px and the 320 px checks (tachi 108 px, katana 28 px, yari 12 px, "curvature" clipped).
+- Verification: `npx tsc --noEmit` clean; `npm test` 14/14; build; `npm run test:e2e` 38/38, rerun after the mutation run so the evidence report and screenshots reflect the fixed build. Screenshots of the 320 px and 390 px toolbar and annotations checked by eye.
+
+## 2026-12-16: Photoreal turns finalised at 1080p (D21)
+
+**Request:** "all exhibits one by one, starting with a draft first." Pricing first: 160 credits per final, 640 for four, against a balance of 543.75. So at most three could be done, and the matchlock waits.
+
+**Method:** one at a time, each gated before the next was paid for. Each final used `draft_job_id` on the approved 480p draft with that draft's own prompt and reference video. A first call without a prompt was rejected by the backend (422) and charged nothing. Each 1080p file went through the D21 gate unchanged: frames scaled to 427×240, `edit-score.py` against the same source turn, then an eye check of blade crops at four poses against the draft.
+
+| Exhibit | Final job | Mean IoU | Min IoU | Seam | Draft min / seam | Eye check |
+|---|---|---|---|---|---|---|
+| katana (pilot) | 80171d54 | 0.94 | 0.82 | 0.93 | 0.81 / 0.92 | no added parts; edges and tang junction sharper |
+| tachi | aea1feeb | 0.95 | 0.88 | 0.86 | 0.85 / 0.89 | no added parts; tang end reads as iron end-on; hamon pattern differs from the draft (both invented) |
+| naginata | 25fa3605 | 0.96 | 0.90 | 0.94 | 0.85 / 0.94 | no added parts; faint pinkish cast on the steel at some angles (added to its description) |
+
+The tachi's seam fell from 0.89 to 0.86, still above the 0.85 bar. The faint diagonal shadow at end-on poses is still visible in the 1080p katana, so all three descriptions keep that warning. Credits: 3 × 160 = 480.
+
+**Found while shipping:** Higgsfield delivers finals as HEVC (H.265), which Firefox and many Chrome builds cannot play. Each was re-encoded to H.264 High at CRF 23 (SSIM 0.995 against the original), forcing level 4.0 because x264 picked 5.0 on its own. Files are 645–785 KB, up from 352–389 KB. They load only when the dialog opens. Posters are 1920×1080 first frames (26–31 KB).
+
+**Test:** a new unit test reads every clip file and requires an H.264 track (no `hvc1`/`hev1`) whose sample-entry width and height match the record. A first version read the `avc1` brand in `ftyp` instead of the track and failed on the cinematic; it now locates the sample entry from its `avcC` box. Two mutation runs were caught: the raw HEVC katana, and a declared width of 854. The e2e playability probe now asks for `avc1.640028` (level 4.0).
+
+**Verification:** `npx tsc --noEmit` clean; `npm test` 15/15; build (index 123.05 kB, 28.75 kB gzip); `npm run test:e2e` 38/38. The katana dialog plays the 1080p H.264 file and advances in this Chromium; the dialog is axe-clean; home transfer 907.1 KB is unchanged because videos load on demand.
+
+**Not verified:** playback on a real phone, Safari and Firefox (only this Chromium was run); whether visitors notice the extra sharpness in a dialog that is often smaller than 1920 px.
+
+**Owner decision (2026-12-16):** the matchlock clip stays at 480p rather than topping up credits for its 1080p final.
+
 ## Open items requiring the owner
 
 - Code licence and media licence (`package.json` is `UNLICENSED` until decided).
