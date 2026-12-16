@@ -277,9 +277,32 @@ All six clips run about 3.6% faster than the source (185 frames instead of 192) 
 - Test: the overflow checks compare with `clientWidth`, and a new check loads every exhibit at 320 px for page overflow and clipped labels. A mutation run with the old CSS failed both the 390 px and the 320 px checks (tachi 108 px, katana 28 px, yari 12 px, "curvature" clipped).
 - Verification: `npx tsc --noEmit` clean; `npm test` 14/14; build; `npm run test:e2e` 38/38, rerun after the mutation run so the evidence report and screenshots reflect the fixed build. Screenshots of the 320 px and 390 px toolbar and annotations checked by eye.
 
+## 2026-12-16: Photoreal turns finalised at 1080p (D21)
+
+**Request:** "all exhibits one by one, starting with a draft first." Pricing first: 160 credits per final, 640 for four, against a balance of 543.75. So at most three could be done, and the matchlock waits.
+
+**Method:** one at a time, each gated before the next was paid for. Each final used `draft_job_id` on the approved 480p draft with that draft's own prompt and reference video. A first call without a prompt was rejected by the backend (422) and charged nothing. Each 1080p file went through the D21 gate unchanged: frames scaled to 427×240, `edit-score.py` against the same source turn, then an eye check of blade crops at four poses against the draft.
+
+| Exhibit | Final job | Mean IoU | Min IoU | Seam | Draft min / seam | Eye check |
+|---|---|---|---|---|---|---|
+| katana (pilot) | 80171d54 | 0.94 | 0.82 | 0.93 | 0.81 / 0.92 | no added parts; edges and tang junction sharper |
+| tachi | aea1feeb | 0.95 | 0.88 | 0.86 | 0.85 / 0.89 | no added parts; tang end reads as iron end-on; hamon pattern differs from the draft (both invented) |
+| naginata | 25fa3605 | 0.96 | 0.90 | 0.94 | 0.85 / 0.94 | no added parts; faint pinkish cast on the steel at some angles (added to its description) |
+
+The tachi's seam fell from 0.89 to 0.86, still above the 0.85 bar. The faint diagonal shadow at end-on poses is still visible in the 1080p katana, so all three descriptions keep that warning. Credits: 3 × 160 = 480.
+
+**Found while shipping:** Higgsfield delivers finals as HEVC (H.265), which Firefox and many Chrome builds cannot play. Each was re-encoded to H.264 High at CRF 23 (SSIM 0.995 against the original), forcing level 4.0 because x264 picked 5.0 on its own. Files are 645–785 KB, up from 352–389 KB. They load only when the dialog opens. Posters are 1920×1080 first frames (26–31 KB).
+
+**Test:** a new unit test reads every clip file and requires an H.264 track (no `hvc1`/`hev1`) whose sample-entry width and height match the record. A first version read the `avc1` brand in `ftyp` instead of the track and failed on the cinematic; it now locates the sample entry from its `avcC` box. Two mutation runs were caught: the raw HEVC katana, and a declared width of 854. The e2e playability probe now asks for `avc1.640028` (level 4.0).
+
+**Verification:** `npx tsc --noEmit` clean; `npm test` 15/15; build (index 123.05 kB, 28.75 kB gzip); `npm run test:e2e` 38/38. The katana dialog plays the 1080p H.264 file and advances in this Chromium; the dialog is axe-clean; home transfer 907.1 KB is unchanged because videos load on demand.
+
+**Not verified:** playback on a real phone, Safari and Firefox (only this Chromium was run); whether visitors notice the extra sharpness in a dialog that is often smaller than 1920 px.
+
 ## Open items requiring the owner
 
 - Code licence and media licence (`package.json` is `UNLICENSED` until decided).
 - Finalising the cinematic at 1080p (about 128 credits).
+- Finalising the matchlock photoreal turn at 1080p (160 credits; 63.75 left). Its draft can be finalised only until about 2026-12-20.
 - Deleting the unused Higgsfield website project.
 - A real-device performance budget and a manual screen-reader test.

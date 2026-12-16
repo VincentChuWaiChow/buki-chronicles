@@ -363,29 +363,31 @@
       "tool": "Higgsfield (MCP generate_video)",
       "model": "seedance_2_5",
       "mode": "video_edit",
-      "jobId": "9244215b-7999-4d99-a9aa-a72ae5397da8",
+      "jobId": "aea1feeb-b795-4163-bc87-2d5b2ff09a10",
+      "draftJobId": "9244215b-7999-4d99-a9aa-a72ae5397da8",
       "referenceMedia": "Higgsfield upload 632b0293-c402-4737-9b19-bbcf67821c8d: this project's 360° render of models/tachi-kamakura-schematic.glb (scripts/ai-turntable/render.html, 192 frames, 24 fps)",
       "prompt": "docs/prompts/tachi-kamakura-cgi-turn.txt",
-      "resolution": "480p draft (854x480, 24 fps, 185 frames, 7.7 s), not finalised to 1080p",
+      "resolution": "1080p final (1920x1080, 24 fps, 185 frames, 7.7 s) of the 480p draft job 9244215b-7999-4d99-a9aa-a72ae5397da8, finalised with draft_job_id and the draft's own prompt and reference video",
       "durationS": 8,
       "audio": false,
-      "credits": 28,
-      "date": "2026-12-13",
+      "credits": 188,
+      "creditsNote": "28 for the 480p draft (2026-12-13) + 160 for the 1080p final (2026-12-16)",
+      "date": "2026-12-16",
       "acceptance": {
         "tool": "scripts/ai-turntable/edit-score.py",
         "meanIoU": 0.95,
-        "minIoU": 0.85,
-        "seamIoU": 0.89,
+        "minIoU": 0.88,
+        "seamIoU": 0.86,
         "framesBelow05": 0,
-        "eyeCheck": "No added parts; departures listed in the clip description."
+        "eyeCheck": "No added parts; sharper edges than the draft; the tang end now reads as rust-brown iron end-on; the invented hamon pattern differs from the draft's. Departures listed in the clip description."
       },
-      "postProcessing": "Remuxed with ffmpeg -c copy -movflags +faststart (no re-encode)"
+      "postProcessing": "Higgsfield delivered HEVC (H.265), which Firefox and many Chrome builds cannot play; re-encoded with ffmpeg to H.264 High profile, level 4.0, CRF 23, yuv420p, no audio, -movflags +faststart, metadata stripped (SSIM 0.995 against the HEVC original)."
     }
   },
   {
     "path": "media/tachi-kamakura-cgi-turn-poster.jpg",
     "type": "image/jpeg",
-    "origin": "First frame of media/tachi-kamakura-cgi-turn.mp4, extracted with ffmpeg.",
+    "origin": "First frame of media/tachi-kamakura-cgi-turn.mp4 (1920x1080), extracted with ffmpeg.",
     "label": "AI-generated restyle of a render of the 3D model. Not a photograph of a real artifact.",
     "rights": "As for media/tachi-kamakura-cgi-turn.mp4."
   },
@@ -399,29 +401,31 @@
       "tool": "Higgsfield (MCP generate_video)",
       "model": "seedance_2_5",
       "mode": "video_edit",
-      "jobId": "f0991215-d3d2-4979-8f75-a7c63d0d5707",
+      "jobId": "80171d54-8ba9-4045-99e4-cfc485caecd9",
+      "draftJobId": "f0991215-d3d2-4979-8f75-a7c63d0d5707",
       "referenceMedia": "Higgsfield upload d2759b10-25fa-4a26-95c4-0b29dc4add41: this project's 360° render of models/katana-muromachi-schematic.glb (scripts/ai-turntable/render.html, 192 frames, 24 fps)",
       "prompt": "docs/prompts/katana-muromachi-cgi-turn.txt",
-      "resolution": "480p draft (854x480, 24 fps, 185 frames, 7.7 s), not finalised to 1080p",
+      "resolution": "1080p final (1920x1080, 24 fps, 185 frames, 7.7 s) of the 480p draft job f0991215-d3d2-4979-8f75-a7c63d0d5707, finalised with draft_job_id and the draft's own prompt and reference video",
       "durationS": 8,
       "audio": false,
-      "credits": 28,
-      "date": "2026-12-13",
+      "credits": 188,
+      "creditsNote": "28 for the 480p draft (2026-12-13) + 160 for the 1080p final (2026-12-16)",
+      "date": "2026-12-16",
       "acceptance": {
         "tool": "scripts/ai-turntable/edit-score.py",
         "meanIoU": 0.94,
-        "minIoU": 0.81,
-        "seamIoU": 0.92,
+        "minIoU": 0.82,
+        "seamIoU": 0.93,
         "framesBelow05": 0,
-        "eyeCheck": "No added parts; departures listed in the clip description."
+        "eyeCheck": "No added parts; sharper edges and steel-to-tang junction than the draft. Departures listed in the clip description."
       },
-      "postProcessing": "Remuxed with ffmpeg -c copy -movflags +faststart (no re-encode)"
+      "postProcessing": "Higgsfield delivered HEVC (H.265), which Firefox and many Chrome builds cannot play; re-encoded with ffmpeg to H.264 High profile, level 4.0, CRF 23, yuv420p, no audio, -movflags +faststart, metadata stripped (SSIM 0.995 against the HEVC original)."
     }
   },
   {
     "path": "media/katana-muromachi-cgi-turn-poster.jpg",
     "type": "image/jpeg",
-    "origin": "First frame of media/katana-muromachi-cgi-turn.mp4, extracted with ffmpeg.",
+    "origin": "First frame of media/katana-muromachi-cgi-turn.mp4 (1920x1080), extracted with ffmpeg.",
     "label": "AI-generated restyle of a render of the 3D model. Not a photograph of a real artifact.",
     "rights": "As for media/katana-muromachi-cgi-turn.mp4."
   },
@@ -435,29 +439,31 @@
       "tool": "Higgsfield (MCP generate_video)",
       "model": "seedance_2_5",
       "mode": "video_edit",
-      "jobId": "66b5c1ae-6a71-4d65-a01a-8928fed6eb10",
+      "jobId": "25fa3605-3b1f-416b-8c60-33ac5d498cf0",
+      "draftJobId": "66b5c1ae-6a71-4d65-a01a-8928fed6eb10",
       "referenceMedia": "Higgsfield upload e1114fa9-98f9-4543-9f0b-9646bb663060: this project's 360° render of models/naginata-edo-schematic.glb (scripts/ai-turntable/render.html, 192 frames, 24 fps)",
       "prompt": "docs/prompts/naginata-edo-cgi-turn.txt",
-      "resolution": "480p draft (854x480, 24 fps, 185 frames, 7.7 s), not finalised to 1080p",
+      "resolution": "1080p final (1920x1080, 24 fps, 185 frames, 7.7 s) of the 480p draft job 66b5c1ae-6a71-4d65-a01a-8928fed6eb10, finalised with draft_job_id and the draft's own prompt and reference video",
       "durationS": 8,
       "audio": false,
-      "credits": 28,
-      "date": "2026-12-13",
+      "credits": 188,
+      "creditsNote": "28 for the 480p draft (2026-12-13) + 160 for the 1080p final (2026-12-16)",
+      "date": "2026-12-16",
       "acceptance": {
         "tool": "scripts/ai-turntable/edit-score.py",
-        "meanIoU": 0.95,
-        "minIoU": 0.85,
+        "meanIoU": 0.96,
+        "minIoU": 0.9,
         "seamIoU": 0.94,
         "framesBelow05": 0,
-        "eyeCheck": "No added parts; departures listed in the clip description."
+        "eyeCheck": "No added parts; sharper than the draft; the steel takes a faint pinkish cast at some angles. Departures listed in the clip description."
       },
-      "postProcessing": "Remuxed with ffmpeg -c copy -movflags +faststart (no re-encode)"
+      "postProcessing": "Higgsfield delivered HEVC (H.265), which Firefox and many Chrome builds cannot play; re-encoded with ffmpeg to H.264 High profile, level 4.0, CRF 23, yuv420p, no audio, -movflags +faststart, metadata stripped (SSIM 0.995 against the HEVC original)."
     }
   },
   {
     "path": "media/naginata-edo-cgi-turn-poster.jpg",
     "type": "image/jpeg",
-    "origin": "First frame of media/naginata-edo-cgi-turn.mp4, extracted with ffmpeg.",
+    "origin": "First frame of media/naginata-edo-cgi-turn.mp4 (1920x1080), extracted with ffmpeg.",
     "label": "AI-generated restyle of a render of the 3D model. Not a photograph of a real artifact.",
     "rights": "As for media/naginata-edo-cgi-turn.mp4."
   },

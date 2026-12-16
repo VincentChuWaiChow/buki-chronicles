@@ -82,6 +82,20 @@ test('every referenced media file exists and has a provenance record with a labe
   for (const rec of assets) assert.ok(existsSync(pub(rec.path)), `provenance record without file: ${rec.path}`);
 });
 
+test('every clip is H.264 at the size its record declares', () => {
+  // Higgsfield's 1080p finals arrive as HEVC, which Firefox and many Chrome builds cannot play (D21).
+  for (const a of artifacts) for (const c of a.clips) {
+    const buf = readFileSync(pub(c.src));
+    // The avc1 sample entry (ISO/IEC 14496-12/15): 'avc1', 78 bytes of visual sample entry, then the avcC box,
+    // so 'avc1' sits 86 bytes before 'avcC'. (The first 'avc1' in a file is usually a brand in ftyp, not this.)
+    const at = buf.indexOf('avcC') - 86;
+    assert.ok(at > 0 && buf.toString('latin1', at, at + 4) === 'avc1', `${c.src}: must be H.264 (no avc1 sample entry found)`);
+    assert.ok(buf.indexOf('hvc1') < 0 && buf.indexOf('hev1') < 0, `${c.src}: HEVC is not playable in every browser; re-encode to H.264`);
+    // Width and height follow 24 bytes of reserved and pre-defined fields.
+    assert.deepEqual([buf.readUInt16BE(at + 28), buf.readUInt16BE(at + 30)], [c.width, c.height], `${c.src}: width/height must match the file`);
+  }
+});
+
 test('AI-generated media is labelled as such', () => {
   for (const rec of assets.filter((r) => r.generation)) {
     assert.match(rec.label, /AI-generated/i, `${rec.path} must be labelled AI-generated`);

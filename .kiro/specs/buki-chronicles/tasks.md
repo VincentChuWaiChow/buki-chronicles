@@ -32,7 +32,8 @@
 ## Next
 
 - [x] Photoreal 360° turns as AI surface edits of our own render, measured against it (D21): tachi, katana, naginata, matchlock
-- [ ] Owner decision: finalise the four photoreal turns from 480p to 1080p (credits)
+- [x] Photoreal turns finalised at 1080p, one by one, each re-scored and eye-checked: katana (pilot), tachi, naginata (D21)
+- [ ] Matchlock photoreal turn at 1080p: needs 160 credits (63.75 left); its draft can only be finalised until about 2026-12-20, after which a new draft is needed (D21)
 - [ ] Yari photoreal turn: re-render the source with fill light so no face is near-black, then one more draft (D21)
 - [ ] Real-device performance measurement on a mid-range Android phone and an integrated-GPU laptop; set budgets (P4)
 - [ ] Manual screen-reader pass with VoiceOver and NVDA (A6)

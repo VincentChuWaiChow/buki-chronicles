@@ -1,13 +1,13 @@
 {
-  "date": "2026-12-13T18:56:20.656Z",
+  "date": "2026-12-16T17:49:42.464Z",
   "environment": "headless Chromium (Playwright) with SwiftShader software WebGL; not representative of real GPU performance",
   "metrics": {
-    "homeTransferKB": 906.5,
-    "exhibitReadyMs": 1804,
+    "homeTransferKB": 907.1,
+    "exhibitReadyMs": 1798,
     "transfer": [
       {
-        "name": "index-BN2x2NgY.js",
-        "kB": 27.5
+        "name": "index-CO640fgU.js",
+        "kB": 28.1
       },
       {
         "name": "index-PezuycLW.css",
@@ -59,7 +59,7 @@
     "pixelRatioAfterAdaptation": "unchanged",
     "heapMB": {
       "afterWarmup": 21.8,
-      "after10MoreCycles": 21.9
+      "after10MoreCycles": 22
     }
   },
   "checks": [
@@ -70,7 +70,7 @@
     {
       "name": "intro is skippable with one keypress",
       "pass": true,
-      "msToDismiss": 858
+      "msToDismiss": 835
     },
     {
       "name": "home shows every exhibit as a card with a turntable",
@@ -121,7 +121,7 @@
     {
       "name": "3D model loads (lazy three.js chunk + GLB)",
       "pass": true,
-      "readyMs": 1804
+      "readyMs": 1798
     },
     {
       "name": "annotation button highlights its marker",
@@ -212,7 +212,7 @@
       "name": "JS heap settles across 10 period/exhibit cycles (< 1.5 MB growth)",
       "pass": true,
       "afterWarmup": 21.8,
-      "after10MoreCycles": 21.9
+      "after10MoreCycles": 22
     },
     {
       "name": "WebGL contexts are released (no \"too many contexts\" warning)",

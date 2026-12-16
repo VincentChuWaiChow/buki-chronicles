@@ -200,7 +200,7 @@ try {
   await cg.waitFor();
   const cgBadge = await cg.locator('.badge').textContent();
   const cgVideo = await cg.locator('video').evaluate(async (v) => {
-    const playable = v.canPlayType('video/mp4; codecs="avc1.64001E"') !== '';
+    const playable = v.canPlayType('video/mp4; codecs="avc1.640028"') !== '';
     let advanced = null;
     if (playable && v.src) { v.muted = true; await v.play().catch(() => {}); const t0 = v.currentTime; await new Promise((r) => setTimeout(r, 1200)); advanced = v.currentTime > t0; }
     return { loop: v.loop, src: v.getAttribute('src') ?? '', playable, advanced };

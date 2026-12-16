@@ -145,7 +145,8 @@ Each decision records the alternative considered and why it lost.
 - Gate, recorded in each asset's `generation.acceptance` and enforced by a unit test: `scripts/ai-turntable/edit-score.py` matches every frame's silhouette to the source turn (best within ±16 frames); no frame may fall below IoU 0.5 and the loop seam must stay at or above 0.85. Then an eye check for added parts, on the end-on poses at full size.
 - Each clip's text description ends with where it departs from the evidence (invented hamon and textures, a faint stray shadow at end-on poses).
 - The yari has no clip: both drafts invented a feature (first a hollow socket, which would make the head socketed rather than tanged; then a round knob on the tang). See `docs/prompts/yari-edo-cgi-turn-rejected.md`.
-- The clips are 480p drafts (854×480), like the cinematic. Finalising to 1080p costs credits and waits for the owner.
+- The tachi, katana and naginata clips are 1080p finals (1920×1080) of their approved 480p drafts, each re-scored with the same gate and eye-checked before shipping. The matchlock clip is still the 480p draft (854×480); finalising it needs 160 credits.
+- Higgsfield delivers the finals as HEVC, which Firefox and many Chrome builds cannot play, so each is re-encoded to H.264 (High profile, level 4.0). A unit test reads every clip file and requires an H.264 track at the size its record declares.
 - Rejected: shipping the first yari draft because its silhouette score passed with a dark-face-aware mask. The score measures outline, not history; a socket is a historical error.
 
 ## Known limitations
