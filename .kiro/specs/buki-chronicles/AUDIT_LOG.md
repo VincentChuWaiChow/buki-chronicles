@@ -299,10 +299,11 @@ The tachi's seam fell from 0.89 to 0.86, still above the 0.85 bar. The faint dia
 
 **Not verified:** playback on a real phone, Safari and Firefox (only this Chromium was run); whether visitors notice the extra sharpness in a dialog that is often smaller than 1920 px.
 
+**Owner decision (2026-12-16):** the matchlock clip stays at 480p rather than topping up credits for its 1080p final.
+
 ## Open items requiring the owner
 
 - Code licence and media licence (`package.json` is `UNLICENSED` until decided).
 - Finalising the cinematic at 1080p (about 128 credits).
-- Finalising the matchlock photoreal turn at 1080p (160 credits; 63.75 left). Its draft can be finalised only until about 2026-12-20.
 - Deleting the unused Higgsfield website project.
 - A real-device performance budget and a manual screen-reader test.
